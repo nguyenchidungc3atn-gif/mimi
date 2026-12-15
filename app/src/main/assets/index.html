@@ -150,7 +150,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 1.9</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.0</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -1688,13 +1688,24 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     });
     return out;
   }
+  // Chuẩn hóa để so câu: giữ chữ số, ghép "11 A4" thành "11a4", "thứ hai" = "thứ 2"
+  function kbNorm(s){
+    var n = norm(s).replace(/\b(\d{1,2})\s+([a-z])\s*(\d{1,2})\b/g, '$1$2$3').replace(/\b(\d{1,2})([a-z])\s+(\d{1,2})\b/g, '$1$2$3');
+    n = n.replace(/\bthu (hai|ba|tu|nam|sau|bay)\b/g, function(_, w){ return 'thu' + {hai:2, ba:3, tu:4, nam:5, sau:6, bay:7}[w]; }).replace(/\bthu ([2-7])\b/g, 'thu$1').replace(/\bt([2-7])\b/g, 'thu$1').replace(/\bchu nhat\b/g, 'cn');
+    return n;
+  }
+  var KB_STOP = STOP + 'vao nhung mon thi sao the nao gi ';
+  function kbTokens(s){ return kbNorm(s).split(' ').filter(function(w){ return (w.length > 1 || /\d/.test(w)) && KB_STOP.indexOf(' ' + w + ' ') < 0; }); }
   function kbFind(n){
     var l = kbAll(); if(!l.length) return null;
-    var kw = keywords(n), best = null, bs = 0;
+    var kw = kbTokens(n), kn = kbNorm(n), keys = kw.filter(function(w){ return /\d/.test(w); }), best = null, bs = 0, bh = 0;
+    if(!kw.length) return null;
     l.forEach(function(x){
-      var qn = norm(x.q), sc;
-      if(qn === n) sc = 1; else { var qk = keywords(qn); if(!qk.length || !kw.length) return; var hit = qk.filter(function(w){ return kw.indexOf(w) >= 0; }).length; sc = hit / Math.max(qk.length, kw.length); if(n.indexOf(qn) >= 0) sc = Math.max(sc, 0.85); }
-      if(sc > bs){ bs = sc; best = x; }
+      var qn = kbNorm(x.q), qk = kbTokens(x.q); if(!qk.length) return;
+      var hit = kw.filter(function(w){ return qk.indexOf(w) >= 0; }).length;
+      var sc = qn === kn ? 1 : 0.7 * hit / kw.length + 0.3 * hit / qk.length;
+      if(keys.some(function(k){ return qk.indexOf(k) < 0; })) sc *= 0.2; // khác lớp, khác thứ → không phải câu này
+      if(sc > bs || (sc === bs && hit > bh)){ bs = sc; best = x; bh = hit; }
     });
     return best ? {item:best, sc:bs} : null;
   }
@@ -1846,7 +1857,12 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
   }
   function dayName(d){ return d === 8 ? 'Chủ nhật' : DAYN[d - 1]; }
   function schedule(n){
-    var t = tkbAll(); if(!t.length) return say('Mình chưa có thời khóa biểu. Thầy cô vào Tùy chọn, mục Lớp học của tôi để nhập nhé.');
+    var t = tkbAll();
+    if(!t.length){
+      var dd = dayOf(n), kq = kbFind(kbNorm('thu ' + (dd === 8 ? 'chu nhat' : dd) + ' day tiet nao lop nao'));
+      if(kq && kq.sc >= 0.5) return say(dayName(dd) + ': ' + kq.item.a, null, 'explain', ['Ngày mai dạy gì?']);
+      return say('Mình chưa có thời khóa biểu. Thầy cô vào mục Lớp học của tôi, phần Thời khóa biểu để nạp nhé.');
+    }
     var b = bells(), now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), today = now.getDay() === 0 ? 8 : now.getDay() + 1;
     if(/\b(tiet nay|bay gio la tiet|dang tiet may|tiet sau|tiet tiep|tiet ke tiep|het tiet|con bao lau)\b/.test(n)){
       var tl = t.filter(function(x){ return x.d === today; }).sort(function(a, c){ return a.p - c.p; });
