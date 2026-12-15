@@ -5,7 +5,7 @@
     return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')
       .replace(/[^\p{L}\p{N}\s.,+\-*/^()%=×÷:]/gu,' ').replace(/\s+/g,' ').trim();
   }
-  function say(text, show){ return {lang:'vi', parts:[{text:text, lang:'vi'}], show:show || text}; }
+  function say(text, show, act, follow){ return {lang:'vi', parts:[{text:text, lang:'vi'}], show:show || text, act:act || null, follow:follow || null}; }
   function P(v){ return Promise.resolve(v); }
   function rnd(a){ return a[Math.floor(Math.random() * a.length)]; }
   function fmt(n, d){ return Number(n).toLocaleString('vi-VN', {maximumFractionDigits: d == null ? 2 : d}); }
@@ -56,7 +56,7 @@
     if(m){
       var rawLow = raw.replace(/[?!.,]/g, ' ');
       var mr = /(?:\s|^)(?:ở|tại|thành phố|tỉnh)\s+(.+)$/i.exec(rawLow);
-      city = (mr ? mr[1] : m[1]).replace(/\b(hôm nay|ngày mai|ngày mốt|ngày kia|bây giờ|hiện tại|thế nào|ra sao|như thế nào|bao nhiêu độ|có mưa không|mưa không|không|nhỉ|vậy|ạ|thế)\b/gi, ' ').replace(/\s+/g, ' ').trim() || city;
+      city = (mr ? mr[1] : m[1]).replace(/(^|\s)(?:hôm nay|ngày mai|ngày mốt|ngày kia|bây giờ|hiện tại|thế nào|ra sao|như thế nào|bao nhiêu độ|có mưa không|mưa không|có nắng không|nóng không|lạnh không|không|nhỉ|vậy|ạ|thế|độ c|độ)(?=\s|$)/gi, ' ').replace(/(^|\s)(?:hôm nay|ngày mai|ngày mốt|ngày kia|bây giờ|hiện tại|thế nào|ra sao|như thế nào|bao nhiêu độ|có mưa không|mưa không|có nắng không|nóng không|lạnh không|không|nhỉ|vậy|ạ|thế|độ c|độ)(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim() || city;
     }
     var day = /ngay mai/.test(n) ? 1 : (/ngay mot|ngay kia/.test(n) ? 2 : 0);
     return online(geocode(city).then(function(g){
@@ -151,7 +151,7 @@
       var title = j && j[1] && j[1][0];
       if(!title) return say('Mình chưa tìm thấy thông tin về "' + topic + '".');
       return getJSON('https://vi.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')), 86400000).then(function(s){
-        var ex = String(s.extract || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+        var ex = String(s.extract || '').replace(/\s*\([^)]*\)/g, '').replace(/:(?=\S)/g, ': ').replace(/\s+/g, ' ').trim();
         var sents = ex.match(/[^.!?]+[.!?]+/g) || [ex], t = '';
         for(var k=0;k<sents.length && (t + sents[k]).length < 330;k++) t += sents[k];
         t = (t || sents[0] || '').trim();
@@ -371,32 +371,142 @@
   ];
   var lastRiddle = null;
 
-  var HELP = 'Mình biết nhiều việc lắm! Hỏi thời tiết, nhiệt độ, giá vàng, tỷ giá đô la, tin tức mới nhất. Hỏi kiến thức, ví dụ: Trái Đất là gì. Xem âm lịch, đếm ngày đến Tết. Tính toán và giải phương trình bậc hai. Hẹn giờ, gọi số ngẫu nhiên, tung đồng xu. Kể chuyện cười, đố vui, danh ngôn, mẹo học tập. Và dịch câu thông dụng.';
+  var HELP = 'Mình biết nhiều việc lắm! Hỏi thời tiết, nhiệt độ, giá vàng, tỷ giá đô la, tin tức mới nhất. Hỏi kiến thức, ví dụ: Trái Đất là gì. Công thức Toán, tính toán và giải phương trình bậc hai. Xem âm lịch, đếm ngày đến Tết. Tập cổ vai gáy, tập hít thở, mẹo ngủ ngon, số khẩn cấp. Hẹn giờ, gọi số ngẫu nhiên, tung đồng xu. Kể chuyện, chuyện cười, đố vui, danh ngôn, mẹo học tập. Và dịch câu thông dụng.';
+
+
+  /* ---------- Sức khỏe & tinh thần (theo khung tri thức đa lĩnh vực) ---------- */
+  var MED = ' Lưu ý: mình không phải bác sĩ, nếu triệu chứng nặng hoặc kéo dài, hãy đi khám hoặc gọi 115.';
+  function routine(steps, gap){
+    root.__mimiBusy = true; var i = 0, my = root.__mimiRid = (root.__mimiRid || 0) + 1;
+    (function nx(){
+      if(my !== root.__mimiRid) return;
+      if(i >= steps.length){ root.__mimiBusy = false; if(root.__mimiAuto) root.__mimiAuto(); return; }
+      var s = steps[i++]; if(root.__mimiSay) root.__mimiSay(s[0], s[1]);
+      setTimeout(nx, (s[2] || gap) * 1000);
+    })();
+  }
+  function neck(){
+    setTimeout(function(){ routine([
+      ['Nghiêng đầu sang phải, giữ nhé. Một, hai, ba, bốn, năm.', 'stretch_right', 8],
+      ['Đổi bên, nghiêng đầu sang trái. Một, hai, ba, bốn, năm.', 'stretch_left', 8],
+      ['Cúi đầu xuống thật chậm, cằm hướng về ngực. Hít thở sâu.', 'nod_slow', 7],
+      ['Xoay vai ra sau 5 vòng, thả lỏng hai tay.', 'shrug', 7],
+      ['Xong rồi! Bạn thấy cổ vai nhẹ hơn chưa? Cứ 1 tiếng ngồi máy tính nên tập lại một lần nhé.', 'celebrate', 1]
+    ], 7); }, 6500);
+    return say('Bạn tập cùng mình khoảng 30 giây nhé. Ngồi thẳng lưng, thả lỏng vai, mình sẽ làm mẫu và đếm nhịp.', null, 'stretch_right', ['Bài tập hít thở', 'Mẹo ngủ ngon', 'Ngồi đúng tư thế']);
+  }
+  function breathe(){
+    setTimeout(function(){ routine([
+      ['Hít vào bằng mũi... hai, ba, bốn.', 'breathe_in', 5],
+      ['Giữ hơi... hai, ba, bốn.', 'calm', 5],
+      ['Thở ra bằng miệng... hai, ba, bốn.', 'breathe_out', 5],
+      ['Hít vào lần nữa... hai, ba, bốn.', 'breathe_in', 5],
+      ['Giữ... hai, ba, bốn.', 'calm', 5],
+      ['Thở ra thật chậm... hai, ba, bốn.', 'breathe_out', 5],
+      ['Tốt lắm. Khi nào thấy căng thẳng, bạn cứ gọi mình để tập lại nhé.', 'nod', 1]
+    ], 5); }, 6000);
+    return say('Mình cùng tập hít thở hộp nhé: hít vào 4 nhịp, giữ 4 nhịp, thở ra 4 nhịp. Ngồi thoải mái và làm theo mình.', null, 'calm', ['Bài tập cổ vai gáy', 'Mẹo ngủ ngon']);
+  }
+  var SLEEP = 'Mẹo ngủ ngon: đi ngủ và thức dậy đúng giờ mỗi ngày, tắt điện thoại trước khi ngủ 30 phút, không uống cà phê buổi chiều tối, phòng ngủ tối và mát. Học sinh nên ngủ 8 đến 10 tiếng, người lớn 7 đến 9 tiếng mỗi đêm.';
+  var POSTURE = 'Ngồi đúng tư thế: lưng thẳng tựa ghế, hai chân đặt phẳng trên sàn, màn hình ngang tầm mắt và cách mắt khoảng một cánh tay. Cứ 20 phút nhìn ra xa 20 giây để mắt nghỉ ngơi.';
+  var WATER = 'Mỗi ngày nên uống khoảng 1,5 đến 2 lít nước, chia nhỏ nhiều lần, uống nhiều hơn khi trời nóng hoặc vận động. Ăn đủ rau xanh, trái cây, hạn chế nước ngọt và đồ chiên rán.';
+  var HOTLINE = 'Số khẩn cấp ở Việt Nam: 115 cấp cứu y tế, 113 công an, 114 cứu hỏa và cứu nạn, 111 tổng đài bảo vệ trẻ em. Gọi miễn phí từ mọi điện thoại.';
+  var CRISIS = 'Mình rất tiếc vì bạn đang thấy nặng nề như vậy. Bạn không phải chịu một mình đâu. Hãy nói ngay với một người bạn tin tưởng, như bố mẹ, thầy cô hoặc bạn thân. Nếu bạn đang gặp nguy hiểm, gọi 115 ngay. Học sinh có thể gọi 111, tổng đài bảo vệ trẻ em, miễn phí.';
+  var SAD = ['Mình nghe bạn đây. Có chuyện gì khiến bạn thấy như vậy? Kể mình nghe nhé, hoặc mình cùng tập hít thở cho nhẹ lòng.',
+    'Ai cũng có lúc mệt mỏi và áp lực, điều đó rất bình thường. Bạn thử nghỉ một chút, uống ngụm nước, rồi kể mình nghe nhé.',
+    'Cảm ơn bạn đã chia sẻ với mình. Mình ở đây lắng nghe. Nếu muốn, mình cùng tập thở chậm vài nhịp để bình tĩnh lại.'];
+  function symptom(n){
+    if(/dau dau/.test(n)) return 'Đau đầu nhẹ thường do thiếu ngủ, thiếu nước hoặc nhìn màn hình lâu. Bạn nghỉ ngơi ở chỗ yên tĩnh, uống nước và thư giãn mắt.' + MED;
+    if(/sot/.test(n)) return 'Khi bị sốt, hãy nghỉ ngơi, uống nhiều nước, mặc đồ thoáng và chườm ấm. Nếu sốt cao trên 39 độ, co giật hoặc kéo dài hơn 2 ngày thì cần đi khám ngay.' + MED;
+    if(/dau bung/.test(n)) return 'Đau bụng nhẹ có thể do ăn uống. Bạn nghỉ ngơi, uống nước ấm, ăn nhẹ. Nếu đau dữ dội, nôn nhiều hoặc đau kéo dài thì cần đi khám ngay.' + MED;
+    if(/ho|dau hong/.test(n)) return 'Khi ho hoặc đau họng, hãy uống nước ấm, súc miệng nước muối, giữ ấm cổ và đeo khẩu trang. Nếu khó thở hoặc sốt cao thì đi khám ngay.' + MED;
+    if(/moi mat|dau mat/.test(n)) return 'Mỏi mắt: cứ 20 phút nhìn ra xa 20 giây, chớp mắt thường xuyên, giảm độ sáng màn hình và ngồi cách màn hình một cánh tay.' + MED;
+    return null;
+  }
+
+  /* ---------- Giáo dục: sổ tay công thức Toán (offline) ---------- */
+  var FORMULA = [
+    [/dien tich hinh tron|hinh tron/, 'Hình tròn bán kính r: diện tích bằng pi nhân r bình phương, chu vi bằng 2 pi r.', 'S = πr², C = 2πr'],
+    [/dien tich tam giac|tam giac/, 'Diện tích tam giác bằng một nửa cạnh đáy nhân chiều cao. Tam giác vuông thì bằng một nửa tích hai cạnh góc vuông.', 'S = ½·a·h'],
+    [/hinh chu nhat/, 'Hình chữ nhật dài a, rộng b: diện tích bằng a nhân b, chu vi bằng 2 nhân tổng a cộng b.', 'S = a·b, P = 2(a + b)'],
+    [/hinh vuong/, 'Hình vuông cạnh a: diện tích bằng a bình phương, chu vi bằng 4a, đường chéo bằng a căn 2.', 'S = a², P = 4a, d = a√2'],
+    [/hinh thang/, 'Diện tích hình thang bằng tổng hai đáy nhân chiều cao rồi chia 2.', 'S = (a + b)·h / 2'],
+    [/hinh binh hanh/, 'Diện tích hình bình hành bằng cạnh đáy nhân chiều cao.', 'S = a·h'],
+    [/hinh thoi/, 'Diện tích hình thoi bằng nửa tích hai đường chéo.', 'S = ½·d₁·d₂'],
+    [/hinh hop chu nhat/, 'Hình hộp chữ nhật: thể tích bằng dài nhân rộng nhân cao.', 'V = a·b·c'],
+    [/lap phuong/, 'Hình lập phương cạnh a: thể tích bằng a mũ 3, diện tích toàn phần bằng 6 a bình phương.', 'V = a³, Stp = 6a²'],
+    [/hinh cau|mat cau/, 'Hình cầu bán kính R: thể tích bằng bốn phần ba pi R mũ 3, diện tích mặt cầu bằng 4 pi R bình phương.', 'V = (4/3)πR³, S = 4πR²'],
+    [/hinh tru|tru/, 'Hình trụ bán kính r, chiều cao h: thể tích bằng pi r bình phương h, diện tích xung quanh bằng 2 pi r h.', 'V = πr²h, Sxq = 2πrh'],
+    [/hinh non|non/, 'Hình nón bán kính r, chiều cao h, đường sinh l: thể tích bằng một phần ba pi r bình phương h, diện tích xung quanh bằng pi r l.', 'V = (1/3)πr²h, Sxq = πrl'],
+    [/hang dang thuc/, 'Bảy hằng đẳng thức đáng nhớ: bình phương một tổng, bình phương một hiệu, hiệu hai bình phương, lập phương một tổng, lập phương một hiệu, tổng hai lập phương, hiệu hai lập phương.', '(a+b)² = a²+2ab+b²; (a−b)² = a²−2ab+b²; a²−b² = (a−b)(a+b); (a+b)³ = a³+3a²b+3ab²+b³; (a−b)³ = a³−3a²b+3ab²−b³; a³+b³ = (a+b)(a²−ab+b²); a³−b³ = (a−b)(a²+ab+b²)'],
+    [/cong thuc nghiem|phuong trinh bac hai|delta/, 'Phương trình a x bình phương cộng b x cộng c bằng 0: delta bằng b bình phương trừ 4ac. Delta dương có hai nghiệm, delta bằng 0 có nghiệm kép, delta âm thì vô nghiệm.', 'Δ = b² − 4ac; x = (−b ± √Δ) / 2a'],
+    [/vi et|viet/, 'Định lý Vi-ét: nếu phương trình bậc hai có hai nghiệm thì tổng hai nghiệm bằng trừ b trên a, tích hai nghiệm bằng c trên a.', 'x₁ + x₂ = −b/a; x₁·x₂ = c/a'],
+    [/pitago|pythagoras|pi ta go/, 'Định lý Pytago: trong tam giác vuông, bình phương cạnh huyền bằng tổng bình phương hai cạnh góc vuông.', 'a² = b² + c²'],
+    [/luong giac|sin cos|ti so luong giac|ty so luong giac/, 'Tỉ số lượng giác của góc nhọn: sin bằng đối trên huyền, cos bằng kề trên huyền, tan bằng đối trên kề, cot bằng kề trên đối. Nhớ: sin đi học, cos không hư, tan đoàn kết, cot kết đoàn.', 'sin = đối/huyền, cos = kề/huyền, tan = đối/kề, cot = kề/đối; sin²α + cos²α = 1']
+  ];
+  function formula(n){
+    n = n.replace(/-/g, ' ');
+    if(!/\b(cong thuc|dinh ly|dinh li|tinh dien tich|tinh the tich|tinh chu vi|hang dang thuc|dien tich|the tich|chu vi)\b/.test(n)) return null;
+    for(var i=0;i<FORMULA.length;i++){ if(FORMULA[i][0].test(n)) return say(FORMULA[i][1], FORMULA[i][2] + ' — ' + FORMULA[i][1], 'explain', ['Giải phương trình x^2 - 5x + 6 = 0', 'Hằng đẳng thức đáng nhớ', 'Định lý Vi-ét']); }
+    return null;
+  }
+  var CHEER = ['Không sao đâu, sai là cách để học! Mình cùng xem lại từng bước nhé, chắc chắn bạn sẽ làm được.',
+    'Bài khó thì mình chia nhỏ ra. Bạn đọc lại đề, gạch chân dữ kiện, rồi thử làm từng bước một nhé.',
+    'Cố lên! Ngay cả nhà toán học giỏi nhất cũng từng làm sai rất nhiều lần.'];
+  var PRAISE = ['Tuyệt vời! Bạn giỏi quá! Cứ giữ phong độ này nhé!', 'Hoan hô! Mình biết là bạn làm được mà!', 'Xuất sắc! Thưởng cho bạn một tràng pháo tay nào!'];
+
+  /* ---------- Giải trí: kể chuyện ---------- */
+  var STORIES = [
+    'Ngày xưa, có một chú kiến nhỏ mỗi ngày tha từng hạt gạo về tổ. Châu chấu cười: mùa hè vui thế, lo làm gì. Đến mùa đông, châu chấu đói run, còn kiến có kho lương đầy. Kiến chia cho châu chấu một ít và nói: chăm chỉ hôm nay là no ấm ngày mai. Bài học: hãy chuẩn bị từ sớm.',
+    'Có một cậu bé rất ghét môn Toán. Một hôm cậu đi chợ giúp mẹ, tính sai tiền nên bị thiếu. Từ đó cậu nhờ thầy dạy lại phép nhân. Cuối năm cậu được điểm cao và còn giúp mẹ tính tiền nhanh như máy. Bài học: kiến thức nào cũng có ích trong cuộc sống.',
+    'Một chú rùa và một chú thỏ thi chạy. Thỏ chạy nhanh nên ngủ quên giữa đường. Rùa chậm nhưng không dừng lại, cuối cùng về đích trước. Bài học: chậm mà chắc, kiên trì sẽ thành công.',
+    'Có một robot nhỏ tên Mimi sống ở cù lao giữa sông Hậu. Mỗi sáng, Mimi chào các bạn học sinh đi học bằng đò. Một hôm trời mưa to, Mimi báo trước thời tiết để các bạn mang áo mưa. Từ đó ai cũng quý Mimi. Bài học: giúp đỡ người khác làm mình vui hơn.'
+  ];
+
+  function matchExtra(t, n, h){
+    if(h(/\b(muon chet|tu tu|khong muon song|tu lam hai|tu hai)\b/)) return P(say(CRISIS, null, 'empathy'));
+    if(h(/\b(so khan cap|so cap cuu|goi cap cuu|hotline|so dien thoai khan cap|bao chay|goi cong an)\b/)) return P(say(HOTLINE, null, 'explain'));
+    if(h(/\b(dau co|moi co|vai gay|co vai gay|dau vai|tap co|gian co)\b/)) return P(neck());
+    if(h(/\b(hit tho|tap tho|thien|thu gian|binh tinh lai)\b/)) return P(breathe());
+    if(h(/\b(buon qua|toi buon|em buon|minh buon|ap luc|cang thang|stress|lo lang|chan qua|met moi qua|met qua|co don)\b/)) return P(say(rnd(SAD), null, 'empathy', ['Bài tập hít thở', 'Kể chuyện cười', 'Danh ngôn']));
+    if(h(/\b(mat ngu|kho ngu|ngu ngon|ngu khong duoc|ngu bao nhieu)\b/)) return P(say(SLEEP, null, 'calm'));
+    if(h(/\b(tu the ngoi|ngoi dung|ngoi may tinh|gu lung)\b/)) return P(say(POSTURE, null, 'explain'));
+    if(h(/\b(uong nuoc|uong bao nhieu nuoc|dinh duong|an uong lanh manh|an gi cho khoe)\b/)) return P(say(WATER, null, 'explain'));
+    if(h(/\b(dau dau|bi sot|sot cao|dau bung|bi ho|dau hong|moi mat|dau mat)\b/)){ var sy = symptom(n); if(sy) return P(say(sy, null, 'empathy')); }
+    var f = formula(n); if(f) return P(f);
+    if(h(/\b(lam sai|bi sai|kho qua|khong hieu bai|khong lam duoc|diem kem|bi diem thap)\b/)) return P(say(rnd(CHEER), null, 'encourage'));
+    if(h(/\b(lam dung roi|duoc 10 diem|duoc diem cao|diem 10|thi do|da xong bai|hoan thanh)\b/)) return P(say(rnd(PRAISE), null, 'celebrate'));
+    if(h(/\b(ke chuyen|ke mot cau chuyen|nghe chuyen|truyen co tich)\b/) && !h(/\b(cuoi|vui)\b/)) return P(say(rnd(STORIES), null, 'explain', ['Kể chuyện khác', 'Đố vui', 'Kể chuyện cười']));
+    return null;
+  }
 
   /* ---------- Bộ chọn ý định ---------- */
-  function match(raw){
+  function tag(pr, act, follow){ return pr.then(function(r){ if(r){ if(!r.act) r.act = act; if(!r.follow) r.follow = follow; } return r; }); }
+  function match(raw){ var r = match0(raw); return r; }
+  function match0(raw){
     var t = String(raw || '').trim(); if(!t) return null;
     var n = norm(t).replace(/^mimi oi\s*/, '');
     function h(re){ return re.test(n); }
-    if(h(/\b(ban lam duoc gi|ban biet lam gi|ban giup duoc gi|chuc nang|huong dan)\b/)) return P(say(HELP));
-    if(h(/^(giai phuong trinh|giai pt|tim x)\b/)) return P(solve(t));
+    var ex = matchExtra(t, n, h); if(ex) return ex;
+    if(h(/\b(ban lam duoc gi|ban biet lam gi|ban giup duoc gi|chuc nang|huong dan su dung)\b/)) return tag(P(say(HELP)), 'wave', ['Thời tiết hôm nay', 'Giá vàng hôm nay', 'Bài tập cổ vai gáy', 'Đố vui']);
+    if(h(/^(giai phuong trinh|giai pt|tim x)\b/)) return tag(P(solve(t)), 'explain', ['Công thức nghiệm bậc hai', 'Định lý Vi-ét']);
     var c = (h(/^(tinh|calculate)\b/) || /^[\d\s.,+\-*/^()x×÷:=]+$/.test(t) || h(/\d.*\b(cong|tru|nhan|chia|binh phuong|lap phuong|mu)\b|\bcan\b.*\d|\d\s*(phan tram|%)/)) && !h(/\b(gio|phut)\b.*\b(hen|bao)\b/) ? calc(t) : null;
-    if(c) return P(c);
-    if(h(/\b(thoi tiet|nhiet do|bao nhieu do|troi co mua|co mua khong|du bao|nang nong|troi nong|troi lanh|do am)\b/)) return weather(t, n);
-    if(h(/\b(gia vang|vang sjc|vang nhan|vang mieng|vang 9999|vang the gioi)\b/)) return online(gold());
-    if(h(/\b(ty gia|ti gia|gia do|gia usd|gia euro|doi tien|gia yen|gia te)\b/) || (findCur(n) && h(/\b(bang bao nhieu tien|la bao nhieu tien|doi duoc|doi ra)\b/))) return exchange(n);
-    if(h(/\b(tin tuc|tin moi|thoi su|ban tin|doc bao|co tin gi)\b/)) return online(news());
-    if(h(/\b(am lich|lich am|ngay am|bao nhieu ngay (nua )?(la|den|toi) tet|con bao lau (nua )?(la|den|toi) tet|may ngay nua (la )?tet|giao thua|ngay tet)\b/)) return P(lunar(n));
-    if(h(/\b(con|bao nhieu ngay|may ngay|bao lau)\b/) && h(/\b(nha giao|giang sinh|noel|nam moi|quoc khanh|phu nu|thieu nhi|giai phong|lao dong|tet duong)\b/)){ var hd = holiday(n); if(hd) return P(hd); }
-    if(h(/\b(hen gio|dat gio|bam gio|dem nguoc|nhac toi sau|bao thuc sau)\b/) || h(/\b(huy|tat) hen gio\b/)) return P(timer(n));
-    if(h(/\b(tung dong xu|tung xu|xuc xac|so ngau nhien|chon so|boc tham|goi ban so|goi so|goi hoc sinh|chon ngau nhien)\b/)) return P(random(n));
-    if(h(/\b(dap an|dap so|giai do|tra loi la gi)\b/) && lastRiddle){ var a = 'Đáp án: ' + lastRiddle[1]; lastRiddle = null; return P(say(a)); }
-    if(h(/\b(do vui|cau do|do minh|do toi|do em|do meo|cau hoi vui)\b/)){ lastRiddle = rnd(RIDDLES); return P(say(lastRiddle[0] + ' Bạn nghĩ xong thì hỏi mình: đáp án là gì.')); }
-    if(h(/\b(chuyen cuoi|ke chuyen vui|ke chuyen cuoi|cho minh cuoi|lam minh cuoi|noi gi vui)\b/)) return P(say(rnd(JOKES)));
-    if(h(/\b(danh ngon|cau noi hay|dong luc|truyen cam hung|tuc ngu|ca dao)\b/)) return P(say(rnd(QUOTES)));
-    if(h(/\b(meo hoc|cach hoc|hoc gioi|on thi|lam bai kiem tra|hoc tap)\b/)) return P(say(rnd(TIPS)));
-    if(h(/\b(su that thu vi|dieu thu vi|ban co biet|kien thuc vui|fun fact)\b/)) return P(say('Bạn có biết: ' + rnd(FACTS)));
-    var wt = wikiTopic(t, n); if(wt && wt.length >= 2) return wiki(wt);
+    if(c) return tag(P(c), 'nod', null);
+    if(h(/\b(thoi tiet|nhiet do|bao nhieu do|troi co mua|co mua khong|du bao|nang nong|troi nong|troi lanh|do am)\b/)) return tag(weather(t, n), 'explain', ['Thời tiết ngày mai', 'Giá vàng hôm nay', 'Tin tức mới nhất']);
+    if(h(/\b(gia vang|vang sjc|vang nhan|vang mieng|vang 9999|vang the gioi)\b/)) return tag(online(gold()), 'explain', ['Tỷ giá đô la', 'Tin tức mới nhất']);
+    if(h(/\b(ty gia|ti gia|gia do|gia usd|gia euro|doi tien|gia yen|gia te)\b/) || (findCur(n) && h(/\b(bang bao nhieu tien|la bao nhieu tien|doi duoc|doi ra)\b/))) return tag(exchange(n), 'explain', ['Giá vàng hôm nay', '100 đô bằng bao nhiêu tiền']);
+    if(h(/\b(tin tuc|tin moi|thoi su|ban tin|doc bao|co tin gi)\b/)) return tag(online(news()), 'explain', ['Thời tiết hôm nay', 'Giá vàng hôm nay']);
+    if(h(/\b(am lich|lich am|ngay am|bao nhieu ngay (nua )?(la|den|toi) tet|con bao lau (nua )?(la|den|toi) tet|may ngay nua (la )?tet|giao thua|ngay tet)\b/)) return tag(P(lunar(n)), 'explain', ['Còn mấy ngày nữa là Tết?', 'Âm lịch hôm nay']);
+    if(h(/\b(con|bao nhieu ngay|may ngay|bao lau)\b/) && h(/\b(nha giao|giang sinh|noel|nam moi|quoc khanh|phu nu|thieu nhi|giai phong|lao dong|tet duong)\b/)){ var hd = holiday(n); if(hd) return tag(P(hd), 'celebrate', null); }
+    if(h(/\b(hen gio|dat gio|bam gio|dem nguoc|nhac toi sau|bao thuc sau)\b/) || h(/\b(huy|tat) hen gio\b/)) return tag(P(timer(n)), 'nod', ['Hủy hẹn giờ']);
+    if(h(/\b(tung dong xu|tung xu|xuc xac|so ngau nhien|chon so|boc tham|goi ban so|goi so|goi hoc sinh|chon ngau nhien)\b/)) return tag(P(random(n)), 'celebrate', ['Gọi học sinh từ 1 đến 40', 'Tung đồng xu']);
+    if(h(/\b(dap an|dap so|giai do|tra loi la gi)\b/) && lastRiddle){ var a = 'Đáp án: ' + lastRiddle[1]; lastRiddle = null; return tag(P(say(a)), 'celebrate', ['Đố vui tiếp', 'Kể chuyện cười']); }
+    if(h(/\b(do vui|cau do|do minh|do toi|do em|do meo|cau hoi vui)\b/)){ lastRiddle = rnd(RIDDLES); return tag(P(say(lastRiddle[0] + ' Bạn nghĩ xong thì hỏi mình: đáp án là gì.')), 'think', ['Đáp án là gì?']); }
+    if(h(/\b(chuyen cuoi|ke chuyen vui|ke chuyen cuoi|cho minh cuoi|lam minh cuoi|noi gi vui)\b/)) return tag(P(say(rnd(JOKES))), 'laugh', ['Kể chuyện cười khác', 'Đố vui']);
+    if(h(/\b(danh ngon|cau noi hay|dong luc|truyen cam hung|tuc ngu|ca dao)\b/)) return tag(P(say(rnd(QUOTES))), 'nod', ['Danh ngôn khác', 'Mẹo học tập']);
+    if(h(/\b(meo hoc|cach hoc|hoc gioi|on thi|lam bai kiem tra|hoc tap)\b/)) return tag(P(say(rnd(TIPS))), 'explain', ['Mẹo học tập khác', 'Bài tập hít thở']);
+    if(h(/\b(su that thu vi|dieu thu vi|ban co biet|kien thuc vui|fun fact)\b/)) return tag(P(say('Bạn có biết: ' + rnd(FACTS))), 'surprise', ['Điều thú vị khác']);
+    var wt = wikiTopic(t, n); if(wt && wt.length >= 2) return tag(wiki(wt), 'explain', null);
     return null;
   }
 
