@@ -695,8 +695,8 @@
     return getJSON(u, 86400000).then(function(j){
       var rd = j && j.responseData, out = rd && rd.translatedText, q = rd && rd.match;
       if(!out || /MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(out) || norm(out) === norm(rawPhrase)) return r;
-      var sure = q == null || q >= 0.75;
-      return {lang:'vi', parts:[{text:out, lang:code}], show:B.NAMES[code] + ': ' + out + (sure ? ' (dịch trực tuyến)' : ' (dịch trực tuyến, có thể chưa chính xác)'), act:'explain'};
+      var sure = q != null && q >= 0.9;
+      return {lang:'vi', parts:[{text:out, lang:code}], show:B.NAMES[code] + ': ' + out + (sure ? ' (dịch trực tuyến, nên kiểm tra lại)' : ' (dịch trực tuyến, có thể chưa chính xác)'), act:'explain'};
     }).catch(function(){ return r; });
   }
 
