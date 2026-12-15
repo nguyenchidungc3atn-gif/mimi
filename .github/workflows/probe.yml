@@ -10,17 +10,12 @@ jobs:
     steps:
       - run: |
           mkdir -p /tmp/p && cd /tmp/p
-          g(){ echo "== $1" >> all.txt; curl -sS -m 20 -A "Mozilla/5.0 (Linux; Android 13)" -o body -w "HTTP %{http_code} %{content_type}\n" "$2" >> all.txt 2>&1; head -c 1500 body >> all.txt; echo >> all.txt; }
-          g meteo "https://api.open-meteo.com/v1/forecast?latitude=9.6&longitude=106.2&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=Asia%2FHo_Chi_Minh&forecast_days=3"
-          g geo "https://geocoding-api.open-meteo.com/v1/search?name=C%C3%B9%20Lao%20Dung&count=3&language=vi"
-          g geo2 "https://geocoding-api.open-meteo.com/v1/search?name=S%C3%B3c%20Tr%C4%83ng&count=3&language=vi&countryCode=VN"
-          g goldapi "https://api.gold-api.com/price/XAU"
-          g er "https://open.er-api.com/v6/latest/USD"
-          g vcb "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx"
-          g pnj "https://edge-api.pnj.io/ecom-frontend/v1/get-gold-price?zone=00"
-          g sjcxml "https://sjc.com.vn/xml/tygiavang.xml"
-          g rss "https://vnexpress.net/rss/tin-moi-nhat.rss"
-          g wiki "https://vi.wikipedia.org/api/rest_v1/page/summary/Tr%C3%A1i_%C4%90%E1%BA%A5t"
-          g wikis "https://vi.wikipedia.org/w/api.php?action=opensearch&search=tr%C3%A1i%20%C4%91%E1%BA%A5t&limit=3&format=json"
+          g(){ echo "== $1" >> all.txt; curl -sS -m 20 -A "Mozilla/5.0 (Linux; Android 13)" -o body -w "HTTP %{http_code} %{content_type}\n" "$2" >> all.txt 2>&1; grep -o "<title>[^<]*</title>\|<title><!\[CDATA\[[^]]*" body | head -4 >> all.txt; echo >> all.txt; }
+          g tt "https://tuoitre.vn/rss/tin-moi-nhat.rss"
+          g tn "https://thanhnien.vn/rss/home.rss"
+          g dt "https://dantri.com.vn/rss/home.rss"
+          g vne2 "https://vnexpress.net/rss/thoi-su.rss"
+          g gn "https://news.google.com/rss?hl=vi&gl=VN&ceid=VN:vi"
+          g vnn "https://vietnamnet.vn/rss/tin-moi-nhat.rss"
           git init -q -b probe && git config user.name a && git config user.email a@a && git add all.txt && git commit -qm p
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" probe
