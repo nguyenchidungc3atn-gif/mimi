@@ -146,18 +146,16 @@
   function wiki(topic){
     topic = topic.replace(/[?!.]+$/, '').trim();
     if(!topic) return null;
-    var u = 'https://vi.wikipedia.org/w/api.php?action=opensearch&limit=1&format=json&search=' + encodeURIComponent(topic);
-    return online(getJSON(u, 86400000).then(function(j){
-      var title = j && j[1] && j[1][0];
-      if(!title) return say('Mình chưa tìm thấy thông tin về "' + topic + '".');
+    var u = 'https://vi.wikipedia.org/w/api.php?action=opensearch&limit=3&format=json&search=' + encodeURIComponent(topic);
+    var kw = keywords(topic);
+    return getJSON(u, 86400000).then(function(j){
+      var titles = (j && j[1]) || [], title = titles.filter(function(x){ return cover(kw, x) >= 0.6; })[0];
+      if(!title) return autoAnswer(topic);
       return getJSON('https://vi.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')), 86400000).then(function(s){
-        var ex = String(s.extract || '').replace(/\s*\([^)]*\)/g, '').replace(/:(?=\S)/g, ': ').replace(/\s+/g, ' ').trim();
-        var sents = ex.match(/[^.!?]+[.!?]+/g) || [ex], t = '';
-        for(var k=0;k<sents.length && (t + sents[k]).length < 330;k++) t += sents[k];
-        t = (t || sents[0] || '').trim();
-        return say(t ? t + ' (Theo Wikipedia)' : 'Mình chưa tìm thấy thông tin về "' + topic + '".');
+        if(s.type === 'disambiguation' || !s.extract) return autoAnswer(topic);
+        return say(bestSentences(s.extract, kw, false) + ' (Theo Wikipedia)');
       });
-    }));
+    }).catch(function(){ return autoAnswer(topic); });
   }
   var WIKI_RE = [
     /^(?:cho (?:toi|minh|em) biet (?:ve|thong tin ve)?|gioi thieu (?:ve)?|ke (?:cho toi nghe )?ve|tim hieu ve|thong tin ve|tra cuu)\s+(.+)$/,
@@ -695,32 +693,46 @@
     var rawPhrase = lower(t).replace(/^(dịch|phiên dịch|dich|phien dich)\s+/, '').replace(/\s+(sang|qua|ra)\s+(tiếng\s+)?\S+.*$/, '').replace(/\s+(bằng\s+)?(tiếng|tieng)\s+.+$/, '').trim();
     var u = 'https://api.mymemory.translated.net/get?langpair=vi|' + code + '&q=' + encodeURIComponent(rawPhrase);
     return getJSON(u, 86400000).then(function(j){
-      var out = j && j.responseData && j.responseData.translatedText;
-      if(!out || /MYMEMORY WARNING|INVALID/i.test(out)) return r;
-      return {lang:'vi', parts:[{text:out, lang:code}], show:B.NAMES[code] + ': ' + out + ' (dịch trực tuyến)', act:'explain'};
+      var rd = j && j.responseData, out = rd && rd.translatedText, q = rd && rd.match;
+      if(!out || /MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(out) || norm(out) === norm(rawPhrase)) return r;
+      var sure = q == null || q >= 0.75;
+      return {lang:'vi', parts:[{text:out, lang:code}], show:B.NAMES[code] + ': ' + out + (sure ? ' (dịch trực tuyến)' : ' (dịch trực tuyến, có thể chưa chính xác)'), act:'explain'};
     }).catch(function(){ return r; });
   }
 
-  /* Tự động trả lời: tra Wikipedia bằng tìm kiếm toàn văn khi không thuộc chủ đề nào */
-  var QWORDS = /^(mimi ơi|mimi oi|cho (mình|tôi|em|minh|toi) hỏi|cho (minh|toi|em) hoi|bạn có biết|ban co biet|bạn biết|hãy|hay|giải thích|giai thich|vì sao|vi sao|tại sao|tai sao|thế nào là|the nao la)\s+/i;
+  /* Tự động trả lời: tìm trên Wikipedia, chỉ trả lời khi bài viết khớp từ khóa của câu hỏi */
+  var QWORDS = /^(mimi ơi|mimi oi|cho (mình|tôi|em|minh|toi) hỏi|cho (minh|toi|em) hoi|bạn có biết|ban co biet|bạn biết|hãy|hay|giải thích|giai thich|thế nào là|the nao la)\s+/i;
+  var STOP = ' la gi ai o dau cua co khong bao nhieu nao the nhu tai sao vi ra mot nhung cac va voi duoc cho hoi biet ban minh toi em mimi oi hay giai thich vay nhi a nhe nam khi bi lam sao ve trong tren duoi den tu thi ma do nay kia ';
+  function keywords(q){ return norm(q).split(' ').filter(function(w){ return w.length > 1 && STOP.indexOf(' ' + w + ' ') < 0; }); }
+  function cover(kw, text){ if(!kw.length) return 0; var tx = ' ' + norm(text) + ' ', k = 0; kw.forEach(function(w){ if(tx.indexOf(' ' + w + ' ') >= 0) k++; }); return k / kw.length; }
+  function bestSentences(extract, kw, keepDates){
+    var ex = String(extract || '');
+    ex = keepDates ? ex.replace(/\s*\((?![^)]*\d)[^)]*\)/g, '') : ex.replace(/\s*\([^)]*\)/g, '');
+    ex = ex.replace(/:(?=\S)/g, ': ').replace(/\s+/g, ' ').trim();
+    var ss = ex.match(/[^.!?]+[.!?]+/g) || [ex]; if(!ss[0]) return '';
+    var bi = 0, bs = -1; ss.forEach(function(x, i){ var sc = cover(kw, x) - i * 0.05; if(sc > bs){ bs = sc; bi = i; } });
+    var out = ss[0].trim(); if(bi > 0) out += ' ' + ss[bi].trim();
+    if(out.length < 120 && ss[1] && bi !== 1) out += ' ' + ss[1].trim();
+    return out.length > 380 ? out.slice(0, 377).replace(/\s+\S*$/, '') + '…' : out;
+  }
+  var UNSURE = 'Mình chưa tìm được câu trả lời chắc chắn cho câu này. Bạn thử hỏi ngắn gọn hơn, ví dụ: "Điểm sôi là gì?" hoặc "Thomas Edison là ai?".';
   function autoAnswer(t){
     var q = lower(t);
     for(var i=0;i<3;i++) q = q.replace(QWORDS, '');
-    q = q.replace(/\s+(là gì|la gi|là ai|la ai|ở đâu|o dau|không|khong|vậy|vay|nhỉ|nhi|thế|the|ạ|a|nhé|nhe)$/i, '').trim();
-    if(q.length < 2) return null;
-    var u = 'https://vi.wikipedia.org/w/api.php?action=query&list=search&srlimit=1&format=json&srsearch=' + encodeURIComponent(q);
+    q = q.replace(/\s+(là gì|la gi|là ai|la ai|ở đâu|o dau|không|khong|vậy|vay|nhỉ|nhi|thế|the|ạ|nhé|nhe)$/i, '').trim();
+    var kw = keywords(q); if(!kw.length) return null;
+    var dates = /\b(nam nao|khi nao|bao gio|sinh|mat|thanh lap|ra doi)\b/.test(norm(t));
+    var u = 'https://vi.wikipedia.org/w/api.php?action=query&list=search&srlimit=6&format=json&srsearch=' + encodeURIComponent(q);
     return getJSON(u, 86400000).then(function(j){
-      var hit = j && j.query && j.query.search && j.query.search[0];
-      if(!hit) return null;
-      return getJSON('https://vi.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(hit.title.replace(/ /g, '_')), 86400000).then(function(s){
-        var ex = String(s.extract || '').replace(/\s*\([^)]*\)/g, '').replace(/:(?=\S)/g, ': ').replace(/\s+/g, ' ').trim();
-        if(!ex) return null;
-        var sents = ex.match(/[^.!?]+[.!?]+/g) || [ex], out = '';
-        for(var k=0;k<sents.length && (out + sents[k]).length < 330;k++) out += sents[k];
-        out = (out || sents[0]).trim();
-        return say(out + ' (Mimi tra trên Wikipedia, mục "' + hit.title + '", có thể chưa sát câu hỏi.)', null, 'explain', ['Menu kiến thức']);
+      var hits = (j && j.query && j.query.search) || [], best = null, bc = 0;
+      hits.forEach(function(x, i){ var cv = cover(kw, x.title + ' ' + String(x.snippet || '').replace(/<[^>]+>/g, '')) - i * 0.03; if(cv > bc){ bc = cv; best = x; } });
+      if(!best || bc < 0.6) return say(UNSURE, null, 'shrug', ['Menu kiến thức']);
+      return getJSON('https://vi.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(best.title.replace(/ /g, '_')), 86400000).then(function(s){
+        var out = bestSentences(s.extract, kw, dates);
+        if(!out || cover(kw, best.title + ' ' + s.extract) < 0.5) return say(UNSURE, null, 'shrug', ['Menu kiến thức']);
+        return say(out + ' (Theo Wikipedia, mục "' + best.title + '")', null, 'explain', null);
       });
-    }).catch(function(){ return null; });
+    }).catch(function(){ return say(OFFLINE); });
   }
 
   /* Bảng chủ đề. score(c) trả về điểm (0 = không thuộc), run(c) trả về câu trả lời hoặc null */
@@ -822,7 +834,7 @@
       if(br && !unknown) return null;
       if(B.detect(t) === 'vi' || c.acc){
         var au = autoAnswer(t);
-        if(au) return au.then(function(r){ if(r){ r.topic = 'Tự tra cứu'; return r; } var u = br || say('Mình chưa biết câu này.'); u.act = 'shrug'; u.topic = 'Chưa rõ'; return u; });
+        if(au) return au.then(function(r){ if(r){ r.topic = r.act === 'shrug' ? 'Chưa rõ' : 'Tự tra cứu'; return r; } var u = br || say('Mình chưa biết câu này.'); u.act = 'shrug'; u.topic = 'Chưa rõ'; return u; });
       }
     }
     return null;
