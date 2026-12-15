@@ -9,6 +9,17 @@ android {
         versionCode 10
         versionName '1.9'
     }
+    signingConfigs {
+        debug {
+            storeFile file('mimi.keystore')
+            storePassword 'mimi2026an3'
+            keyAlias 'mimi'
+            keyPassword 'mimi2026an3'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.debug }
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
