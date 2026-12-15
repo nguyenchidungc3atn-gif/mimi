@@ -33,7 +33,9 @@
   }
   function getJSON(url, ttl){ return getText(url, ttl).then(JSON.parse); }
   var OFFLINE = 'Mình chưa lấy được dữ liệu. Bạn kiểm tra kết nối mạng rồi hỏi lại nhé.';
-  function online(p){ return p.catch(function(){ return say(OFFLINE); }); }
+  var BUSY = 'Nguồn dữ liệu đang bận, bạn đợi một lát rồi hỏi lại nhé.';
+  function fail(e){ return say(/429|503/.test(String(e && e.message)) ? BUSY : OFFLINE, null, 'shrug'); }
+  function online(p){ return p.catch(fail); }
 
   /* ---------- Thời tiết (Open-Meteo) ---------- */
   var WMO = {0:'trời quang',1:'ít mây',2:'có mây',3:'nhiều mây',45:'có sương mù',48:'có sương mù',51:'mưa phùn nhẹ',53:'mưa phùn',55:'mưa phùn dày',
@@ -155,7 +157,7 @@
         if(s.type === 'disambiguation' || !s.extract) return autoAnswer(topic);
         return say(bestSentences(s.extract, kw, false) + ' (Theo Wikipedia)');
       });
-    }).catch(function(){ return autoAnswer(topic); });
+    }).catch(function(e){ return /429|503/.test(String(e && e.message)) ? fail(e) : autoAnswer(topic); });
   }
   var WIKI_RE = [
     /^(?:cho (?:toi|minh|em) biet (?:ve|thong tin ve)?|gioi thieu (?:ve)?|ke (?:cho toi nghe )?ve|tim hieu ve|thong tin ve|tra cuu)\s+(.+)$/,
@@ -369,7 +371,7 @@
   ];
   var lastRiddle = null;
 
-  var HELP = 'Mình biết nhiều việc lắm! Hỏi thời tiết, nhiệt độ, giá vàng, tỷ giá đô la, tin tức mới nhất. Hỏi kiến thức, ví dụ: Trái Đất là gì. Công thức Toán, tính toán và giải phương trình bậc hai. Xem âm lịch, đếm ngày đến Tết. Tập cổ vai gáy, tập hít thở, mẹo ngủ ngon, số khẩn cấp. Hẹn giờ, gọi số ngẫu nhiên, tung đồng xu. Kể chuyện, chuyện cười, đố vui, danh ngôn, mẹo học tập. Và dịch câu thông dụng.';
+  var HELP = 'Mimi tự nhận ra chủ đề câu hỏi và trả lời. Toán học: tính toán, giải phương trình, công thức và tính diện tích, thể tích. Đời sống: thời tiết, giá vàng, tỷ giá, tin tức, âm lịch, ngày lễ. Lớp học: hẹn giờ, gọi học sinh ngẫu nhiên. Ngôn ngữ và quốc gia: dịch, học ngoại ngữ, thủ đô, tiền tệ, văn hóa. Sức khỏe: tập cổ vai gáy, hít thở, giấc ngủ, số khẩn cấp. Giải trí: kể chuyện, chuyện cười, đố vui. Câu hỏi khác, Mimi tự tra Wikipedia.';
 
 
   /* ---------- Sức khỏe & tinh thần (theo khung tri thức đa lĩnh vực) ---------- */
@@ -732,7 +734,7 @@
         if(!out || cover(kw, best.title + ' ' + s.extract) < 0.5) return say(UNSURE, null, 'shrug', ['Menu kiến thức']);
         return say(out + ' (Theo Wikipedia, mục "' + best.title + '")', null, 'explain', null);
       });
-    }).catch(function(){ return say(OFFLINE); });
+    }).catch(fail);
   }
 
   /* Bảng chủ đề. score(c) trả về điểm (0 = không thuộc), run(c) trả về câu trả lời hoặc null */
