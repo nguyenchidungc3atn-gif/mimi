@@ -150,8 +150,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.1</small></h1>
-    <p class="sub" id="author" style="font-size:12px;opacity:.75;margin-top:2px">Tác giả: Nguyễn Chí Dũng – Trường THCS và THPT An Thạnh 3 – ĐT/Zalo 0788729927</p>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.2</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -560,9 +559,11 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     [/^(tam biet|bye|bye bye|hen gap lai|tam biet mimi|chao tam biet)$/, function(){ CTX.act = 'wave'; return 'Tạm biệt' + callName() + '! Hẹn gặp lại nhé.'; }],
     [/\b(ten (toi|minh|em) la gi|ban co nho ten (toi|minh|em)|toi ten gi|minh ten gi|em ten gi)\b/, function(){ return CTX.name ? 'Bạn tên là ' + CTX.name + ' mà, mình nhớ đó!' : (CTX.pending = {type:'name'}, 'Mình chưa biết tên bạn. Bạn tên là gì?'); }],
     [/\b(quen ten (toi|minh|em)|xoa ten)\b/, function(){ setName(''); return 'Mình đã quên tên rồi. Khi nào muốn, bạn cứ giới thiệu lại nhé.'; }],
-    [/\b(bao nhieu tuoi|may tuoi)\b/, ['Mình mới ra đời không lâu, tính ra vẫn là em bé đó! Còn bạn bao nhiêu tuổi?', 'Robot không tính tuổi như người, nhưng mình mới được tạo ra gần đây thôi!']],
+    [/\b(bao nhieu tuoi|may tuoi)\b/, function(){ var d = Math.floor((new Date() - new Date(2026, 11, 15)) / 86400000); return 'Mình ra đời ngày 15 tháng 12 năm 2026, ' + (d > 0 ? 'mới được ' + d + ' ngày tuổi thôi' : 'mới ra đời hôm nay thôi') + '! Còn bạn bao nhiêu tuổi?'; }],
     [/\b(ban o dau|nha ban o dau|ban song o dau)\b/, ['Mình sống ngay trong chiếc điện thoại này, ở cùng lớp học của bạn đó!']],
-    [/\b(ai tao ra ban|ai lam ra ban|ban do ai|ai la nguoi tao|tac gia|ai viet ra ban|nguoi tao ra mimi|ai tao ra mimi|cha de)\b/, ['Mình được thầy Nguyễn Chí Dũng, giáo viên Toán Trường THCS và THPT An Thạnh 3, Cù Lao Dung, tạo ra để giúp thầy cô và các bạn học sinh học tập vui hơn. Liên hệ thầy qua điện thoại hoặc Zalo 0788729927.']],
+    [/\b(ai tao ra ban|ai lam ra ban|ban do ai|ai la nguoi tao|tac gia|ai viet ra ban|nguoi tao ra mimi|ai tao ra mimi|ai lam ra mimi|cha de|nguoi sang tao|thong tin tac gia)\b/, function(){ CTX.act = 'wave'; return {text:'Mình được thầy Nguyễn Chí Dũng tạo ra vào ngày 15 tháng 12 năm 2026. Thầy Dũng là giáo viên môn Toán, Tổ Toán – Tin học, Trường THCS và THPT An Thạnh 3, huyện Cù Lao Dung. Số điện thoại và Zalo của thầy là 0 7 8 8, 7 2 9, 9 2 7.',
+      show:'Mình được thầy Nguyễn Chí Dũng tạo ra vào ngày 15 tháng 12 năm 2026.\nThầy Dũng là giáo viên môn Toán, Tổ Toán – Tin học, Trường THCS và THPT An Thạnh 3, huyện Cù Lao Dung.\nĐiện thoại/Zalo: 0788 729 927'}; }],
+    [/\b(mimi ra doi khi nao|mimi duoc tao ra khi nao|ngay tao ra mimi|sinh nhat (cua )?(mimi|ban)|ban ra doi khi nao|ban duoc tao ra khi nao|ban sinh ngay nao)\b/, function(){ var d = Math.floor((new Date() - new Date(2026, 11, 15)) / 86400000); return 'Mình được thầy Nguyễn Chí Dũng tạo ra vào ngày 15 tháng 12 năm 2026' + (d > 0 ? ', tính đến hôm nay là ' + d + ' ngày rồi.' : ', chính là hôm nay đó!'); }],
     [/\b(con trai hay con gai|ban la trai hay gai|gioi tinh)\b/, ['Mình là robot nên không phải con trai hay con gái. Bạn cứ gọi mình là Mimi nhé!']],
     [/\b(ban thich gi|so thich cua ban|ban thich lam gi)\b/, ['Mình thích trả lời câu hỏi, giải toán và kể chuyện vui. Còn bạn thích gì?']],
     [/\b(ban co vui khong|ban co buon khong|ban cam thay the nao|ban on khong)\b/, ['Được nói chuyện với bạn là mình vui rồi! Còn bạn thấy thế nào?']],
@@ -578,7 +579,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     [/^(ok|oke|uh|um|u|vang|da|duoc roi|hieu roi|biet roi)$/, ['Vâng! Bạn cần gì thêm cứ hỏi mình nhé.']]
   ];
   function chat(c){
-    for(var i=0;i<CHAT.length;i++){ if(CHAT[i][0].test(c.n)){ CTX.act = null; var v = CHAT[i][1]; var t = typeof v === 'function' ? v() : rnd(v); var r = say(t, null, CTX.act || 'nod'); return r; } }
+    for(var i=0;i<CHAT.length;i++){ if(CHAT[i][0].test(c.n)){ CTX.act = null; var v = CHAT[i][1]; var t = typeof v === 'function' ? v() : rnd(v); var r = typeof t === 'object' ? say(t.text, t.show, CTX.act || 'nod') : say(t, null, CTX.act || 'nod'); return r; } }
     return null;
   }
   // Trả lời theo lời mời đang chờ (Mimi vừa hỏi "bạn muốn...không?") hoặc khi Mimi vừa hỏi tên
