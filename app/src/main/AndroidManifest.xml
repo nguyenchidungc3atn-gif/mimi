@@ -8,7 +8,8 @@
     </queries>
     <application
         android:label="Mimi"
-        android:icon="@android:drawable/sym_def_app_icon"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="true">
