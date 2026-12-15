@@ -150,7 +150,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 1.7</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 1.8</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -188,14 +188,14 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
           <input type="text" id="kbq" placeholder="Câu hỏi, VD: Ai là hiệu trưởng?">
           <input type="text" id="kba" placeholder="Câu trả lời">
           <div class="rowb"><button class="btn" id="kbadd" type="button">Thêm</button>
-            <label class="btn ghost file">Nạp từ file<input type="file" id="kbfile" accept=".txt,.csv,.docx,.xlsx"></label></div>
+            <label class="btn ghost file">Nạp từ file<input type="file" id="kbfile" accept="*/*"></label></div>
           <div class="rowb"><button class="btn ghost" id="kbtpl" type="button">Tải file mẫu</button><button class="btn ghost" id="kbexp" type="button">Xuất ra file</button></div>
           <p class="live">File: mỗi dòng "câu hỏi | trả lời", hoặc Excel 2 cột Câu hỏi – Trả lời, hoặc Word theo cặp "Hỏi: …" / "Đáp: …".</p>
           <ul class="mini" id="kblist"></ul>
         </section>
         <section class="pane" id="p-bank" hidden>
           <p class="live">Nạp file Word theo mẫu nhập kho: "Bài N.", "Câu k (NB).", "A. … B. … C. … D.", "Đáp án: …". Mimi đố trắc nghiệm, Đúng/Sai và tự luận, rồi chấm điểm.</p>
-          <div class="rowb"><label class="btn file">Nạp file Word<input type="file" id="bankfile" accept=".docx,.txt"></label>
+          <div class="rowb"><label class="btn file">Nạp file Word<input type="file" id="bankfile" accept="*/*"></label>
             <button class="btn ghost" id="bankquiz" type="button">Đố 5 câu</button>
             <button class="btn ghost" id="bankclr" type="button">Xóa ngân hàng</button></div>
           <div class="rowb"><button class="btn ghost" id="banktpl" type="button">Tải file mẫu</button><button class="btn ghost" id="bankexp" type="button">Xuất ra file</button></div>
@@ -205,7 +205,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
           <input type="text" id="clsname" placeholder="Tên lớp, VD: 9A5">
           <textarea id="clsnames" rows="4" placeholder="Dán danh sách, mỗi dòng một học sinh"></textarea>
           <div class="rowb"><button class="btn" id="clssave" type="button">Lưu lớp</button>
-            <label class="btn ghost file">Nạp từ file<input type="file" id="clsfile" accept=".txt,.csv,.docx,.xlsx"></label></div>
+            <label class="btn ghost file">Nạp từ file<input type="file" id="clsfile" accept="*/*"></label></div>
           <div class="rowb"><button class="btn ghost" id="clstpl" type="button">Tải file mẫu</button><button class="btn ghost" id="clsexp" type="button">Xuất lớp đang chọn</button></div>
           <p class="live">Excel: Mimi tự lấy cột họ tên. Nói "gọi tên", "gọi bạn khác", "chia lớp thành 4 nhóm", "chọn lớp 9A5".</p>
           <ul class="mini" id="clslist"></ul>
@@ -215,14 +215,14 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
           <input type="text" id="belltxt" placeholder="Giờ các tiết: 1=7:00-7:45, 2=7:50-8:35, 3=8:55-9:40">
           <label class="chk"><input type="checkbox" id="bellon"> Mimi nhắc khi hết tiết</label>
           <div class="rowb"><button class="btn" id="tkbsave" type="button">Lưu</button>
-            <label class="btn ghost file">Nạp từ file<input type="file" id="tkbfile" accept=".txt,.docx,.xlsx"></label></div>
+            <label class="btn ghost file">Nạp từ file<input type="file" id="tkbfile" accept="*/*"></label></div>
           <div class="rowb"><button class="btn ghost" id="tkbtpl" type="button">Tải file mẫu</button><button class="btn ghost" id="tkbexp" type="button">Xuất ra file</button></div>
           <p class="live" id="tkbinfo">Nói "hôm nay dạy gì", "ngày mai dạy gì", "tiết sau là gì", "đang tiết mấy".</p>
         </section>
         <section class="pane" id="p-bk" hidden>
           <p class="live">Lưu toàn bộ câu đã dạy, ngân hàng câu hỏi, danh sách lớp và thời khóa biểu ra một file, để chép sang máy khác.</p>
           <div class="rowb"><button class="btn" id="bkout" type="button">Sao lưu ra file</button>
-            <label class="btn ghost file">Khôi phục từ file<input type="file" id="bkin" accept=".json,.txt"></label></div>
+            <label class="btn ghost file">Khôi phục từ file<input type="file" id="bkin" accept="*/*"></label></div>
           <p class="live" id="bkinfo"></p>
           <p class="live" id="outinfo"></p>
         </section>
@@ -1612,16 +1612,23 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     for(var k=0;k<n;k++){
       var method = u16(b, p + 10), csize = u32(b, p + 20), nl = u16(b, p + 28), xl = u16(b, p + 30), cl = u16(b, p + 32), off = u32(b, p + 42);
       var name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      out.__names = (out.__names || []).concat([name]);
       if(want.indexOf(name) < 0 && !(want.some(function(w){ return w.slice(-1) === '*' && name.indexOf(w.slice(0, -1)) === 0; }))) continue;
       var lo = off + 30 + u16(b, off + 26) + u16(b, off + 28), data = b.subarray(lo, lo + csize);
       jobs.push((function(name, method, data){
         if(method === 0) return Promise.resolve(out[name] = new TextDecoder().decode(data));
-        if(typeof DecompressionStream === 'undefined') return Promise.reject(new Error('Máy chưa hỗ trợ đọc file nén, hãy lưu thành file .txt'));
-        var ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter(); w.write(data); w.close();
+        if(typeof DecompressionStream === 'undefined') return Promise.reject(new Error('no-inflate'));
+        var ds; try { ds = new DecompressionStream('deflate-raw'); } catch(e){ return Promise.reject(new Error('no-inflate')); }
+        var w = ds.writable.getWriter(); w.write(data); w.close();
         return new Response(ds.readable).text().then(function(t){ out[name] = t; });
       })(name, method, data));
     }
-    return Promise.all(jobs).then(function(){ return out; });
+    return Promise.all(jobs).then(function(){ return out; }).catch(function(err){
+      // Máy không giải nén được bằng trình duyệt: nhờ Android giải nén
+      var A = root.MimiAndroid; if(!A || !A.unzipText) throw new Error('Máy chưa đọc được file nén. Thầy cô lưu file thành .txt hoặc .csv rồi nạp lại nhé.');
+      var bin = '', CH = 0x8000; for(var i2=0;i2<b.length;i2+=CH) bin += String.fromCharCode.apply(null, b.subarray(i2, i2 + CH));
+      var res = JSON.parse(A.unzipText(btoa(bin), want.join('|')) || '{}'); res.__names = Object.keys(res); return res;
+    });
   }
   function xmlText(s){ return s.replace(/&#x([0-9a-f]+);/gi, function(_, h){ return String.fromCodePoint(parseInt(h, 16)); }).replace(/&#(\d+);/g, function(_, d){ return String.fromCodePoint(+d); }).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&'); }
   function docxText(xml){
@@ -1647,11 +1654,22 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     return rows.join('\n');
   }
   function readFile(file){
-    var nm = file.name.toLowerCase();
-    if(/\.docx$/.test(nm)) return file.arrayBuffer().then(function(b){ return unzip(b, ['word/document.xml']); }).then(function(f){ return docxText(f['word/document.xml'] || ''); });
-    if(/\.xlsx$/.test(nm)) return file.arrayBuffer().then(function(b){ return unzip(b, ['xl/sharedStrings.xml', 'xl/worksheets/sheet1.xml']); }).then(xlsxText);
-    if(/\.(doc|xls)$/.test(nm)) return Promise.reject(new Error('File .doc/.xls đời cũ chưa đọc được. Thầy cô mở file rồi lưu lại thành .docx hoặc .xlsx nhé.'));
-    return file.text();
+    var nm = String(file.name || '').toLowerCase();
+    return file.arrayBuffer().then(function(buf){
+      var b = new Uint8Array(buf);
+      if(b[0] === 0x50 && b[1] === 0x4B){ // file nén: .docx hoặc .xlsx (kể cả khi tên file mất đuôi)
+        return unzip(buf, ['word/document.xml', 'xl/sharedStrings.xml', 'xl/worksheets/*']).then(function(f){
+          if(f['word/document.xml']) return docxText(f['word/document.xml']);
+          var sheets = Object.keys(f).filter(function(k){ return /^xl\/worksheets\/sheet\d+\.xml$/.test(k); }).sort(function(a, c){ return parseInt(a.replace(/\D/g, '')) - parseInt(c.replace(/\D/g, '')); });
+          if(sheets.length){ f['xl/worksheets/sheet1.xml'] = f[sheets[0]]; return xlsxText(f); }
+          throw new Error('Không thấy nội dung Word hoặc Excel trong file này.');
+        });
+      }
+      if(b[0] === 0xD0 && b[1] === 0xCF) throw new Error('Đây là file .doc/.xls đời cũ. Thầy cô mở file rồi lưu lại thành .docx hoặc .xlsx nhé.');
+      var t = new TextDecoder('utf-8').decode(b);
+      if(/\uFFFD/.test(t.slice(0, 2000))) try { t = new TextDecoder('windows-1258').decode(b); } catch(e){}
+      return t.replace(/^\uFEFF/, '');
+    });
   }
 
   /* 11.2 Dạy Mimi: câu hỏi – câu trả lời do thầy cô nhập */
@@ -2509,12 +2527,12 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
       if(onDel){ var b = document.createElement('button'); b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'Xóa'); b.onclick = onDel; l.append(b); } return l; }
     function note(id, t){ var e = $$(id); if(e) e.textContent = t; }
     function onFile(id, fn){ var inp = $$(id); inp.addEventListener('change', function(){ var f = inp.files && inp.files[0]; if(!f) return;
-      C.readFile(f).then(fn).catch(function(e){ alert('Không đọc được file: ' + (e && e.message || e)); }).then(function(){ inp.value = ''; }); }); }
+      C.readFile(f).then(function(t){ return fn(t, f); }).catch(function(e){ alert('Không đọc được file ' + f.name + ': ' + (e && e.message || e)); }).then(function(){ inp.value = ''; }); }); }
     // Dạy Mimi
     function drawKb(){ var ul = $$('#kblist'), l = C.kbAll(); ul.innerHTML = ''; if(!l.length){ ul.append(li('Chưa có câu nào.')); return; }
       l.slice().reverse().forEach(function(x){ ul.append(li(x.q + ' → ' + x.a, function(){ C.kbSave(C.kbAll().filter(function(y){ return y.q !== x.q; })); drawKb(); })); }); }
     $$('#kbadd').onclick = function(){ if(C.kbAdd($$('#kbq').value, $$('#kba').value)){ $$('#kbq').value = ''; $$('#kba').value = ''; drawKb(); } else alert('Nhập cả câu hỏi và câu trả lời nhé.'); };
-    onFile('#kbfile', function(t){ var ps = C.kbParse(t); ps.forEach(function(p){ C.kbAdd(p.q, p.a); }); drawKb(); alert('Đã nạp ' + ps.length + ' câu.'); });
+    onFile('#kbfile', function(t, f){ var ps = C.kbParse(t); if(!ps.length){ alert('Không tìm thấy cặp câu hỏi – trả lời trong file ' + f.name + '. File Excel cần 2 cột: Câu hỏi | Trả lời.'); return; } ps.forEach(function(p){ C.kbAdd(p.q, p.a); }); drawKb(); alert('Đã nạp ' + ps.length + ' câu từ ' + f.name + '.'); });
     // Ngân hàng câu hỏi
     function drawBank(){ var b = C.bankAll(), by = {}; b.forEach(function(q){ var k = q.bai || '?'; by[k] = (by[k] || 0) + 1; });
       note('#bankinfo', b.length ? 'Ngân hàng có ' + b.length + ' câu (' + b.filter(function(q){ return q.type === 'tn'; }).length + ' trắc nghiệm, ' + b.filter(function(q){ return q.type === 'ds'; }).length + ' Đúng/Sai, ' + b.filter(function(q){ return q.type === 'tl'; }).length + ' tự luận). Theo bài: ' + Object.keys(by).map(function(k){ return 'Bài ' + k + ': ' + by[k]; }).join(', ') + '. Nói "đố bài 3", "đố 10 câu trắc nghiệm", "đố câu nhận biết".' : 'Ngân hàng đang trống.'); }
@@ -2529,7 +2547,11 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
       if(!Object.keys(cs).length) ul.append(li('Chưa có lớp nào.')); }
     $$('#clssave').onclick = function(){ var k = $$('#clsname').value.trim(), ns = C.parseNames($$('#clsnames').value); if(!k || !ns.length){ alert('Nhập tên lớp và danh sách học sinh nhé.'); return; }
       var o = C.classes(); o[k] = ns; C.saveClasses(o); C.setCur(k); $$('#clsnames').value = ''; drawCls(); alert('Đã lưu lớp ' + k + ' với ' + ns.length + ' học sinh.'); };
-    onFile('#clsfile', function(t){ $$('#clsnames').value = C.parseNames(t).join('\n'); if(!$$('#clsname').value) $$('#clsname').focus(); });
+    onFile('#clsfile', function(t, f){ var ns = C.parseNames(t); if(!ns.length){ alert('Không tìm thấy họ tên học sinh trong file ' + f.name + '.'); return; }
+      $$('#clsnames').value = ns.join('\n');
+      var k = $$('#clsname').value.trim() || (prompt('Đã đọc ' + ns.length + ' học sinh. Nhập tên lớp (VD: 9A5):', (f.name.match(/\d{1,2}[A-Za-z]\d*/) || [''])[0]) || '').trim();
+      if(!k){ alert('Đã đọc ' + ns.length + ' học sinh. Nhập tên lớp rồi bấm Lưu lớp nhé.'); return; }
+      var o = C.classes(); o[k] = ns; C.saveClasses(o); C.setCur(k); $$('#clsname').value = k; $$('#clsnames').value = ''; drawCls(); alert('Đã lưu lớp ' + k + ' với ' + ns.length + ' học sinh.'); });
     // Thời khóa biểu
     function tkbText(){ var t = C.tkbAll(), by = {}; t.forEach(function(x){ (by[x.d] = by[x.d] || []).push(x); });
       return Object.keys(by).sort().map(function(d){ return (d === '8' ? 'Chủ nhật' : 'Thứ ' + d) + ': ' + by[d].sort(function(a, b){ return a.p - b.p; }).map(function(x){ return x.p + ' ' + x.txt; }).join('; '); }).join('\n'); }

@@ -35,6 +35,10 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.io.ByteArrayInputStream;
+import android.util.Base64;
 import java.util.Locale;
 
 /** Mimi: mở index.html trong WebView, dùng nhận giọng nói và giọng đọc của Android. */
@@ -242,6 +246,25 @@ public class MainActivity extends Activity {
                 finally { if (c != null) c.disconnect(); }
                 js("window.__mimiHttp&&window.__mimiHttp(" + JSONObject.quote(id) + "," + code + "," + JSONObject.quote(body) + ")");
             }).start();
+        }
+        @JavascriptInterface public String unzipText(String b64, String want) {
+            JSONObject out = new JSONObject();
+            try {
+                byte[] data = Base64.decode(b64, Base64.DEFAULT);
+                String[] ws = want.split("\\|");
+                ZipInputStream z = new ZipInputStream(new ByteArrayInputStream(data));
+                ZipEntry e;
+                while ((e = z.getNextEntry()) != null) {
+                    String n = e.getName(); boolean ok = false;
+                    for (String w : ws) { if (w.endsWith("*") ? n.startsWith(w.substring(0, w.length() - 1)) : n.equals(w)) ok = true; }
+                    if (!ok) continue;
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] buf = new byte[8192]; int r;
+                    while ((r = z.read(buf)) > 0 && bo.size() < 8_000_000) bo.write(buf, 0, r);
+                    out.put(n, new String(bo.toByteArray(), StandardCharsets.UTF_8));
+                }
+                z.close();
+            } catch (Exception ex) { return "{}"; }
+            return out.toString();
         }
         @JavascriptInterface public String saveText(String name, String text) {
             try {
