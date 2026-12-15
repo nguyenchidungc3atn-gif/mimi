@@ -150,7 +150,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.2</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.3</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -561,8 +561,8 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     [/\b(quen ten (toi|minh|em)|xoa ten)\b/, function(){ setName(''); return 'Mình đã quên tên rồi. Khi nào muốn, bạn cứ giới thiệu lại nhé.'; }],
     [/\b(bao nhieu tuoi|may tuoi)\b/, function(){ var d = Math.floor((new Date() - new Date(2026, 11, 15)) / 86400000); return 'Mình ra đời ngày 15 tháng 12 năm 2026, ' + (d > 0 ? 'mới được ' + d + ' ngày tuổi thôi' : 'mới ra đời hôm nay thôi') + '! Còn bạn bao nhiêu tuổi?'; }],
     [/\b(ban o dau|nha ban o dau|ban song o dau)\b/, ['Mình sống ngay trong chiếc điện thoại này, ở cùng lớp học của bạn đó!']],
-    [/\b(ai tao ra ban|ai lam ra ban|ban do ai|ai la nguoi tao|tac gia|ai viet ra ban|nguoi tao ra mimi|ai tao ra mimi|ai lam ra mimi|cha de|nguoi sang tao|thong tin tac gia)\b/, function(){ CTX.act = 'wave'; return {text:'Mình được thầy Nguyễn Chí Dũng tạo ra vào ngày 15 tháng 12 năm 2026. Thầy Dũng là giáo viên môn Toán, Tổ Toán – Tin học, Trường THCS và THPT An Thạnh 3, huyện Cù Lao Dung. Số điện thoại và Zalo của thầy là 0 7 8 8, 7 2 9, 9 2 7.',
-      show:'Mình được thầy Nguyễn Chí Dũng tạo ra vào ngày 15 tháng 12 năm 2026.\nThầy Dũng là giáo viên môn Toán, Tổ Toán – Tin học, Trường THCS và THPT An Thạnh 3, huyện Cù Lao Dung.\nĐiện thoại/Zalo: 0788 729 927'}; }],
+    [/\b(ai tao ra ban|ai lam ra ban|ban do ai|ai la nguoi tao|tac gia|ai viet ra ban|nguoi tao ra mimi|ai tao ra mimi|ai lam ra mimi|cha de|nguoi sang tao|thong tin tac gia)\b/, function(){ CTX.act = 'wave'; return {text:'Mình được thầy Nguyễn Chí Dũng tạo ra vào ngày 15 tháng 12 năm 2026. Thầy Dũng là giáo viên môn Toán, Tổ Toán – Tin học, Trường THCS và THPT An Thạnh 3, xã Cù Lao Dung. Số điện thoại và Zalo của thầy là 0 7 8 8, 7 2 9, 9 2 7.',
+      show:'Mình được thầy Nguyễn Chí Dũng tạo ra vào ngày 15 tháng 12 năm 2026.\nThầy Dũng là giáo viên môn Toán, Tổ Toán – Tin học, Trường THCS và THPT An Thạnh 3, xã Cù Lao Dung.\nĐiện thoại/Zalo: 0788 729 927'}; }],
     [/\b(mimi ra doi khi nao|mimi duoc tao ra khi nao|ngay tao ra mimi|sinh nhat (cua )?(mimi|ban)|ban ra doi khi nao|ban duoc tao ra khi nao|ban sinh ngay nao)\b/, function(){ var d = Math.floor((new Date() - new Date(2026, 11, 15)) / 86400000); return 'Mình được thầy Nguyễn Chí Dũng tạo ra vào ngày 15 tháng 12 năm 2026' + (d > 0 ? ', tính đến hôm nay là ' + d + ' ngày rồi.' : ', chính là hôm nay đó!'); }],
     [/\b(con trai hay con gai|ban la trai hay gai|gioi tinh)\b/, ['Mình là robot nên không phải con trai hay con gái. Bạn cứ gọi mình là Mimi nhé!']],
     [/\b(ban thich gi|so thich cua ban|ban thich lam gi)\b/, ['Mình thích trả lời câu hỏi, giải toán và kể chuyện vui. Còn bạn thích gì?']],
