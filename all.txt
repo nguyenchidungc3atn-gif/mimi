@@ -1,0 +1,68 @@
+Q: Thomas Edison là ai
+[Kiến thức] Thomas Alva Edison là một nhà phát minh và thương nhân người Mỹ, người đã phát triển rất nhiều thiết bị có ảnh hưởng lớn tới cuộc sống trong thế kỷ 20. (Theo Wikipedia)
+
+Q: điểm sôi của nước
+[Chưa rõ] Mình chưa tìm được câu trả lời chắc chắn cho câu này. Bạn thử hỏi ngắn gọn hơn, ví dụ: "Điểm sôi là gì?" hoặc "Thomas Edison là ai?".
+
+Q: ai phát minh ra bóng đèn
+[Tự tra cứu] Thomas Alva Edison là một nhà phát minh và thương nhân người Mỹ, người đã phát triển rất nhiều thiết bị có ảnh hưởng lớn tới cuộc sống trong thế kỷ 20. (Theo Wikipedia, mục "Thomas Edison")
+
+Q: dịch con chó sang tiếng Pháp
+[Dịch thuật] Français: chien (dịch trực tuyến, có thể chưa chính xác)
+
+Q: tại sao bầu trời màu xanh
+[Tự tra cứu] Bầu trời là một phần của khí quyển hoặc của không gian, được quan sát từ bề mặt của các thiên thể. Bầu trời nhìn từ Trái Đất thường có màu xanh lơ vào ban ngày do sự tán xạ bức xạ Mặt Trời của các thành phần trong khí quyển. (Theo Wikipedia, mục "Bầu trời")
+
+Q: quang hợp
+[Tự tra cứu] Quang tổng hợp hay gọi tắt là quang hợp là quá trình thu nhận và chuyển hóa năng lượng ánh sáng Mặt trời của thực vật, tảo và một số vi khuẩn để tạo ra hợp chất hữu cơ phục vụ bản thân cũng như làm nguồn thức ăn cho hầu hết các sinh vật trên Trái Đất. (Theo Wikipedia, mục "Quang hợp")
+
+   HTTP 429 https://vi.wikipedia.org/api/rest_v1/page/summary/Hoa_K%E1%BB%B3
+Q: nước Mỹ có bao nhiêu bang
+[Tự tra cứu] Mình chưa lấy được dữ liệu. Bạn kiểm tra kết nối mạng rồi hỏi lại nhé.
+
+   HTTP 429 https://vi.wikipedia.org/w/api.php?action=query&list=search&srlimit=6&format=json&srsearch
+Q: nhiệt độ sôi của nước là bao nhiêu
+[Tự tra cứu] Mình chưa lấy được dữ liệu. Bạn kiểm tra kết nối mạng rồi hỏi lại nhé.
+
+   HTTP 429 https://vi.wikipedia.org/w/api.php?action=opensearch&limit=3&format=json&search=bi%E1%BB%8
+   HTTP 429 https://vi.wikipedia.org/w/api.php?action=query&list=search&srlimit=6&format=json&srsearch
+Q: biện pháp tu từ là gì
+[Kiến thức] Mình chưa lấy được dữ liệu. Bạn kiểm tra kết nối mạng rồi hỏi lại nhé.
+
+   HTTP 429 https://vi.wikipedia.org/w/api.php?action=opensearch&limit=3&format=json&search=%C4%91%E1%
+   HTTP 429 https://vi.wikipedia.org/w/api.php?action=query&list=search&srlimit=6&format=json&srsearch
+Q: đầu cơ đất là gì
+[Kiến thức] Mình chưa lấy được dữ liệu. Bạn kiểm tra kết nối mạng rồi hỏi lại nhé.
+
+Q: con mèo tiếng Anh là gì
+[Dịch thuật] English: cat (dịch trực tuyến, nên kiểm tra lại)
+
+Q: dịch quyển sách sang tiếng Nhật
+[Dịch thuật] 日本語: 暗号を解く鍵の (dịch trực tuyến, nên kiểm tra lại)
+
+Q: ngữ pháp tiếng Anh là gì
+[Dịch thuật] English: Grammar (dịch trực tuyến, nên kiểm tra lại)
+
+   HTTP 429 https://vi.wikipedia.org/w/api.php?action=opensearch&limit=3&format=json&search=H%C3%A0%20
+   HTTP 429 https://vi.wikipedia.org/w/api.php?action=query&list=search&srlimit=6&format=json&srsearch
+Q: Hà Nội ở đâu
+[Kiến thức] Mình chưa lấy được dữ liệu. Bạn kiểm tra kết nối mạng rồi hỏi lại nhé.
+
+Q: thời tiết ở Sóc Trăng
+[Thời tiết] Thời tiết Sóc Trăng bây giờ: 27 độ C, cảm giác như 30 độ, nhiều mây, độ ẩm 74%, gió 18 km/h. Hôm nay thấp nhất 26, cao nhất 31 độ, mưa phùn nhẹ, khả năng mưa 89%.
+
+Q: giá vàng hôm nay
+[Giá vàng] Giá vàng trong nước (PNJ): Vàng miếng SJC: mua 131,5, bán 135,5 triệu đồng một lượng. Nhẫn trơn 999.9: mua 126, bán 131 triệu đồng một lượng. Vàng nữ trang 24K: mua 125, bán 130 triệu đồng một lượng. Giá vàng thế giới khoảng 3.676 đô la một ounce.
+
+   HTTP 429 https://vi.wikipedia.org/w/api.php?action=query&list=search&srlimit=6&format=json&srsearch
+Q: Bác Hồ sinh năm nào
+[Tự tra cứu] Mình chưa lấy được dữ liệu. Bạn kiểm tra kết nối mạng rồi hỏi lại nhé.
+
+   HTTP 429 https://vi.wikipedia.org/w/api.php?action=opensearch&limit=3&format=json&search=s%E1%BB%91
+   HTTP 429 https://vi.wikipedia.org/w/api.php?action=query&list=search&srlimit=6&format=json&srsearch
+Q: số pi là gì
+[Kiến thức] Mình chưa lấy được dữ liệu. Bạn kiểm tra kết nối mạng rồi hỏi lại nhé.
+
+Q: ai phát minh ra bóng đèn
+[Tự tra cứu] Thomas Alva Edison là một nhà phát minh và thương nhân người Mỹ, người đã phát triển rất nhiều thiết bị có ảnh hưởng lớn tới cuộc sống trong thế kỷ 20. (Theo Wikipedia, mục "Thomas Edison")
+
