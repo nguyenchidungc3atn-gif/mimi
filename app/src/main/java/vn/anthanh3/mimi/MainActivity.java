@@ -14,6 +14,14 @@ import android.speech.tts.UtteranceProgressListener;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.net.Uri;
+import android.content.ContentValues;
+import android.provider.MediaStore;
+import android.os.Environment;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -32,6 +40,8 @@ import java.util.Locale;
 /** Mimi: mở index.html trong WebView, dùng nhận giọng nói và giọng đọc của Android. */
 public class MainActivity extends Activity {
     private static final int REQ_MIC = 7;
+    private static final int REQ_FILE = 8;
+    private ValueCallback<Uri[]> fileCb;
     private WebView web;
     private SpeechRecognizer sr;
     private TextToSpeech tts;
@@ -55,6 +65,17 @@ public class MainActivity extends Activity {
             public void onPermissionRequest(final PermissionRequest req) {
                 runOnUiThread(() -> req.grant(req.getResources()));
             }
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                try { startActivityForResult(Intent.createChooser(i, "Chọn file"), REQ_FILE); }
+                catch (Exception e) { fileCb = null; return false; }
+                return true;
+            }
         });
         web.addJavascriptInterface(new Bridge(), "MimiAndroid");
 
@@ -76,6 +97,17 @@ public class MainActivity extends Activity {
 
     private boolean hasMic() {
         return checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == REQ_FILE && fileCb != null) {
+            Uri[] r = null;
+            if (res == RESULT_OK && data != null && data.getData() != null) r = new Uri[]{data.getData()};
+            fileCb.onReceiveValue(r);
+            fileCb = null;
+        }
     }
 
     @Override
@@ -210,6 +242,25 @@ public class MainActivity extends Activity {
                 finally { if (c != null) c.disconnect(); }
                 js("window.__mimiHttp&&window.__mimiHttp(" + JSONObject.quote(id) + "," + code + "," + JSONObject.quote(body) + ")");
             }).start();
+        }
+        @JavascriptInterface public String saveText(String name, String text) {
+            try {
+                byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    cv.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                    cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                    Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (u == null) return "";
+                    try (OutputStream os = getContentResolver().openOutputStream(u)) { os.write(bytes); }
+                    return "Thư mục Download/" + name;
+                }
+                File dir = getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS);
+                File f = new File(dir, name);
+                try (FileOutputStream fo = new FileOutputStream(f)) { fo.write(bytes); }
+                return f.getAbsolutePath();
+            } catch (Exception e) { return ""; }
         }
         @JavascriptInterface public void stopSpeak() {
             if (tts != null) tts.stop();

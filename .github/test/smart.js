@@ -21,7 +21,8 @@
        7. Sức khỏe & Cảm xúc
        8. Giải trí: chuyện cười, đố vui, kể chuyện, danh ngôn
        9. Kiến thức & Tra cứu: Wikipedia, tự động trả lời
-      10. Bộ nhận dạng chủ đề và điều phối hội thoại */
+      10. Bộ nhận dạng chủ đề và điều phối hội thoại
+      11. Lớp học của tôi: Dạy Mimi, ngân hàng câu hỏi, học sinh, thời khóa biểu (dữ liệu thầy cô nạp) */
 
   /* ======================= 1. TIỆN ÍCH CHUNG ======================= */
   /* ---------- Lấy dữ liệu mạng (APK: qua Android, không bị chặn CORS; trình duyệt: fetch) ---------- */
@@ -133,7 +134,7 @@
     setName(nm); return say('Rất vui được làm quen với ' + nm + '! Mình là Mimi. Bạn cần mình giúp gì nào?', null, 'celebrate', ['Menu kiến thức', 'Bạn làm được gì?']);
   }
   // Câu hỏi tiếp nối, dựa vào chủ đề vừa nói
-  var MORE = {joke:'kể chuyện cười', riddle:'đố vui', story:'kể chuyện', quote:'danh ngôn', fact:'điều thú vị', tips:'mẹo học tập', random:null, news:'tin tức mới nhất'};
+  var MORE = {callname:'gọi bạn khác', groups:'chia lại', quiz:'đố bài tiếp', joke:'kể chuyện cười', riddle:'đố vui', story:'kể chuyện', quote:'danh ngôn', fact:'điều thú vị', tips:'mẹo học tập', random:null, news:'tin tức mới nhất'};
   function followUp(c){
     var L = CTX.last; if(!L) return null;
     if(/^(nua di|them nua|cai khac|cau khac|chuyen khac|tiep di|tiep tuc|nua|lan nua|them cai nua|con nua khong)$/.test(c.n)){
@@ -1127,6 +1128,266 @@
   }
 
 
+
+  /* ======================= 11. LỚP HỌC CỦA TÔI (dữ liệu thầy cô tự nạp) ======================= */
+  function loadJ(k, d){ try { var v = store(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
+  function saveJ(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+
+  /* 11.1 Đọc file: .txt .csv .docx .xlsx (giải nén ngay trong máy, không cần mạng) */
+  function u16(b, o){ return b[o] | (b[o + 1] << 8); }
+  function u32(b, o){ return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+  function unzip(buf, want){
+    var b = new Uint8Array(buf), e = -1;
+    for(var i=b.length - 22;i>=Math.max(0, b.length - 70000);i--){ if(u32(b, i) === 0x06054b50){ e = i; break; } }
+    if(e < 0) return Promise.reject(new Error('Không phải file Word/Excel hợp lệ'));
+    var n = u16(b, e + 10), p = u32(b, e + 16), out = {}, jobs = [];
+    for(var k=0;k<n;k++){
+      var method = u16(b, p + 10), csize = u32(b, p + 20), nl = u16(b, p + 28), xl = u16(b, p + 30), cl = u16(b, p + 32), off = u32(b, p + 42);
+      var name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      if(want.indexOf(name) < 0 && !(want.some(function(w){ return w.slice(-1) === '*' && name.indexOf(w.slice(0, -1)) === 0; }))) continue;
+      var lo = off + 30 + u16(b, off + 26) + u16(b, off + 28), data = b.subarray(lo, lo + csize);
+      jobs.push((function(name, method, data){
+        if(method === 0) return Promise.resolve(out[name] = new TextDecoder().decode(data));
+        if(typeof DecompressionStream === 'undefined') return Promise.reject(new Error('Máy chưa hỗ trợ đọc file nén, hãy lưu thành file .txt'));
+        var ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter(); w.write(data); w.close();
+        return new Response(ds.readable).text().then(function(t){ out[name] = t; });
+      })(name, method, data));
+    }
+    return Promise.all(jobs).then(function(){ return out; });
+  }
+  function xmlText(s){ return s.replace(/&#x([0-9a-f]+);/gi, function(_, h){ return String.fromCodePoint(parseInt(h, 16)); }).replace(/&#(\d+);/g, function(_, d){ return String.fromCodePoint(+d); }).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&'); }
+  function docxText(xml){
+    return xml.replace(/<w:tab\/>/g, '\t').replace(/<w:br[^>]*\/>/g, '\n').replace(/<\/w:p>/g, '\n')
+      .replace(/<m:f>/g, '(').replace(/<\/m:num>/g, ')/(').replace(/<\/m:f>/g, ')').replace(/<m:sup>/g, '^').replace(/<m:rad>/g, '√(').replace(/<\/m:rad>/g, ')')
+      .replace(/<(w|m):t(?: [^>]*)?>([^<]*)<\/\1:t>/g, function(_, a, t){ return '\u0001' + t + '\u0002'; })
+      .replace(/<[^>]+>/g, '').replace(/\u0001|\u0002/g, '').split('\n').map(function(l){ return xmlText(l).replace(/\s+$/, ''); }).join('\n');
+  }
+  function xlsxText(files){
+    var ss = [], sx = files['xl/sharedStrings.xml'] || '';
+    sx.replace(/<si>([\s\S]*?)<\/si>/g, function(_, si){ var t = ''; si.replace(/<t[^>]*>([^<]*)<\/t>/g, function(_, x){ t += x; }); ss.push(xmlText(t)); });
+    var sh = files['xl/worksheets/sheet1.xml'] || '', rows = [];
+    sh.replace(/<row[^>]*>([\s\S]*?)<\/row>/g, function(_, r){
+      var cells = [];
+      r.replace(/<c ([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, function(_, attr, inner){
+        var ref = /r="([A-Z]+)\d+"/.exec(attr), col = 0; if(ref) for(var i=0;i<ref[1].length;i++) col = col * 26 + ref[1].charCodeAt(i) - 64;
+        var v = /<v>([^<]*)<\/v>/.exec(inner || ''), is = /<t[^>]*>([^<]*)<\/t>/.exec(inner || ''), val = '';
+        if(/t="s"/.test(attr) && v) val = ss[+v[1]] || ''; else if(is) val = xmlText(is[1]); else if(v) val = v[1];
+        cells[Math.max(0, col - 1)] = val;
+      });
+      rows.push(Array.from(cells, function(x){ return x == null ? '' : x; }).join('\t'));
+    });
+    return rows.join('\n');
+  }
+  function readFile(file){
+    var nm = file.name.toLowerCase();
+    if(/\.docx$/.test(nm)) return file.arrayBuffer().then(function(b){ return unzip(b, ['word/document.xml']); }).then(function(f){ return docxText(f['word/document.xml'] || ''); });
+    if(/\.xlsx$/.test(nm)) return file.arrayBuffer().then(function(b){ return unzip(b, ['xl/sharedStrings.xml', 'xl/worksheets/sheet1.xml']); }).then(xlsxText);
+    if(/\.(doc|xls)$/.test(nm)) return Promise.reject(new Error('File .doc/.xls đời cũ chưa đọc được. Thầy cô mở file rồi lưu lại thành .docx hoặc .xlsx nhé.'));
+    return file.text();
+  }
+
+  /* 11.2 Dạy Mimi: câu hỏi – câu trả lời do thầy cô nhập */
+  function kbAll(){ return loadJ('mimi_kb', []); }
+  function kbSave(list){ return saveJ('mimi_kb', list); }
+  function kbAdd(q, a){ q = String(q || '').trim(); a = String(a || '').trim(); if(!q || !a) return false; var l = kbAll(), k = norm(q), i = l.findIndex(function(x){ return norm(x.q) === k; }); if(i >= 0) l[i].a = a; else l.push({q:q, a:a}); return kbSave(l); }
+  function kbParse(text){
+    var out = [], lines = String(text).split(/\r?\n/), pendQ = null;
+    lines.forEach(function(l){
+      l = l.trim(); if(!l) return;
+      var m = /^(?:hỏi|câu hỏi|h|q)\s*[:.]\s*(.+)$/i.exec(l), d = /^(?:đáp|trả lời|đáp án|đ|a)\s*[:.]\s*(.+)$/i.exec(l);
+      if(m){ pendQ = m[1]; return; }
+      if(d && pendQ){ out.push({q:pendQ, a:d[1]}); pendQ = null; return; }
+      var parts = l.split(/\s*\|\s*|\t+/).filter(function(x){ return x.trim(); });
+      if(parts.length >= 2){ if(parts.length > 2 && /^\d+$/.test(parts[0])) parts.shift(); if(/^câu hỏi$/i.test(parts[0])) return; out.push({q:parts[0], a:parts.slice(1).join(' ')}); }
+    });
+    return out;
+  }
+  function kbFind(n){
+    var l = kbAll(); if(!l.length) return null;
+    var kw = keywords(n), best = null, bs = 0;
+    l.forEach(function(x){
+      var qn = norm(x.q), sc;
+      if(qn === n) sc = 1; else { var qk = keywords(qn); if(!qk.length || !kw.length) return; var hit = qk.filter(function(w){ return kw.indexOf(w) >= 0; }).length; sc = hit / Math.max(qk.length, kw.length); if(n.indexOf(qn) >= 0) sc = Math.max(sc, 0.85); }
+      if(sc > bs){ bs = sc; best = x; }
+    });
+    return best ? {item:best, sc:bs} : null;
+  }
+  function kbTeachVoice(t){
+    var m = /^(?:mimi ơi,?\s*)?(?:dạy mimi|mimi nhớ nhé|ghi nhớ|hãy nhớ)\s*[:,]?\s*(?:câu hỏi|hỏi)\s+(.+?)[,;.]?\s+(?:trả lời|đáp án|đáp)\s+(.+)$/i.exec(String(t).trim());
+    if(!m) return null;
+    return kbAdd(m[1], m[2]) ? say('Mimi nhớ rồi! Khi ai hỏi "' + m[1] + '", Mimi sẽ trả lời: ' + m[2], null, 'celebrate', ['Mimi đã học những gì?']) : say('Mimi chưa lưu được, bộ nhớ máy có thể đã đầy.');
+  }
+
+  /* 11.3 Ngân hàng câu hỏi (mẫu nhập kho: Bài N. / Câu k (NB). / A. B. C. D. / Đáp án: …) */
+  function bankAll(){ return loadJ('mimi_bank', []); }
+  function bankParse(text){
+    var qs = [], cur = null, bai = '', baiT = '', lastAns = false;
+    function push(){ if(cur && cur.stem){ if(cur.items.length && !cur.dsAns && cur.type !== 'tl') cur.type = 'tl'; qs.push(cur); } cur = null; }
+    String(text).split(/\r?\n/).forEach(function(raw){
+      var l = raw.trim(); if(!l) return;
+      var mb = /^(?:Bài|BÀI)\s+(\d+)\s*[.:\-]?\s*(.*)$/.exec(l); if(mb && !/^Câu/i.test(l)){ push(); bai = mb[1]; baiT = mb[2]; return; }
+      var mc = /^Câu\s+(\d+)\s*(?:\(\s*(NB|TH|VD|VDC)\s*\))?\s*[.:]\s*(.*)$/i.exec(l);
+      if(mc){ push(); cur = {bai:bai, baiT:baiT, no:+mc[1], muc:(mc[2] || '').toUpperCase(), stem:mc[3], opts:[], items:[], type:'tl', ans:''}; lastAns = false; return; }
+      if(!cur) return;
+      var ma = /^Đáp\s*án\s*[:.]\s*(.*)$/i.exec(l);
+      if(ma){
+        var a = ma[1]; lastAns = true;
+        if(cur.opts.length === 4){ var L1 = /^([A-D])\b/i.exec(a); cur.ans = L1 ? L1[1].toUpperCase() : a; cur.type = 'tn'; return; }
+        var ds = []; a.replace(/([a-d])\)\s*(Đúng|Sai)/gi, function(_, k, v){ ds['abcd'.indexOf(k.toLowerCase())] = /^đ/i.test(v); });
+        if(cur.items.length && ds.filter(function(x){ return x !== undefined; }).length === cur.items.length){ cur.dsAns = ds; cur.type = 'ds'; return; }
+        cur.ans = a; cur.type = 'tl'; return;
+      }
+      if(lastAns){ if(cur.type === 'tl') cur.ans += '\n' + l; return; }
+      if(/(^|\s)A\.\s/.test(l) && /\sB\.\s/.test(l)){
+        var ps = l.split(/(?:^|\s+)([A-D])\.\s+/).filter(function(x){ return x !== ''; }), o = [];
+        for(var i=0;i<ps.length - 1;i++){ if(/^[A-D]$/.test(ps[i])){ o['ABCD'.indexOf(ps[i])] = ps[i + 1].trim(); i++; } }
+        if(o.filter(Boolean).length >= 2){ cur.opts = o; return; }
+      }
+      if(/^[A-D]\.\s+/.test(l) && cur.opts.length < 4){ cur.opts['ABCD'.indexOf(l[0])] = l.slice(3).trim(); return; }
+      var mi = /^([a-d])\)\s*(.*)$/.exec(l); if(mi){ cur.items['abcd'.indexOf(mi[1])] = mi[2]; return; }
+      cur.stem += ' ' + l;
+    });
+    push();
+    return qs;
+  }
+  var QZ = null; // phiên đố bài đang chạy
+  var LETTER = {a:'A', be:'B', bo:'B', b:'B', xe:'C', co:'C', c:'C', se:'C', de:'D', do:'D', d:'D'};
+  function speakQ(q){
+    var head = 'Câu ' + (QZ.i + 1) + (q.bai ? ', bài ' + q.bai : '') + (q.muc ? ', mức ' + q.muc : '') + '. ';
+    if(q.type === 'tn') return say(head + q.stem + ' ' + q.opts.map(function(o, i){ return 'ABCD'[i] + '. ' + o; }).join('. ') + '. Bạn chọn A, B, C hay D?', head + q.stem + '\n' + q.opts.map(function(o, i){ return 'ABCD'[i] + '. ' + o; }).join('   '), 'think', ['A', 'B', 'C', 'D', 'Bỏ qua']);
+    if(q.type === 'ds'){ QZ.k = 0; return say(head + q.stem + ' Ý a: ' + q.items[0] + '. Đúng hay sai?', head + q.stem + '\na) ' + q.items[0], 'think', ['Đúng', 'Sai', 'Bỏ qua']); }
+    return say(head + q.stem + (q.items.length ? ' ' + q.items.map(function(x, i){ return 'Ý ' + 'abcd'[i] + ': ' + x; }).join('. ') : '') + ' Bạn làm xong thì nói: xem đáp án.', head + q.stem + (q.items.length ? '\n' + q.items.map(function(x, i){ return 'abcd'[i] + ') ' + x; }).join('\n') : ''), 'think', ['Xem đáp án', 'Câu tiếp', 'Bỏ qua']);
+  }
+  function quizStart(n){
+    var all = bankAll(); if(!all.length) return say('Ngân hàng câu hỏi đang trống. Thầy cô vào Tùy chọn, mục Lớp học của tôi, nạp file Word theo mẫu nhập kho nhé.');
+    var pool = all, mb = /\bbai\s*(\d+)\b/.exec(n);
+    if(mb) pool = pool.filter(function(q){ return q.bai === mb[1]; });
+    if(/nhan biet|\bnb\b/.test(n)) pool = pool.filter(function(q){ return q.muc === 'NB'; });
+    else if(/thong hieu|\bth\b/.test(n)) pool = pool.filter(function(q){ return q.muc === 'TH'; });
+    else if(/van dung cao|\bvdc\b/.test(n)) pool = pool.filter(function(q){ return q.muc === 'VDC'; });
+    else if(/van dung|\bvd\b/.test(n)) pool = pool.filter(function(q){ return q.muc === 'VD'; });
+    if(/trac nghiem/.test(n)) pool = pool.filter(function(q){ return q.type === 'tn'; });
+    else if(/dung sai/.test(n)) pool = pool.filter(function(q){ return q.type === 'ds'; });
+    else if(/tu luan/.test(n)) pool = pool.filter(function(q){ return q.type === 'tl'; });
+    if(!pool.length) return say('Mình không tìm thấy câu nào phù hợp. Ngân hàng hiện có ' + all.length + ' câu.');
+    var cnt = /(\d+)\s*cau/.exec(n), k = Math.min(cnt ? +cnt[1] : 5, pool.length), pick = pool.slice().sort(function(){ return Math.random() - 0.5; }).slice(0, k);
+    QZ = {qs:pick, i:0, right:0, done:0, k:0};
+    var r = speakQ(pick[0]); r.show = 'Bắt đầu ' + k + ' câu.\n' + r.show; r.parts[0].text = 'Mình đố ' + k + ' câu nhé. ' + r.parts[0].text; return r;
+  }
+  function quizNext(prefix){
+    QZ.i++;
+    if(QZ.i >= QZ.qs.length){ var t = 'Xong rồi! Bạn đúng ' + QZ.right + ' trên ' + QZ.done + ' câu được chấm.' + (QZ.done && QZ.right / QZ.done >= 0.8 ? ' Giỏi quá!' : ' Cố gắng thêm nhé!'); QZ = null; return say(prefix + t, null, 'celebrate', ['Đố bài tiếp', 'Đố 10 câu trắc nghiệm']); }
+    var r = speakQ(QZ.qs[QZ.i]); r.parts[0].text = prefix + r.parts[0].text; r.show = prefix + '\n' + r.show; return r;
+  }
+  function quizAnswer(c){
+    if(!QZ) return null;
+    var q = QZ.qs[QZ.i], n = c.n;
+    if(/^(dung lai|dung do|thoi khong lam nua|ket thuc|thoat)$/.test(n)){ var t = 'Đã dừng. Bạn đúng ' + QZ.right + ' trên ' + QZ.done + ' câu.'; QZ = null; return say(t, null, 'nod'); }
+    if(/^(bo qua|cau tiep|cau sau|qua cau)$/.test(n)) return quizNext('');
+    if(/^(doc lai|nhac lai cau hoi|doc lai cau hoi)$/.test(n)) return speakQ(q);
+    if(/^(xem dap an|dap an|dap an la gi|giai|cho xem dap an)$/.test(n) && q.type !== 'tl'){
+      QZ.done++; var rv = q.type === 'tn' ? 'Đáp án là ' + q.ans + (q.opts['ABCD'.indexOf(q.ans)] ? ': ' + q.opts['ABCD'.indexOf(q.ans)] : '') + '. ' : 'Đáp án: ' + q.dsAns.map(function(v, i){ return 'abcd'[i] + ' ' + (v ? 'đúng' : 'sai'); }).join(', ') + '. ';
+      QZ.okDs = 0; return quizNext(rv);
+    }
+    if(q.type === 'tn'){
+      var m = /^(?:dap an |chon |cau |phuong an |em chon |toi chon )?([a-z]+)$/.exec(n), L = m && LETTER[m[1]];
+      if(!L) return n.split(' ').length <= 3 ? say('Bạn chọn A, B, C hay D? Hoặc nói "bỏ qua", "xem đáp án", "dừng lại".', null, 'think', ['A', 'B', 'C', 'D']) : null; QZ.done++;
+      if(L === q.ans){ QZ.right++; var r = quizNext('Đúng rồi! '); r.act = 'celebrate'; return r; }
+      var r2 = quizNext('Chưa đúng, đáp án là ' + q.ans + (q.opts['ABCD'.indexOf(q.ans)] ? ': ' + q.opts['ABCD'.indexOf(q.ans)] : '') + '. '); r2.act = 'encourage'; return r2;
+    }
+    if(q.type === 'ds'){
+      var v = /^(dung|sai)( roi)?$/.exec(n); if(!v) return n.split(' ').length <= 3 ? say('Ý này đúng hay sai? Bạn nói "đúng" hoặc "sai" nhé.', null, 'think', ['Đúng', 'Sai']) : null;
+      var ok = (v[1] === 'dung') === q.dsAns[QZ.k], fb = ok ? 'Chính xác. ' : 'Chưa đúng, ý ' + 'abcd'[QZ.k] + ' ' + (q.dsAns[QZ.k] ? 'đúng' : 'sai') + '. ';
+      QZ.okDs = (QZ.okDs || 0) + (ok ? 1 : 0); QZ.k++;
+      if(QZ.k < q.items.length) return say(fb + 'Ý ' + 'abcd'[QZ.k] + ': ' + q.items[QZ.k] + '. Đúng hay sai?', fb + '\n' + 'abcd'[QZ.k] + ') ' + q.items[QZ.k], ok ? 'nod' : 'shake', ['Đúng', 'Sai']);
+      QZ.done++; if(QZ.okDs === q.items.length) QZ.right++; var s2 = 'Câu này bạn đúng ' + QZ.okDs + ' trên ' + q.items.length + ' ý. '; QZ.okDs = 0; return quizNext(fb + s2);
+    }
+    if(/^(xem dap an|dap an|dap an la gi|giai)$/.test(n)){ var a = q.ans || 'Câu này chưa có đáp án trong ngân hàng.'; return say('Đáp án: ' + a.replace(/\n/g, '. '), 'Đáp án:\n' + a, 'explain', ['Câu tiếp', 'Dừng lại']); }
+    return null;
+  }
+
+  /* 11.4 Học sinh: danh sách lớp, gọi tên không lặp, chia nhóm */
+  function classes(){ return loadJ('mimi_classes', {}); }
+  function curClass(){ var cs = classes(), k = store('mimi_curclass'); if(k && cs[k]) return k; return Object.keys(cs)[0] || null; }
+  function parseNames(text){
+    return String(text).split(/\r?\n/).map(function(l){
+      var cells = l.split(/\t|\s*\|\s*/).map(function(x){ return x.trim(); }).filter(Boolean);
+      var best = ''; cells.forEach(function(x){ if(/[A-Za-zÀ-ỹ]/.test(x) && !/^\d+$/.test(x) && x.length > best.length && x.split(/\s+/).length <= 6) best = x; });
+      best = best.replace(/^\d+[.)\-\s]+/, '').trim();
+      return /^(stt|họ và tên|họ tên|ho ten|tên|danh sách|lớp)/i.test(best) ? '' : best;
+    }).filter(function(x){ return x && x.length > 1; });
+  }
+  var called = {};
+  function findClassIn(n){ var cs = classes(), ks = Object.keys(cs); for(var i=0;i<ks.length;i++){ if((' ' + n + ' ').indexOf(' ' + norm(ks[i]) + ' ') >= 0) return ks[i]; } return null; }
+  function callStudent(n){
+    var k = findClassIn(n) || curClass(); if(!k) return null;
+    var list = classes()[k] || []; if(!list.length) return null;
+    var left = list.filter(function(x){ return !(called[k] || []).includes(x); }); if(!left.length){ called[k] = []; left = list.slice(); }
+    var who = left[Math.floor(Math.random() * left.length)]; (called[k] = called[k] || []).push(who);
+    return say('Mời bạn ' + who + '!', 'Lớp ' + k + ': mời bạn ' + who + ' (' + called[k].length + '/' + list.length + ')', 'point', ['Gọi bạn khác', 'Chia lớp thành 4 nhóm']);
+  }
+  function groups(n){
+    var k = findClassIn(n) || curClass(); if(!k) return null;
+    var list = (classes()[k] || []).slice().sort(function(){ return Math.random() - 0.5; }), g = /(\d+)\s*nhom/.exec(n), G2 = Math.max(2, Math.min(g ? +g[1] : 4, list.length));
+    var gs = []; for(var i=0;i<G2;i++) gs.push([]); list.forEach(function(x, i){ gs[i % G2].push(x); });
+    return say('Mình đã chia lớp ' + k + ' thành ' + G2 + ' nhóm. ' + gs.map(function(x, i){ return 'Nhóm ' + (i + 1) + ': ' + x.join(', '); }).join('. ') + '.', gs.map(function(x, i){ return 'Nhóm ' + (i + 1) + ': ' + x.join(', '); }).join('\n'), 'celebrate', ['Chia lại', 'Gọi tên ngẫu nhiên']);
+  }
+
+  /* 11.5 Thời khóa biểu và giờ học */
+  var DAYN = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  function tkbAll(){ return loadJ('mimi_tkb', []); }
+  function parseTkb(text){
+    var out = [], day = null;
+    String(text).split(/\r?\n/).forEach(function(l){
+      var t0 = l.trim(); if(!t0) return; var n0 = norm(t0);
+      var md = /^(?:thu\s*(2|3|4|5|6|7|hai|ba|tu|nam|sau|bay)|t\s*([2-7])|chu nhat|cn)\b/.exec(n0);
+      if(md){ var w = md[1] || md[2]; day = w ? ({hai:2, ba:3, tu:4, nam:5, sau:6, bay:7}[w] || +w) : 8; t0 = t0.replace(/^(?:thứ\s*\S+|t\s*[2-7]|chủ nhật|cn)\s*[:\-|\t]?\s*/i, ''); }
+      if(day == null || !t0) return;
+      t0.split(/\s*;\s*/).forEach(function(seg){
+        var mp = /^(?:tiết|tiet)?\s*(\d{1,2})(?:\s*[:.\-|\t)]\s*|\s+)(.+)/i.exec(seg.trim()); if(mp) out.push({d:day, p:+mp[1], txt:mp[2].replace(/[|\t]+/g, ' ').replace(/\s+/g, ' ').trim()});
+      });
+    });
+    return out;
+  }
+  function bells(){ return loadJ('mimi_bells', []); }
+  function parseBells(text){ var b = []; String(text).replace(/(\d{1,2})\s*[=:]\s*(\d{1,2})[:h](\d{2})(?:\s*[-–]\s*(\d{1,2})[:h](\d{2}))?/g, function(_, p, h, m, h2, m2){ var s = +h * 60 + +m; b[+p] = {s:s, e:h2 ? +h2 * 60 + +m2 : s + 45}; }); return b; }
+  function hm(x){ return Math.floor(x / 60) + ' giờ' + (x % 60 ? ' ' + x % 60 : ''); }
+  function dayOf(n){
+    var d = new Date().getDay(); d = d === 0 ? 8 : d + 1;
+    if(/ngay mai/.test(n)) d = d === 8 ? 2 : d + 1; else if(/ngay kia|ngay mot/.test(n)) d = d >= 7 ? (d === 7 ? 2 : 3) : d + 2;
+    var m = /\bthu\s*(2|3|4|5|6|7|hai|ba|tu|nam|sau|bay)\b|\bchu nhat\b/.exec(n); if(m) d = m[1] ? ({hai:2, ba:3, tu:4, nam:5, sau:6, bay:7}[m[1]] || +m[1]) : 8;
+    return d;
+  }
+  function dayName(d){ return d === 8 ? 'Chủ nhật' : DAYN[d - 1]; }
+  function schedule(n){
+    var t = tkbAll(); if(!t.length) return say('Mình chưa có thời khóa biểu. Thầy cô vào Tùy chọn, mục Lớp học của tôi để nhập nhé.');
+    var b = bells(), now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), today = now.getDay() === 0 ? 8 : now.getDay() + 1;
+    if(/\b(tiet nay|bay gio la tiet|dang tiet may|tiet sau|tiet tiep|tiet ke tiep|het tiet|con bao lau)\b/.test(n)){
+      var tl = t.filter(function(x){ return x.d === today; }).sort(function(a, c){ return a.p - c.p; });
+      if(!b.length) return say('Thầy cô nhập giờ vào từng tiết trong Tùy chọn thì mình mới biết đang là tiết mấy.');
+      var curP = null, nextP = null;
+      for(var p=1;p<b.length;p++){ if(!b[p]) continue; if(mins >= b[p].s && mins < b[p].e) curP = p; if(b[p].s > mins && nextP == null) nextP = p; }
+      if(/tiet sau|tiet tiep|tiet ke tiep/.test(n)){ if(nextP == null) return say('Hôm nay không còn tiết nào nữa.'); var x = tl.filter(function(y){ return y.p === nextP; })[0]; return say('Tiết sau là tiết ' + nextP + ', vào lúc ' + hm(b[nextP].s) + (x ? ': ' + x.txt : ', thầy cô không có tiết') + '.'); }
+      if(curP == null) return say('Bây giờ không trong giờ học' + (nextP != null ? '. Tiết ' + nextP + ' bắt đầu lúc ' + hm(b[nextP].s) : '') + '.');
+      var xc = tl.filter(function(y){ return y.p === curP; })[0]; return say('Đang là tiết ' + curP + (xc ? ': ' + xc.txt : '') + '. Còn ' + (b[curP].e - mins) + ' phút nữa hết tiết.');
+    }
+    var d = dayOf(n), list = t.filter(function(x){ return x.d === d; }).sort(function(a, c){ return a.p - c.p; });
+    if(!list.length) return say(dayName(d) + ' thầy cô không có tiết nào.', null, 'nod');
+    return say(dayName(d) + ' có ' + list.length + ' tiết: ' + list.map(function(x){ return 'tiết ' + x.p + ', ' + x.txt; }).join('; ') + '.', dayName(d) + ':\n' + list.map(function(x){ return 'Tiết ' + x.p + ': ' + x.txt; }).join('\n'), 'explain', ['Ngày mai dạy gì?', 'Tiết sau là gì?']);
+  }
+  function bellAlert(){
+    var b = bells(); if(!b.length) return null; var now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), today = now.getDay() === 0 ? 8 : now.getDay() + 1;
+    if(today === 8) return null;
+    for(var p=1;p<b.length;p++){ if(b[p] && b[p].e === mins){ var nx = b[p + 1], x = tkbAll().filter(function(y){ return y.d === today && y.p === p + 1; })[0];
+      return say('Hết tiết ' + p + ' rồi!' + (nx ? ' Tiết ' + (p + 1) + ' bắt đầu lúc ' + hm(nx.s) + (x ? ', ' + x.txt : '') + '.' : ''), null, 'wave'); } }
+    return null;
+  }
+  root.MimiClass = {readFile:readFile, kbAll:kbAll, kbAdd:kbAdd, kbSave:kbSave, kbParse:kbParse, bankAll:bankAll, bankParse:bankParse, saveBank:function(l){ return saveJ('mimi_bank', l); },
+    classes:classes, saveClasses:function(o){ return saveJ('mimi_classes', o); }, parseNames:parseNames, setCur:function(k){ store('mimi_curclass', k); }, curClass:curClass,
+    tkbAll:tkbAll, parseTkb:parseTkb, saveTkb:function(l){ return saveJ('mimi_tkb', l); }, parseBells:parseBells, saveBells:function(b){ return saveJ('mimi_bells', b); }, bells:bells, bellAlert:bellAlert,
+    backup:function(){ return JSON.stringify({kb:kbAll(), bank:bankAll(), classes:classes(), tkb:tkbAll(), bells:bells(), name:store('mimi_user') || ''}); },
+    restore:function(s){ var o = JSON.parse(s); if(o.kb) saveJ('mimi_kb', o.kb); if(o.bank) saveJ('mimi_bank', o.bank); if(o.classes) saveJ('mimi_classes', o.classes); if(o.tkb) saveJ('mimi_tkb', o.tkb); if(o.bells) saveJ('mimi_bells', o.bells); return true; }};
+
   /* ======================= 10. BỘ NHẬN DẠNG CHỦ ĐỀ & ĐIỀU PHỐI HỘI THOẠI ======================= */
   var HELP = 'Mimi tự nhận ra chủ đề câu hỏi và trả lời. Toán học: tính toán, giải phương trình, công thức và tính diện tích, thể tích. Đời sống: thời tiết, giá vàng, tỷ giá, tin tức, âm lịch, ngày lễ. Lớp học: hẹn giờ, gọi học sinh ngẫu nhiên. Ngôn ngữ và quốc gia: dịch, học ngoại ngữ, thủ đô, tiền tệ, văn hóa. Sức khỏe: tập cổ vai gáy, hít thở, giấc ngủ, số khẩn cấp. Giải trí: kể chuyện, chuyện cười, đố vui. Câu hỏi khác, Mimi tự tra Wikipedia.';
 
@@ -1196,6 +1457,18 @@
         function(c){ return holiday(c.n); }, 'celebrate')
     ]),
     group('Lớp học', [
+      T2('teachv', 'Dạy Mimi', function(c){ return /^(?:mimi ơi,?\s*)?(dạy mimi|mimi nhớ nhé|ghi nhớ|hãy nhớ|day mimi|ghi nho|hay nho)/i.test(c.t) ? 50 : 0; }, function(c){ return kbTeachVoice(c.t) || say('Thầy cô dạy Mimi theo mẫu: Dạy Mimi, câu hỏi … trả lời …', null, 'explain'); }),
+      T2('kblist', 'Dạy Mimi', function(c){ return c.h(/\b(mimi da hoc (nhung )?gi|da day mimi (nhung )?gi|ban da hoc duoc gi|kho tri thuc)\b/) ? 40 : 0; },
+        function(){ var l = kbAll(); return say(l.length ? 'Mimi đã được dạy ' + l.length + ' câu. Ví dụ: ' + l.slice(-3).map(function(x){ return x.q; }).join('; ') + '.' : 'Mimi chưa được dạy câu nào. Thầy cô nói: Dạy Mimi, câu hỏi … trả lời …', null, 'explain'); }),
+      T2('taught', 'Thầy cô dạy', function(c){ var f = kbFind(c.n); if(!f) return 0; return f.sc >= 0.99 ? 48 : f.sc >= 0.75 ? 44 : f.sc >= 0.6 ? 23 : 0; },
+        function(c){ var f = kbFind(c.n); return f ? say(f.item.a, null, 'explain') : null; }),
+      T2('quiz', 'Đố bài', function(c){ return c.h(/\b(do bai|on tap|lam bai tap|cau hoi on tap|kiem tra bai|do cau|do \d+ cau|cho cau hoi|kiem tra kien thuc|do bai tiep)\b/) ? 36 : 0; }, function(c){ return quizStart(c.n); }),
+      T2('callname', 'Gọi tên', function(c){ return curClass() && c.h(/\b(goi ten|goi mot ban|goi ban khac|goi hoc sinh|moi mot ban|goi ngau nhien|goi ai)\b/) && !c.h(/\btu \d+ (den|toi) \d+\b/) ? 33 : 0; }, function(c){ return callStudent(c.n); }),
+      T2('groups', 'Chia nhóm', function(c){ return curClass() && (c.h(/\bchia\b.*\bnhom\b/) || c.h(/^chia lai$/)) ? 33 : 0; }, function(c){ return groups(c.n); }),
+      T2('setclass', 'Lớp hiện tại', function(c){ return c.h(/\b(chon lop|chuyen sang lop|doi sang lop|day lop)\b/) && findClassIn(c.n) ? 34 : (c.h(/\b(lop hien tai|dang chon lop)\b/) ? 34 : 0); },
+        function(c){ var k = findClassIn(c.n); if(k){ store('mimi_curclass', k); called[k] = []; return say('Đã chọn lớp ' + k + ', có ' + classes()[k].length + ' học sinh.', null, 'nod', ['Gọi tên ngẫu nhiên', 'Chia lớp thành 4 nhóm']); } var cc = curClass(); return say(cc ? 'Lớp đang chọn là ' + cc + '.' : 'Thầy cô chưa nạp danh sách lớp nào.'); }),
+      T2('roster', 'Sĩ số', function(c){ return findClassIn(c.n) && c.h(/\b(bao nhieu hoc sinh|si so|may hoc sinh|bao nhieu ban)\b/) ? 34 : 0; }, function(c){ var k = findClassIn(c.n); return say('Lớp ' + k + ' có ' + classes()[k].length + ' học sinh.'); }),
+      T2('tkb', 'Thời khóa biểu', function(c){ return c.h(/\b(thoi khoa bieu|day gi|day lop nao|co tiet|tiet sau|tiet nay|bay gio la tiet|dang tiet may|het tiet|lich day|tiet tiep)\b/) ? 34 : 0; }, function(c){ return schedule(c.n); }),
       T2('timer', 'Hẹn giờ', function(c){ return c.h(/\b(hen gio|dat gio|bam gio|dem nguoc|nhac toi sau|bao thuc sau)\b/) ? 34 : 0; }, function(c){ return timer(c.n); }, 'nod', ['Hủy hẹn giờ']),
       T2('random', 'Gọi ngẫu nhiên', function(c){ return c.h(/\b(tung dong xu|tung xu|xuc xac|so ngau nhien|chon so|boc tham|goi ban so|goi so|goi hoc sinh|chon ngau nhien)\b/) ? 30 : 0; },
         function(c){ return random(c.n); }, 'celebrate', ['Nữa đi', 'Tung đồng xu']),
@@ -1257,6 +1530,8 @@
     var k = classify(t), c = k.c, top = k.list[0];
     // 1) An toàn luôn ưu tiên
     if(top && top.sc >= 100) return tag(P(top.tp.run(c)), top.tp, c);
+    // 1b) Đang đố bài: nhận câu trả lời A/B/C/D, Đúng/Sai, Bỏ qua…
+    if(QZ){ var qa = quizAnswer(c); if(qa){ qa.topic = 'Lớp học › Đố bài'; CTX.last = {id:'quiz', t:t}; CTX.lastAnswer = qa.parts[0].text; return P(qa); } }
     // 2) Trả lời lời mời đang chờ, giới thiệu tên, câu hỏi tiếp nối
     if(!depth){
       if(CTX.pending && CTX.pending.type === 'name'){ var brk = root.MimiBrain && root.MimiBrain.respond(t); if((top && top.sc >= 20) || (brk && !UNKNOWN_RE.test(brk.show)) || chat(c)) CTX.pending = null; }
@@ -1287,5 +1562,5 @@
     return null;
   }
 
-  root.MimiSmart = {match:match, classify:classify, opening:opening, nudge:nudge, ctx:CTX, dictSize:function(){ return MATHDICT.length; }, topics:function(){ return TOPICS.map(function(x){ return x.id + ':' + x.name; }); }, toLunar:toLunar, nextTet:nextTet, setCity:function(c){ store('mimi_city', c || ''); }, getCity:homeName, _calc:calc, _solve:solve};
+  root.MimiSmart = {bellAlert:bellAlert, match:match, classify:classify, opening:opening, nudge:nudge, ctx:CTX, dictSize:function(){ return MATHDICT.length; }, topics:function(){ return TOPICS.map(function(x){ return x.id + ':' + x.name; }); }, toLunar:toLunar, nextTet:nextTet, setCity:function(c){ store('mimi_city', c || ''); }, getCity:homeName, _calc:calc, _solve:solve};
 })(typeof window !== 'undefined' ? window : globalThis);
