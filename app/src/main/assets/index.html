@@ -27,7 +27,7 @@
   var utt = {}, uid = 0, pt = {};
   function stopPulse(id){ if(pt[id]){ clearInterval(pt[id]); delete pt[id]; } }
   function U(t){ this.text = String(t == null ? '' : t); this.lang = 'vi-VN'; this.voice = null; this.rate = 1; this.pitch = 1; this.volume = 1; }
-  var VOICES = ['vi-VN','en-US','zh-CN','ja-JP','ko-KR','fr-FR','es-ES','de-DE','id-ID'].map(function(l){
+  var VOICES = ['vi-VN','en-US','zh-CN','ja-JP','ko-KR','fr-FR','es-ES','de-DE','id-ID','ru-RU','ar-SA','hi-IN','pt-BR','th-TH'].map(function(l){
     return {lang:l, name:'Android ' + l, voiceURI:l, localService:true, 'default': l === 'vi-VN'};
   });
   var synth = {
@@ -193,9 +193,9 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
 /* ===== Offline brain: no network, no model. Language detection, small talk, time/date, phrasebook translation. ===== */
 (function(root){
   'use strict';
-  var L = ['vi','en','zh','ja','ko','fr','es','de','id'];
-  var NAMES = {vi:'Tiếng Việt',en:'English',zh:'中文',ja:'日本語',ko:'한국어',fr:'Français',es:'Español',de:'Deutsch',id:'Bahasa Indonesia'};
-  var TTS = {vi:'vi-VN',en:'en-US',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',fr:'fr-FR',es:'es-ES',de:'de-DE',id:'id-ID'};
+  var L = ['vi','en','zh','ja','ko','fr','es','de','id','ru','ar','hi','pt','th'];
+  var NAMES = {vi:'Tiếng Việt',en:'English',zh:'中文',ja:'日本語',ko:'한국어',fr:'Français',es:'Español',de:'Deutsch',id:'Bahasa Indonesia',ru:'Русский',ar:'العربية',hi:'हिन्दी',pt:'Português',th:'ไทย'};
+  var TTS = {vi:'vi-VN',en:'en-US',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',fr:'fr-FR',es:'es-ES',de:'de-DE',id:'id-ID',ru:'ru-RU',ar:'ar-SA',hi:'hi-IN',pt:'pt-BR',th:'th-TH'};
   function T(a){ var o = {}; for(var i=0;i<L.length;i++) o[L[i]] = a[i]; return o; }
   function pick(d, l){ return d[l] || d.en; }
   function norm(s){
@@ -221,13 +221,16 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     fr:'bonjour merci je vous tu suis comment quelle heure traduis traduire en oui non salut plait revoir est les ca va'.split(' '),
     es:'hola gracias buenos buenas por favor como estas que hora traduce donde esta el cuanto adios'.split(' '),
     de:'hallo danke ich nicht wie geht bitte wo ist die das ubersetze uhr tschuss ja nein spat heisst du'.split(' '),
-    id:'halo terima kasih apa kabar selamat tolong di mana berapa jam terjemahkan saya tidak ya maaf bahasa'.split(' ')
+    id:'halo terima kasih apa kabar selamat tolong di mana berapa jam terjemahkan saya tidak ya maaf bahasa'.split(' '),
+    pt:'ola obrigado obrigada voce tudo bem bom dia boa noite tchau sim nao onde fica banheiro quanto custa traduza para portugues'.split(' ')
   };
   function detect(raw){
     if(/[぀-ヿ]/.test(raw)) return 'ja';
     if(/[가-힯]/.test(raw)) return 'ko';
     if(/[一-鿿]/.test(raw)) return 'zh';
     if(/[฀-๿]/.test(raw)) return 'th';
+    if(/[\u0600-\u06FF]/.test(raw)) return 'ar';
+    if(/[\u0900-\u097F]/.test(raw)) return 'hi';
     if(/[Ѐ-ӿ]/.test(raw)) return 'ru';
     if(VI_RE.test(raw)) return 'vi';
     var toks = norm(raw).split(' '), best = null, bs = 0, tie = false;
@@ -240,22 +243,22 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
 
   /* Phrasebook, one row per phrase, columns follow L: vi en zh ja ko fr es de id */
   var PB = [
-    ['xin chào','hello','你好','こんにちは','안녕하세요','bonjour','hola','hallo','halo'],
-    ['cảm ơn','thank you','谢谢','ありがとう','감사합니다','merci','gracias','danke','terima kasih'],
-    ['xin lỗi','sorry','对不起','ごめんなさい','미안합니다','désolé','lo siento','entschuldigung','maaf'],
-    ['tạm biệt','goodbye','再见','さようなら','안녕히 가세요','au revoir','adiós','auf wiedersehen','selamat tinggal'],
-    ['vâng','yes','是的','はい','네','oui','sí','ja','ya'],
-    ['không','no','不','いいえ','아니요','non','no','nein','tidak'],
-    ['làm ơn','please','请','お願いします','부탁합니다',"s'il vous plaît",'por favor','bitte','tolong'],
-    ['cái này bao nhiêu tiền','how much is this','这个多少钱','これはいくらですか','이거 얼마예요',"c'est combien",'cuánto cuesta esto','wie viel kostet das','berapa harganya'],
-    ['nhà vệ sinh ở đâu','where is the toilet','厕所在哪里','トイレはどこですか','화장실이 어디예요','où sont les toilettes','dónde está el baño','wo ist die toilette','di mana toilet'],
-    ['tôi không hiểu',"i don't understand",'我不明白','わかりません','이해하지 못했어요',"je ne comprends pas",'no entiendo','ich verstehe nicht','saya tidak mengerti'],
-    ['giúp tôi với','help me','请帮帮我','助けてください','도와주세요','aidez-moi','ayúdame','hilf mir','tolong saya'],
-    ['cho tôi xin nước','can i have some water','请给我水','お水をください','물 주세요',"de l'eau, s'il vous plaît",'agua, por favor','wasser, bitte','minta air'],
-    ['ngon quá','delicious','好吃','おいしい','맛있어요','délicieux','delicioso','lecker','enak'],
-    ['bạn nói được tiếng anh không','do you speak english','你会说英语吗','英語を話せますか','영어 할 수 있어요','parlez-vous anglais','hablas inglés','sprechen sie englisch','bisa bahasa inggris'],
-    ['tôi đang bị lạc','i am lost','我迷路了','道に迷いました','길을 잃었어요','je suis perdu','estoy perdido','ich habe mich verirrt','saya tersesat'],
-    ['bao nhiêu giờ rồi','what time is it','现在几点','今何時ですか','지금 몇 시예요','quelle heure est-il','qué hora es','wie spät ist es','jam berapa sekarang']
+    ['xin chào','hello','你好','こんにちは','안녕하세요','bonjour','hola','hallo','halo','здравствуйте','مرحبا','नमस्ते','olá','สวัสดี'],
+    ['cảm ơn','thank you','谢谢','ありがとう','감사합니다','merci','gracias','danke','terima kasih','спасибо','شكرا','धन्यवाद','obrigado','ขอบคุณ'],
+    ['xin lỗi','sorry','对不起','ごめんなさい','미안합니다','désolé','lo siento','entschuldigung','maaf','извините','آسف','माफ़ कीजिए','desculpe','ขอโทษ'],
+    ['tạm biệt','goodbye','再见','さようなら','안녕히 가세요','au revoir','adiós','auf wiedersehen','selamat tinggal','до свидания','مع السلامة','अलविदा','tchau','ลาก่อน'],
+    ['vâng','yes','是的','はい','네','oui','sí','ja','ya','да','نعم','हाँ','sim','ใช่'],
+    ['không','no','不','いいえ','아니요','non','no','nein','tidak','нет','لا','नहीं','não','ไม่'],
+    ['làm ơn','please','请','お願いします','부탁합니다',"s'il vous plaît",'por favor','bitte','tolong','пожалуйста','من فضلك','कृपया','por favor','กรุณา'],
+    ['cái này bao nhiêu tiền','how much is this','这个多少钱','これはいくらですか','이거 얼마예요',"c'est combien",'cuánto cuesta esto','wie viel kostet das','berapa harganya','сколько это стоит','بكم هذا','यह कितने का है','quanto custa isso','อันนี้ราคาเท่าไหร่'],
+    ['nhà vệ sinh ở đâu','where is the toilet','厕所在哪里','トイレはどこですか','화장실이 어디예요','où sont les toilettes','dónde está el baño','wo ist die toilette','di mana toilet','где туалет','أين الحمام','शौचालय कहाँ है','onde fica o banheiro','ห้องน้ำอยู่ที่ไหน'],
+    ['tôi không hiểu',"i don't understand",'我不明白','わかりません','이해하지 못했어요',"je ne comprends pas",'no entiendo','ich verstehe nicht','saya tidak mengerti','я не понимаю','لا أفهم','मुझे समझ नहीं आया','não entendo','ฉันไม่เข้าใจ'],
+    ['giúp tôi với','help me','请帮帮我','助けてください','도와주세요','aidez-moi','ayúdame','hilf mir','tolong saya','помогите мне','ساعدني','मेरी मदद कीजिए','me ajude','ช่วยฉันด้วย'],
+    ['cho tôi xin nước','can i have some water','请给我水','お水をください','물 주세요',"de l'eau, s'il vous plaît",'agua, por favor','wasser, bitte','minta air','воды, пожалуйста','ماء من فضلك','पानी दीजिए','água, por favor','ขอน้ำหน่อย'],
+    ['ngon quá','delicious','好吃','おいしい','맛있어요','délicieux','delicioso','lecker','enak','очень вкусно','لذيذ جدا','बहुत स्वादिष्ट','delicioso','อร่อยมาก'],
+    ['bạn nói được tiếng anh không','do you speak english','你会说英语吗','英語を話せますか','영어 할 수 있어요','parlez-vous anglais','hablas inglés','sprechen sie englisch','bisa bahasa inggris','вы говорите по-английски','هل تتحدث الإنجليزية','क्या आप अंग्रेज़ी बोलते हैं','você fala inglês','คุณพูดภาษาอังกฤษได้ไหม'],
+    ['tôi đang bị lạc','i am lost','我迷路了','道に迷いました','길을 잃었어요','je suis perdu','estoy perdido','ich habe mich verirrt','saya tersesat','я заблудился','أنا تائه','मैं रास्ता भटक गया हूँ','estou perdido','ฉันหลงทาง'],
+    ['bao nhiêu giờ rồi','what time is it','现在几点','今何時ですか','지금 몇 시예요','quelle heure est-il','qué hora es','wie spät ist es','jam berapa sekarang','который час','كم الساعة','कितने बजे हैं','que horas são','กี่โมงแล้ว']
   ];
   var PBN = PB.map(nl);
   function lookup(np){
@@ -278,7 +281,12 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     fr:['phap','french','frances','francais','franzosisch','prancis','法语','法語','フランス語','프랑스어'],
     es:['tay ban nha','spanish','espanol','espagnol','spanisch','spanyol','西班牙语','スペイン語','스페인어'],
     de:['duc','german','aleman','allemand','deutsch','jerman','德语','ドイツ語','독일어'],
-    id:['indonesia','indonesian','indonesio','indonesien','indonesisch','印尼语','インドネシア語','인도네시아어']
+    id:['indonesia','indonesian','indonesio','indonesien','indonesisch','印尼语','インドネシア語','인도네시아어'],
+    ru:['nga','russian','ruso','russe','russisch','rusia','俄语','ロシア語','러시아어'],
+    ar:['a rap','arab','arabic','arabe','arabisch','阿拉伯语','アラビア語','아랍어'],
+    hi:['hindi','an do','印地语','ヒンディー語','힌디어'],
+    pt:['bo dao nha','portuguese','portugues','portugais','portugiesisch','portugis','葡萄牙语','ポルトガル語','포르투갈어'],
+    th:['thai','thai lan','泰语','タイ語','태국어']
   };
   var LANGKEYSN = {}; L.forEach(function(l){ LANGKEYSN[l] = nl(LANGKEYS[l]); });
   function findLang(nt){
@@ -300,7 +308,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
   var MSG = {
     notfound: {vi:'Mình chưa có câu này trong từ điển offline. Thử: ', en:"I don't have that phrase offline. Try: "},
     asklang: {vi:'Bạn muốn dịch sang ngôn ngữ nào? Mình biết: ', en:'Which language do you want? I know: '},
-    unsupported: {en:'For now I can talk in Vietnamese, English, Chinese, Japanese, Korean, French, Spanish, German and Indonesian.'}
+    unsupported: {en:'For now I can talk in Vietnamese, English, Chinese, Japanese, Korean, French, Spanish, German, Indonesian, Russian, Arabic, Hindi, Portuguese and Thai.'}
   };
 
   function tryTranslate(raw, n, lang){
@@ -328,7 +336,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     return {lang:lang, parts:[{text:out, lang:tcode}], show:NAMES[tcode] + ': ' + out};
   }
 
-  var LOC = T(['vi-VN','en-US','zh-CN','ja-JP','ko-KR','fr-FR','es-ES','de-DE','id-ID']);
+  var LOC = T(['vi-VN','en-US','zh-CN','ja-JP','ko-KR','fr-FR','es-ES','de-DE','id-ID','ru-RU','ar-SA','hi-IN','pt-BR','th-TH']);
   var INTENTS = [
     {kw:['ban khoe khong','khoe khong','how are you','你好吗','你怎么样','元気ですか','잘 지내','ca va','comment allez','como estas','que tal','wie geht','apa kabar'],
      say:T(['Mình khỏe, cảm ơn bạn! Còn bạn thì sao?',"I'm doing great, thanks! How about you?",'我很好，谢谢！你呢？','元気です、ありがとう！あなたは？','저는 잘 지내요, 고마워요! 당신은요?','Je vais très bien, merci ! Et vous ?','¡Estoy muy bien, gracias! ¿Y tú?','Mir geht es gut, danke! Und dir?','Aku baik, terima kasih! Kamu bagaimana?'])},
@@ -337,13 +345,13 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     {kw:['may gio','gio may','what time','几点','何時','몇 시','몇시','quelle heure','que hora','wie spat','jam berapa'],
      say:function(l){
        var s = new Date().toLocaleTimeString(LOC[l], {hour:'2-digit', minute:'2-digit'});
-       var p = T(['Bây giờ là ','It is now ','现在是','今は','지금은 ','Il est ','Son las ','Es ist ','Sekarang pukul '])[l];
+       var p = T(['Bây giờ là ','It is now ','现在是','今は','지금은 ','Il est ','Son las ','Es ist ','Sekarang pukul ','Сейчас ','الساعة الآن ','अभी समय है ','Agora são ','ตอนนี้เวลา '])[l];
        return p + s;
      }},
     {kw:['ngay bao nhieu','ngay may','hom nay ngay','thu may','what is the date','todays date','what day','今天几号','今天星期','何日','날짜','quelle date','quel jour','que fecha','que dia','welches datum','welcher tag','tanggal berapa','hari apa'],
      say:function(l){
        var s = new Date().toLocaleDateString(LOC[l], {weekday:'long', year:'numeric', month:'long', day:'numeric'});
-       var p = T(['Hôm nay là ','Today is ','今天是','今日は','오늘은 ',"Aujourd'hui, nous sommes le ",'Hoy es ','Heute ist ','Hari ini '])[l];
+       var p = T(['Hôm nay là ','Today is ','今天是','今日は','오늘은 ',"Aujourd'hui, nous sommes le ",'Hoy es ','Heute ist ','Hari ini ','Сегодня ','اليوم هو ','आज है ','Hoje é ','วันนี้คือ'])[l];
        return p + s;
      }},
     {kw:['cam on','thank','thanks','谢谢','多谢','ありがとう','감사','고마워','merci','gracias','danke','terima kasih'],
@@ -355,8 +363,20 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     {kw:['xin chao','chao','hello','hi','hey','good morning','你好','您好','こんにちは','안녕','안녕하세요','bonjour','salut','hola','hallo','halo'],
      say:T(['Xin chào! Mình là Mimi. Bạn muốn nói chuyện gì hôm nay?',"Hello! I'm Mimi. What would you like to talk about?",'你好！我是Mimi。今天想聊什么？','こんにちは！Mimiです。今日は何を話しますか？','안녕하세요! 저는 Mimi예요. 오늘 무슨 이야기를 할까요?','Bonjour ! Je suis Mimi. De quoi voulez-vous parler ?','¡Hola! Soy Mimi. ¿De qué quieres hablar hoy?','Hallo! Ich bin Mimi. Worüber möchtest du sprechen?','Halo! Aku Mimi. Mau bicara tentang apa hari ini?'])}
   ];
+  var XI = [
+    [['как дела','كيف حالك','आप कैसे हैं','tudo bem','como vai','สบายดีไหม'], ['У меня всё отлично, спасибо! А у вас?','أنا بخير، شكرا! وأنت؟','मैं ठीक हूँ, धन्यवाद! आप कैसे हैं?','Estou ótimo, obrigado! E você?','สบายดี ขอบคุณ แล้วคุณล่ะ']],
+    [['как тебя зовут','ما اسمك','आपका नाम क्या है','qual é o seu nome','como você se chama','คุณชื่ออะไร'], ['Меня зовут Mimi, я 3D-робот, который умеет слушать и говорить.','اسمي ميمي، روبوت ثلاثي الأبعاد يستطيع الاستماع والكلام.','मेरा नाम Mimi है, मैं एक 3D रोबोट हूँ जो सुन और बोल सकता है।','Meu nome é Mimi, um robô 3D que sabe ouvir e falar.','ฉันชื่อ Mimi เป็นหุ่นยนต์สามมิติที่ฟังและพูดได้']],
+    [['который час','сколько времени','كم الساعة','कितने बजे','que horas','กี่โมง'], null],
+    [['какое сегодня число','какой сегодня день','ما تاريخ اليوم','आज कौन सी तारीख','que dia é hoje','วันนี้วันที่เท่าไหร่'], null],
+    [['спасибо','شكرا','धन्यवाद','obrigado','obrigada','ขอบคุณ'], ['Пожалуйста! Всегда рад помочь.','عفوا! يسعدني دائما أن أساعد.','आपका स्वागत है! मदद करके खुशी होती है।','De nada! Sempre fico feliz em ajudar.','ด้วยความยินดี ช่วยได้เสมอ']],
+    [['до свидания','пока','مع السلامة','अलविदा','tchau','até logo','ลาก่อน'], ['До свидания! До скорой встречи.','مع السلامة! أراك قريبا.','अलविदा! फिर मिलेंगे।','Tchau! Até logo.','ลาก่อน แล้วพบกันใหม่']],
+    [['что ты умеешь','ماذا تستطيع','तुम क्या कर सकते हो','o que você pode fazer','คุณทำอะไรได้บ้าง'], ['Я могу немного поболтать, сказать время и дату и перевести простые фразы.','أستطيع الدردشة البسيطة، وإخبارك بالوقت والتاريخ، وترجمة العبارات الشائعة.','मैं सरल बातचीत कर सकता हूँ, समय और तारीख बता सकता हूँ, और आम वाक्यों का अनुवाद कर सकता हूँ।','Posso conversar de forma simples, dizer a hora e a data e traduzir frases comuns.','ฉันคุยเล่นได้ บอกเวลาและวันที่ได้ และแปลประโยคทั่วไปได้']],
+    [['привет','здравствуйте','مرحبا','السلام عليكم','नमस्ते','olá','bom dia','สวัสดี'], ['Здравствуйте! Я Mimi. О чём поговорим?','مرحبا! أنا ميمي. عن ماذا تريد أن نتحدث؟','नमस्ते! मैं Mimi हूँ। आज किस बारे में बात करें?','Olá! Eu sou a Mimi. Sobre o que vamos conversar?','สวัสดี ฉันชื่อ Mimi วันนี้อยากคุยเรื่องอะไร']]
+  ];
+  var XL = ['ru','ar','hi','pt','th'];
+  XI.forEach(function(x, i){ var it = INTENTS[i]; it.kw = it.kw.concat(x[0]); if(x[1] && typeof it.say !== 'function') XL.forEach(function(l, j){ it.say[l] = x[1][j]; }); });
   INTENTS.forEach(function(it){ it.kw = nl(it.kw); });
-  var UNKNOWN = T(['Mình chưa hiểu câu này. Bạn thử hỏi giờ, ngày, hoặc nhờ dịch một câu thông dụng nhé.','I did not get that. Try asking the time, the date, or a common phrase to translate.','我没听懂。可以问时间、日期，或让我翻译常用语。','よくわかりませんでした。時刻や日付、よく使う表現の翻訳を聞いてみてください。','잘 이해하지 못했어요. 시간, 날짜를 묻거나 자주 쓰는 표현 번역을 부탁해 보세요.',"Je n'ai pas compris. Essayez de demander l'heure, la date ou la traduction d'une phrase courante.",'No lo entendí. Prueba a preguntar la hora, la fecha o la traducción de una frase común.','Das habe ich nicht verstanden. Frag nach Uhrzeit, Datum oder der Übersetzung eines gängigen Satzes.','Aku belum paham. Coba tanya jam, tanggal, atau terjemahan frasa umum.']);
+  var UNKNOWN = T(['Mình nghe chưa rõ lắm. Bạn nói lại chậm hơn, hoặc nói "menu kiến thức" để xem mình biết những gì nhé.','I did not get that. Try asking the time, the date, or a common phrase to translate.','我没听懂。可以问时间、日期，或让我翻译常用语。','よくわかりませんでした。時刻や日付、よく使う表現の翻訳を聞いてみてください。','잘 이해하지 못했어요. 시간, 날짜를 묻거나 자주 쓰는 표현 번역을 부탁해 보세요.',"Je n'ai pas compris. Essayez de demander l'heure, la date ou la traduction d'une phrase courante.",'No lo entendí. Prueba a preguntar la hora, la fecha o la traducción de una frase común.','Das habe ich nicht verstanden. Frag nach Uhrzeit, Datum oder der Übersetzung eines gängigen Satzes.','Aku belum paham. Coba tanya jam, tanggal, atau terjemahan frasa umum.']);
 
   function respond(raw){
     var n = norm(raw); if(!n) return null;
@@ -373,7 +393,8 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     var un = pick(UNKNOWN, lang);
     return {lang:lang, parts:[{text:un, lang:lang}], show:un};
   }
-  root.MimiBrain = {respond:respond, detect:detect, L:L, NAMES:NAMES, TTS:TTS, getLast:function(){ return last; }};
+  XL.forEach(function(l, j){ UNKNOWN[l] = ['Я не понял. Спросите время, дату или перевод простой фразы.','لم أفهم. اسأل عن الوقت أو التاريخ أو ترجمة عبارة شائعة.','मैं समझ नहीं पाया। समय, तारीख या किसी आम वाक्य का अनुवाद पूछिए।','Não entendi. Pergunte a hora, a data ou a tradução de uma frase comum.','ฉันยังไม่เข้าใจ ลองถามเวลา วันที่ หรือให้แปลประโยคทั่วไป'][j]; });
+  root.MimiBrain = {respond:respond, detect:detect, L:L, NAMES:NAMES, TTS:TTS, PB:PB, findLang:findLang, getLast:function(){ return last; }};
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
@@ -860,6 +881,175 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     return null;
   }
 
+
+  /* ---------- Ngôn ngữ, Quốc gia, Văn hóa (theo "Hệ thống kiến thức ngôn ngữ Agent AI 3D") ---------- */
+  // [tên, bí danh (không dấu), thủ đô, châu lục, tiền tệ, mã vùng, múi giờ, ngôn ngữ]
+  var COUNTRIES = [
+    ['Việt Nam','viet nam|vn','Hà Nội','châu Á','đồng Việt Nam','+84','Asia/Ho_Chi_Minh','tiếng Việt'],
+    ['Lào','lao|nuoc lao','Viêng Chăn','châu Á','kíp','+856','Asia/Vientiane','tiếng Lào'],
+    ['Campuchia','campuchia|cam pu chia|cambodia','Phnôm Pênh','châu Á','riel','+855','Asia/Phnom_Penh','tiếng Khmer'],
+    ['Thái Lan','thai lan|thailand','Băng Cốc','châu Á','bạt','+66','Asia/Bangkok','tiếng Thái'],
+    ['Trung Quốc','trung quoc|china','Bắc Kinh','châu Á','nhân dân tệ','+86','Asia/Shanghai','tiếng Trung, chủ yếu là Quan Thoại'],
+    ['Nhật Bản','nhat ban|nuoc nhat|japan','Tokyo','châu Á','yên','+81','Asia/Tokyo','tiếng Nhật'],
+    ['Hàn Quốc','han quoc|korea|nam han','Seoul','châu Á','won','+82','Asia/Seoul','tiếng Hàn'],
+    ['Triều Tiên','trieu tien|bac trieu tien','Bình Nhưỡng','châu Á','won Triều Tiên','+850','Asia/Pyongyang','tiếng Triều Tiên'],
+    ['Singapore','singapore|xin ga po|xinh ga po','Singapore','châu Á','đô la Singapore','+65','Asia/Singapore','tiếng Anh, tiếng Trung, tiếng Mã Lai và tiếng Tamil'],
+    ['Malaysia','malaysia|ma lai xi a|ma lai','Kuala Lumpur','châu Á','ringgit','+60','Asia/Kuala_Lumpur','tiếng Mã Lai'],
+    ['Indonesia','indonesia|in do ne xi a','Jakarta','châu Á','rupiah','+62','Asia/Jakarta','tiếng Indonesia'],
+    ['Philippines','philippines|phi lip pin|philippin','Manila','châu Á','peso Philippines','+63','Asia/Manila','tiếng Filipino và tiếng Anh'],
+    ['Myanmar','myanmar|mien dien','Naypyidaw','châu Á','kyat','+95','Asia/Yangon','tiếng Miến Điện'],
+    ['Ấn Độ','an do|india','New Delhi','châu Á','rupee Ấn Độ','+91','Asia/Kolkata','tiếng Hindi và tiếng Anh, cùng nhiều ngôn ngữ vùng'],
+    ['Pakistan','pakistan','Islamabad','châu Á','rupee Pakistan','+92','Asia/Karachi','tiếng Urdu và tiếng Anh'],
+    ['Bangladesh','bangladesh|bang la det','Dhaka','châu Á','taka','+880','Asia/Dhaka','tiếng Bengal'],
+    ['Ả Rập Xê Út','a rap xe ut|saudi|a rap saudi','Riyadh','châu Á','riyal','+966','Asia/Riyadh','tiếng Ả Rập'],
+    ['Các Tiểu vương quốc Ả Rập Thống nhất','uae|dubai|cac tieu vuong quoc a rap','Abu Dhabi','châu Á','dirham','+971','Asia/Dubai','tiếng Ả Rập'],
+    ['Thổ Nhĩ Kỳ','tho nhi ky|turkey','Ankara','châu Á và châu Âu','lia Thổ Nhĩ Kỳ','+90','Europe/Istanbul','tiếng Thổ Nhĩ Kỳ'],
+    ['Nga','nga|nuoc nga|lien bang nga|russia','Moskva','châu Âu và châu Á','rúp','+7','Europe/Moscow','tiếng Nga'],
+    ['Anh','nuoc anh|anh quoc|vuong quoc anh|england|uk|london','Luân Đôn','châu Âu','bảng Anh','+44','Europe/London','tiếng Anh'],
+    ['Pháp','phap|nuoc phap|france','Paris','châu Âu','euro','+33','Europe/Paris','tiếng Pháp'],
+    ['Đức','duc|nuoc duc|germany','Berlin','châu Âu','euro','+49','Europe/Berlin','tiếng Đức'],
+    ['Ý','nuoc y|italia|italy','Rôma','châu Âu','euro','+39','Europe/Rome','tiếng Ý'],
+    ['Tây Ban Nha','tay ban nha|spain','Madrid','châu Âu','euro','+34','Europe/Madrid','tiếng Tây Ban Nha'],
+    ['Bồ Đào Nha','bo dao nha|portugal','Lisboa','châu Âu','euro','+351','Europe/Lisbon','tiếng Bồ Đào Nha'],
+    ['Hà Lan','ha lan|netherlands','Amsterdam','châu Âu','euro','+31','Europe/Amsterdam','tiếng Hà Lan'],
+    ['Thụy Sĩ','thuy si|switzerland','Bern','châu Âu','franc Thụy Sĩ','+41','Europe/Zurich','tiếng Đức, tiếng Pháp, tiếng Ý và tiếng Romansh'],
+    ['Thụy Điển','thuy dien|sweden','Stockholm','châu Âu','krona','+46','Europe/Stockholm','tiếng Thụy Điển'],
+    ['Na Uy','na uy|norway','Oslo','châu Âu','krone','+47','Europe/Oslo','tiếng Na Uy'],
+    ['Ba Lan','ba lan|poland','Warszawa','châu Âu','złoty','+48','Europe/Warsaw','tiếng Ba Lan'],
+    ['Ukraina','ukraina|ukraine','Kyiv','châu Âu','hryvnia','+380','Europe/Kiev','tiếng Ukraina'],
+    ['Hy Lạp','hy lap|greece','Athens','châu Âu','euro','+30','Europe/Athens','tiếng Hy Lạp'],
+    ['Mỹ','my|nuoc my|hoa ky|usa|america','Washington D.C.','châu Mỹ','đô la Mỹ','+1','America/New_York','tiếng Anh'],
+    ['Canada','canada|ca na da','Ottawa','châu Mỹ','đô la Canada','+1','America/Toronto','tiếng Anh và tiếng Pháp'],
+    ['Mexico','mexico|mehico|me xi co','Thành phố Mexico','châu Mỹ','peso Mexico','+52','America/Mexico_City','tiếng Tây Ban Nha'],
+    ['Brazil','brazil|brasil|bra xin','Brasília','châu Mỹ','real','+55','America/Sao_Paulo','tiếng Bồ Đào Nha'],
+    ['Argentina','argentina|ac hen ti na','Buenos Aires','châu Mỹ','peso Argentina','+54','America/Argentina/Buenos_Aires','tiếng Tây Ban Nha'],
+    ['Cuba','cuba|cu ba','La Habana','châu Mỹ','peso Cuba','+53','America/Havana','tiếng Tây Ban Nha'],
+    ['Úc','uc|australia|nuoc uc','Canberra','châu Đại Dương','đô la Úc','+61','Australia/Sydney','tiếng Anh'],
+    ['New Zealand','new zealand|niu di len','Wellington','châu Đại Dương','đô la New Zealand','+64','Pacific/Auckland','tiếng Anh và tiếng Maori'],
+    ['Ai Cập','ai cap|egypt','Cairo','châu Phi','bảng Ai Cập','+20','Africa/Cairo','tiếng Ả Rập'],
+    ['Nam Phi','nam phi|south africa','Pretoria (thủ đô hành chính)','châu Phi','rand','+27','Africa/Johannesburg','nhiều ngôn ngữ chính thức, trong đó có tiếng Anh, Zulu, Xhosa và Afrikaans'],
+    ['Nigeria','nigeria|ni giê ri a','Abuja','châu Phi','naira','+234','Africa/Lagos','tiếng Anh'],
+    ['Kenya','kenya|ken ni a','Nairobi','châu Phi','shilling Kenya','+254','Africa/Nairobi','tiếng Swahili và tiếng Anh']
+  ];
+  var CULTURE = {
+    'Việt Nam':'Ở Việt Nam, nên chào người lớn tuổi trước, xưng hô theo tuổi và vai vế, đưa và nhận đồ bằng hai tay. Khi ăn cơm, mời người lớn trước rồi mới ăn.',
+    'Nhật Bản':'Ở Nhật, người ta cúi chào thay cho bắt tay, cởi giày khi vào nhà, không boa tiền, và không cắm đũa thẳng đứng vào bát cơm vì giống nghi lễ tang.',
+    'Hàn Quốc':'Ở Hàn Quốc, nên đưa và nhận đồ bằng hai tay, đợi người lớn tuổi cầm đũa trước, dùng kính ngữ với người lớn. Kiêng viết tên người bằng mực đỏ.',
+    'Trung Quốc':'Ở Trung Quốc, tránh tặng đồng hồ vì đồng âm với tiễn đưa người mất, kiêng số 4, còn số 8 được xem là may mắn. Nhận danh thiếp bằng hai tay.',
+    'Thái Lan':'Ở Thái Lan, người ta chắp tay chào kiểu wai. Không chạm vào đầu người khác, không chỉ bàn chân vào người hay tượng Phật, và luôn tôn trọng Hoàng gia.',
+    'Ấn Độ':'Ở Ấn Độ, chào bằng cách chắp tay nói namaste. Dùng tay phải để ăn và đưa đồ. Nhiều người không ăn thịt bò, nên hỏi trước khi mời ăn.',
+    'Ả Rập Xê Út':'Ở các nước Ả Rập, dùng tay phải khi ăn và đưa đồ, ăn mặc kín đáo, không chĩa đế giày về phía người khác. Trong tháng Ramadan, tránh ăn uống nơi công cộng ban ngày.',
+    'Pháp':'Ở Pháp, nên nói bonjour khi bước vào cửa hàng. Dùng vous với người lạ, tu với người thân. Bạn bè thường chào bằng cách áp má, gọi là la bise.',
+    'Đức':'Ở Đức, đúng giờ rất quan trọng. Dùng Sie với người lạ, du với bạn bè. Bắt tay chắc và nhìn vào mắt khi chào.',
+    'Mỹ':'Ở Mỹ, người ta bắt tay khi gặp, nói chuyện thẳng thắn và thân thiện. Ở nhà hàng thường boa khoảng 15 đến 20 phần trăm hóa đơn.',
+    'Anh':'Ở Anh, xếp hàng rất được coi trọng, nhớ nói please và thank you. Người Anh thường nói chuyện nhẹ nhàng, hay dùng cách nói giảm, nói tránh.',
+    'Nga':'Ở Nga, không bắt tay qua ngưỡng cửa. Tặng hoa thì chọn số lẻ, vì số chẵn dành cho đám tang. Người Nga ít cười với người lạ nhưng rất hiếu khách.',
+    'Brazil':'Ở Brazil, người ta chào nồng nhiệt, hay ôm và áp má. Tránh làm dấu OK bằng ngón cái và ngón trỏ, vì ở đây nó mang nghĩa xúc phạm.',
+    'Philippines':'Ở Philippines, người lớn tuổi rất được kính trọng. Không vẫy gọi người khác bằng một ngón tay, vì đó là cử chỉ bất lịch sự.'
+  };
+  var CULTURE_ALIAS = {'Các Tiểu vương quốc Ả Rập Thống nhất':'Ả Rập Xê Út', 'Ai Cập':'Ả Rập Xê Út'};
+  var CN = COUNTRIES.map(function(c){ return {c:c, keys:c[1].split('|')}; });
+  function findCountry(n){
+    var pad = ' ' + n.replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ') + ' ', best = null, bl = 0;
+    CN.forEach(function(x){ x.keys.forEach(function(k){ if(k.length > bl && pad.indexOf(' ' + k + ' ') >= 0){ best = x.c; bl = k.length; } }); });
+    return best;
+  }
+  function countryTime(c){
+    try { return new Date().toLocaleTimeString('vi-VN', {timeZone:c[6], hour:'2-digit', minute:'2-digit'}) + ' ngày ' + new Date().toLocaleDateString('vi-VN', {timeZone:c[6], day:'numeric', month:'numeric'}); } catch(e){ return null; }
+  }
+  function country(n, h){
+    var c = findCountry(n); if(!c) return null;
+    var nm = c[0], f = ['Thủ đô của ' + nm, nm + ' dùng ngôn ngữ gì', 'Văn hóa ' + nm, 'Bây giờ ở ' + nm + ' mấy giờ'];
+    if(h(/\b(thu do)\b/)) return say('Thủ đô của ' + nm + ' là ' + c[2] + '.', null, 'explain', f);
+    if(h(/\b(tien gi|dung tien|don vi tien|tien te|dong tien)\b/)) return say(nm + ' dùng ' + c[4] + '.', null, 'explain', f);
+    if(h(/\b(ma vung|dau so|ma dien thoai|ma quoc gia)\b/)) return say('Mã vùng điện thoại quốc tế của ' + nm + ' là ' + c[5].replace('+', 'cộng ') + '.', 'Mã vùng của ' + nm + ': ' + c[5], 'explain', f);
+    if(h(/\b(noi tieng gi|dung tieng gi|ngon ngu|tieng gi|ngon ngu chinh thuc)\b/)) return say('Ở ' + nm + ', người ta dùng ' + c[7] + '.', null, 'explain', f);
+    if(h(/\b(chau nao|chau luc|thuoc chau)\b/)) return say(nm + ' thuộc ' + c[3] + '.', null, 'explain', f);
+    if(h(/\b(may gio|gio o|gio ben|bay gio la|mui gio)\b/)){
+      var tm = countryTime(c); if(!tm) return null;
+      return say('Bây giờ ở ' + nm + (c[0] === 'Mỹ' ? ' (giờ miền Đông, New York)' : '') + ' là ' + tm + '.', null, 'explain', f);
+    }
+    if(h(/\b(van hoa|phong tuc|kieng ky|kieng gi|nghi thuc|chao hoi|cu chi|giao tiep|luu y khi den|can biet khi den|di du lich)\b/)){
+      var cu = CULTURE[nm] || CULTURE[CULTURE_ALIAS[nm]];
+      return say(cu ? cu + ' Mỗi người mỗi khác, nên quan sát và hỏi người địa phương nhé.' : 'Mình chưa có ghi chú văn hóa riêng cho ' + nm + '. Nguyên tắc chung: chào hỏi lịch sự, ăn mặc phù hợp, tôn trọng tôn giáo và phong tục địa phương.', null, 'explain', f);
+    }
+    if(h(/\b(thong tin ve|gioi thieu ve|gioi thieu nuoc|cho biet ve|ke ve|tim hieu ve)\b/))
+      return say(nm + ' thuộc ' + c[3] + ', thủ đô là ' + c[2] + ', dùng ' + c[4] + ', ngôn ngữ chính là ' + c[7] + ', mã vùng điện thoại ' + c[5].replace('+', 'cộng ') + '.', null, 'explain', f);
+    return null;
+  }
+  // Bảng ngôn ngữ (Phần II của tài liệu)
+  var LANGS = [
+    ['tiếng Việt','viet','vi-VN','chữ Latinh (chữ Quốc ngữ)','có 6 thanh điệu, xưng hô thay đổi theo tuổi và quan hệ','ngữ hệ Nam Á'],
+    ['tiếng Anh','anh','en-US và en-GB','chữ Latinh','tiếng Anh Mỹ và Anh Anh khác nhau về từ vựng và cách phát âm','ngữ hệ Ấn - Âu, nhánh Giéc-man'],
+    ['tiếng Trung','trung|hoa|quan thoai','zh-CN (giản thể), zh-TW (phồn thể)','chữ Hán','tiếng Quan Thoại có 4 thanh điệu, khác với tiếng Quảng Đông','ngữ hệ Hán - Tạng'],
+    ['tiếng Nhật','nhat','ja-JP','chữ Kanji và Kana','có hệ thống kính ngữ Keigo, khẩu hình mở ít hơn tiếng Anh','ngữ hệ Nhật Bản'],
+    ['tiếng Hàn','han','ko-KR','chữ Hangul','kính ngữ theo tuổi và địa vị rất quan trọng','ngữ hệ Triều Tiên'],
+    ['tiếng Tây Ban Nha','tay ban nha','es-ES và es-MX','chữ Latinh','Tây Ban Nha dùng ngôi vosotros, Mỹ Latinh thì không','ngữ hệ Ấn - Âu, nhánh Rôman'],
+    ['tiếng Pháp','phap','fr-FR','chữ Latinh','phân biệt tu thân mật và vous trang trọng','ngữ hệ Ấn - Âu, nhánh Rôman'],
+    ['tiếng Đức','duc','de-DE','chữ Latinh','phân biệt du và Sie, danh từ luôn viết hoa chữ cái đầu','ngữ hệ Ấn - Âu, nhánh Giéc-man'],
+    ['tiếng Nga','nga','ru-RU','chữ Kirin','ngữ pháp biến cách phức tạp','ngữ hệ Ấn - Âu, nhánh Slav'],
+    ['tiếng Ả Rập','a rap','ar-SA','chữ Ả Rập','viết từ phải sang trái, giao tiếp hằng ngày thường dùng phương ngữ','ngữ hệ Phi - Á'],
+    ['tiếng Hindi','hindi|an do','hi-IN','chữ Devanagari','phổ biến ở miền Bắc Ấn Độ, hay xen từ tiếng Anh','ngữ hệ Ấn - Âu'],
+    ['tiếng Bồ Đào Nha','bo dao nha','pt-BR','chữ Latinh','tiếng Bồ Đào Nha ở Brazil phát âm khác khá nhiều so với ở Bồ Đào Nha','ngữ hệ Ấn - Âu, nhánh Rôman'],
+    ['tiếng Indonesia','indonesia','id-ID','chữ Latinh','ngữ pháp đơn giản, dễ phát âm','ngữ hệ Nam Đảo'],
+    ['tiếng Thái','thai','th-TH','chữ Thái','có 5 thanh điệu và tiểu từ cuối câu thể hiện sự lịch sự','ngữ hệ Tai - Kadai']
+  ];
+  function findLangInfo(n){
+    var m = /\btieng ([a-z ]+)/.exec(n); if(!m) return null; var s = m[1] + ' ';
+    for(var i=0;i<LANGS.length;i++){ var ks = LANGS[i][1].split('|'); for(var j=0;j<ks.length;j++){ if(s.indexOf(ks[j] + ' ') === 0) return LANGS[i]; } }
+    return null;
+  }
+  var TOP10 = 'Mười ngôn ngữ phổ biến nhất thế giới: 1 tiếng Anh, khoảng 1,5 tỷ người. 2 tiếng Trung Quan Thoại, khoảng 1,1 tỷ. 3 tiếng Hindi, khoảng 600 triệu. 4 tiếng Tây Ban Nha, khoảng 560 triệu. 5 tiếng Pháp, khoảng 310 triệu. 6 tiếng Ả Rập, 7 tiếng Bengal, 8 tiếng Bồ Đào Nha, 9 tiếng Nga, 10 tiếng Urdu.';
+  var FAMILIES = 'Thế giới có khoảng 7.000 ngôn ngữ, phần lớn thuộc 5 ngữ hệ lớn: Ấn - Âu, lớn nhất, gồm tiếng Anh, Pháp, Nga, Hindi. Hán - Tạng, gồm tiếng Trung. Phi - Á, gồm tiếng Ả Rập. Nam Đảo, gồm tiếng Indonesia, Mã Lai, tiếng Chăm. Và Nam Á, gồm tiếng Việt và tiếng Khmer.';
+  function langFacts(n, h){
+    if(h(/\b(co bao nhieu ngon ngu|bao nhieu thu tieng|ngu he)\b/) && !h(/\btieng viet\b/)) return say(FAMILIES, null, 'explain', ['Ngôn ngữ phổ biến nhất', 'Tiếng Việt thuộc ngữ hệ nào?', 'Ngôn ngữ của Liên Hợp Quốc']);
+    if(h(/\b(ngon ngu pho bien|pho bien nhat|nhieu nguoi noi nhat|top 10 ngon ngu|muoi ngon ngu)\b/)) return say(TOP10, null, 'explain', ['Có bao nhiêu ngôn ngữ trên thế giới?', 'Ngôn ngữ của Liên Hợp Quốc']);
+    if(h(/\b(lien hop quoc|un)\b/) && h(/\b(ngon ngu|tieng)\b/)) return say('Liên Hợp Quốc có 6 ngôn ngữ chính thức: tiếng Anh, tiếng Pháp, tiếng Trung, tiếng Nga, tiếng Tây Ban Nha và tiếng Ả Rập.', null, 'explain', ['Ngôn ngữ phổ biến nhất']);
+    if(h(/\b(da ngon ngu|nhieu ngon ngu nhat|nhieu ngon ngu chinh thuc)\b/)) return say('Một số nước đa ngôn ngữ tiêu biểu: Thụy Sĩ dùng tiếng Đức, Pháp, Ý và Romansh. Singapore dùng tiếng Anh, Trung, Mã Lai và Tamil. Canada dùng tiếng Anh và Pháp. Papua New Guinea có hơn 840 ngôn ngữ, nhiều nhất thế giới.', null, 'explain', null);
+    var L1 = findLangInfo(n);
+    if(L1 && h(/\b(ngu he|thuoc ngu he|ho ngon ngu)\b/)) return say(L1[0].charAt(0).toUpperCase() + L1[0].slice(1) + ' thuộc ' + L1[5] + '.', null, 'explain', null);
+    if(L1 && h(/\b(thanh dieu|may thanh|bao nhieu thanh)\b/)) return say(L1[0].charAt(0).toUpperCase() + L1[0].slice(1) + ': ' + L1[4] + '.', null, 'explain', null);
+    if(L1 && h(/\b(chu gi|chu viet|viet bang|bang chu|ma ngon ngu|thong tin|dac diem|xung ho|kinh ngu)\b/))
+      return say(L1[0].charAt(0).toUpperCase() + L1[0].slice(1) + ' viết bằng ' + L1[3] + ', mã ngôn ngữ ' + L1[2] + ', thuộc ' + L1[5] + '. Lưu ý: ' + L1[4] + '.', null, 'explain', ['Học tiếng ' + L1[0].replace('tiếng ', '')]);
+    return null;
+  }
+  // Học ngoại ngữ: đọc các câu thông dụng bằng giọng của ngôn ngữ đó
+  function learn(n, h){
+    if(!h(/\b(hoc tieng|day toi tieng|day minh tieng|day em tieng|luyen tieng|cau co ban tieng|cau thong dung tieng)\b/)) return null;
+    var B = root.MimiBrain; if(!B || !B.PB) return null;
+    var code = B.findLang && B.findLang(n.replace(/^.*?tieng\s+/, ''));
+    if(!code || code === 'vi') return say('Bạn muốn học tiếng gì? Mình có: ' + B.L.filter(function(l){ return l !== 'vi'; }).map(function(l){ return B.NAMES[l]; }).join(', ') + '.', null, 'explain', ['Học tiếng Anh', 'Học tiếng Nhật', 'Học tiếng Hàn', 'Học tiếng Trung']);
+    var ci = B.L.indexOf(code), rows = B.PB.slice(0, 6), parts = [{text:'Mình cùng học ' + B.NAMES[code] + ' nhé. Nghe và nói theo mình.', lang:'vi'}], show = [];
+    rows.forEach(function(r){ parts.push({text:r[0] + ':', lang:'vi'}); parts.push({text:r[ci], lang:code}); show.push(r[0] + ' → ' + r[ci]); });
+    return {lang:'vi', parts:parts, show:B.NAMES[code] + ': ' + show.join(' · '), act:'explain', follow:['Dịch cảm ơn sang ' + B.NAMES[code].toLowerCase(), 'Đặc điểm tiếng ' + LANGS.filter(function(x){ return x[2].indexOf(code) === 0; }).map(function(x){ return x[0].replace('tiếng ', ''); })[0]]};
+  }
+  // Hệ thống menu kiến thức (Phần I + JSON của tài liệu)
+  var MENUS = [
+    ['Ngôn ngữ', 'Mimi nói được 14 thứ tiếng, tự nhận diện ngôn ngữ, dịch và dạy câu thông dụng.', ['Học tiếng Anh', 'Dịch cảm ơn sang tiếng Nhật', 'Tiếng Nhật viết bằng chữ gì?', 'Tiếng Việt có mấy thanh điệu?']],
+    ['Quốc gia & Vùng lãnh thổ', 'Hỏi thủ đô, tiền tệ, ngôn ngữ, mã vùng điện thoại và giờ hiện tại của các nước.', ['Thủ đô của Úc', 'Nhật Bản dùng tiền gì?', 'Bây giờ ở Mỹ mấy giờ?', 'Mã vùng Hàn Quốc']],
+    ['Văn hóa & Giao tiếp', 'Nghi thức chào hỏi, cử chỉ nên tránh và điều kiêng kỵ ở các nước.', ['Văn hóa Nhật Bản', 'Kiêng kỵ ở Thái Lan', 'Phong tục Hàn Quốc', 'Lưu ý khi đến Ấn Độ']],
+    ['Kiến thức Chuyên môn', 'Thời tiết, giá vàng, tỷ giá, tin tức, Toán học, sức khỏe và tra cứu Wikipedia.', ['Thời tiết hôm nay', 'Giá vàng hôm nay', 'Công thức nghiệm bậc hai', 'Trái Đất là gì?']],
+    ['Hội thoại & Hành vi 3D', 'Mimi chào, gật đầu, nghiêng đầu lắng nghe, nhảy lên khi vui, làm mẫu bài tập.', ['Xin chào', 'Em được 10 điểm', 'Bài tập cổ vai gáy', 'Kể chuyện cười']],
+    ['An toàn & Hệ thống', 'Quyền riêng tư, giới hạn của Mimi và số điện thoại khẩn cấp.', ['Bạn có ghi âm không?', 'Bạn có biết hết mọi thứ không?', 'Số khẩn cấp']],
+    ['Kiến thức ngôn ngữ thế giới', 'Ngữ hệ, ngôn ngữ phổ biến, ngôn ngữ Liên Hợp Quốc, các nước đa ngôn ngữ.', ['Có bao nhiêu ngôn ngữ trên thế giới?', 'Ngôn ngữ phổ biến nhất', 'Ngôn ngữ của Liên Hợp Quốc', 'Nước nào đa ngôn ngữ?']]
+  ];
+  function menu(n, h){
+    if(h(/^(menu|danh muc|muc luc)( kien thuc)?$|\b(menu kien thuc|he thong menu|mo menu|xem menu)\b/))
+      return say('Mimi có ' + MENUS.length + ' nhóm kiến thức: ' + MENUS.map(function(m){ return m[0]; }).join(', ') + '. Bạn chọn một nhóm nhé.', null, 'wave', MENUS.map(function(m){ return m[0]; }));
+    for(var i=0;i<MENUS.length;i++){ if(n === norm(MENUS[i][0])) return say(MENUS[i][1] + ' Thử hỏi: ' + MENUS[i][2].join(', ') + '.', null, 'explain', MENUS[i][2].concat(['Menu kiến thức'])); }
+    return null;
+  }
+  function system(n, h){
+    if(h(/\b(ghi am|luu giong|luu du lieu|thu am|nghe len|bao mat|quyen rieng tu)\b/))
+      return say('Mimi không lưu bản ghi âm. Khi bạn nói, điện thoại chuyển giọng nói thành chữ bằng dịch vụ nhận giọng nói của máy, thường là của Google. Lịch sử trò chuyện chỉ hiện trên màn hình, khi đóng app là mất. Chỉ vài cài đặt như nơi xem thời tiết được lưu trong máy.', null, 'calm', ['Bạn có biết hết mọi thứ không?']);
+    if(h(/\b(biet het|biet moi thu|co sai khong|tin duoc khong|chinh xac khong|gioi han)\b/))
+      return say('Mimi không biết hết mọi thứ. Mình trả lời theo các chủ đề đã cài sẵn và dữ liệu lấy từ mạng như Open-Meteo, PNJ, Vietcombank, Wikipedia. Nếu không chắc, mình sẽ nói là chưa biết. Việc quan trọng như sức khỏe, tiền bạc, bạn nên kiểm tra lại với người có chuyên môn.', null, 'nod', null);
+    return null;
+  }
+  function matchWorld(t, n, h){
+    return menu(n, h) || system(n, h) || langFacts(n, h) || learn(n, h) || country(n, h);
+  }
+
   /* ---------- Bộ chọn ý định ---------- */
   function tag(pr, act, follow){ return pr.then(function(r){ if(r){ if(!r.act) r.act = act; if(!r.follow) r.follow = follow; } return r; }); }
   function match(raw){ var r = match0(raw); return r; }
@@ -868,6 +1058,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     var n = norm(t).replace(/^mimi oi\s*/, '');
     function h(re){ return re.test(n); }
     var ex = matchExtra(t, n, h); if(ex) return ex;
+    var wd = matchWorld(t, n, h); if(wd) return P(wd);
     if(h(/\b(ban lam duoc gi|ban biet lam gi|ban giup duoc gi|chuc nang|huong dan su dung)\b/)) return tag(P(say(HELP)), 'wave', ['Thời tiết hôm nay', 'Giá vàng hôm nay', 'Bài tập cổ vai gáy', 'Đố vui']);
     if(h(/^(giai phuong trinh|giai pt|tim x)\b/)) return tag(P(solve(t)), 'explain', ['Công thức nghiệm bậc hai', 'Định lý Vi-ét']);
     var c = (h(/^(tinh|calculate)\b/) || /^[\d\s.,+\-*/^()x×÷:=]+$/.test(t) || h(/\d.*\b(cong|tru|nhan|chia|binh phuong|lap phuong|mu)\b|\bcan\b.*\d|\d\s*(phan tram|%)/)) && !h(/\b(gio|phut)\b.*\b(hen|bao)\b/) ? calc(t) : null;
@@ -886,6 +1077,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     if(h(/\b(danh ngon|cau noi hay|dong luc|truyen cam hung|tuc ngu|ca dao)\b/)) return tag(P(say(rnd(QUOTES))), 'nod', ['Danh ngôn khác', 'Mẹo học tập']);
     if(h(/\b(meo hoc|cach hoc|hoc gioi|on thi|lam bai kiem tra|hoc tap)\b/)) return tag(P(say(rnd(TIPS))), 'explain', ['Mẹo học tập khác', 'Bài tập hít thở']);
     if(h(/\b(su that thu vi|dieu thu vi|ban co biet|kien thuc vui|fun fact)\b/)) return tag(P(say('Bạn có biết: ' + rnd(FACTS))), 'surprise', ['Điều thú vị khác']);
+    if(h(/\btieng\s+[a-z]+.*\b(la gi|noi the nao|noi sao|nghia la gi)$/) || h(/^(dich|phien dich|translate|traduis|traduce|ubersetze|terjemahkan)\b/)) return null;
     var wt = wikiTopic(t, n); if(wt && wt.length >= 2) return tag(wiki(wt), 'explain', null);
     return null;
   }
@@ -923,14 +1115,14 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
   /* ---------- Transcript ---------- */
   function addLine(who, text){
     var chat = $('#chat'); var hint = chat.querySelector('.hint'); if(hint) chat.removeChild(hint);
-    var li = h('li','line ' + (who === 'me' ? 'me' : 'bot'));
+    var li = h('li','line ' + (who === 'me' ? 'me' : 'bot')); li.dir = 'auto';
     li.append(h('b','', who === 'me' ? 'Bạn' : 'Mimi'), document.createTextNode(text));
     chat.append(li);
     while(chat.children.length > 24) chat.removeChild(chat.firstChild);
     chat.scrollTop = chat.scrollHeight;
   }
   $('#chat').append(h('li','hint','Bấm một câu gợi ý ở trên, nói, hoặc gõ. Thời tiết, giá vàng, tỷ giá, tin tức và kiến thức cần có mạng.'));
-  ['Thời tiết hôm nay','Giá vàng hôm nay','Tỷ giá đô la','Tin tức mới nhất','Âm lịch hôm nay','Còn mấy ngày nữa là Tết?','Giải phương trình x^2 - 5x + 6 = 0','Đố vui','Kể chuyện cười','Bạn làm được gì?','Mấy giờ rồi?','Dịch cảm ơn sang tiếng Nhật'].forEach(function(t){
+  ['Menu kiến thức','Thời tiết hôm nay','Giá vàng hôm nay','Tỷ giá đô la','Tin tức mới nhất','Âm lịch hôm nay','Còn mấy ngày nữa là Tết?','Giải phương trình x^2 - 5x + 6 = 0','Đố vui','Kể chuyện cười','Bạn làm được gì?','Mấy giờ rồi?','Dịch cảm ơn sang tiếng Nhật'].forEach(function(t){
     var b = h('button','',t); b.type = 'button'; b.onclick = function(){ handle(t); }; $('#quick').append(b);
   });
 
