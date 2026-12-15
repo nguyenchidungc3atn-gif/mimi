@@ -21,6 +21,11 @@ import android.webkit.WebViewClient;
 
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Locale;
 
@@ -176,6 +181,35 @@ public class MainActivity extends Activity {
                 Bundle p = new Bundle();
                 tts.speak(text, TextToSpeech.QUEUE_ADD, p, id);
             } catch (Exception e) { ttsEv("error", id); }
+        }
+        @JavascriptInterface public void httpGet(final String id, final String url) {
+            new Thread(() -> {
+                int code = 0; String body = "";
+                HttpURLConnection c = null;
+                try {
+                    String u = url;
+                    for (int hop = 0; hop < 4; hop++) {
+                        c = (HttpURLConnection) new URL(u).openConnection();
+                        c.setConnectTimeout(10000); c.setReadTimeout(12000);
+                        c.setInstanceFollowRedirects(true);
+                        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) MimiApp/1.1");
+                        c.setRequestProperty("Accept", "*/*");
+                        code = c.getResponseCode();
+                        if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) {
+                            u = new URL(new URL(u), c.getHeaderField("Location")).toString(); c.disconnect(); continue;
+                        }
+                        break;
+                    }
+                    InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                    if (in != null) {
+                        ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n; int total = 0;
+                        while ((n = in.read(buf)) > 0 && total < 3_000_000) { bo.write(buf, 0, n); total += n; }
+                        in.close(); body = new String(bo.toByteArray(), StandardCharsets.UTF_8);
+                    }
+                } catch (Exception e) { code = 0; body = ""; }
+                finally { if (c != null) c.disconnect(); }
+                js("window.__mimiHttp&&window.__mimiHttp(" + JSONObject.quote(id) + "," + code + "," + JSONObject.quote(body) + ")");
+            }).start();
         }
         @JavascriptInterface public void stopSpeak() {
             if (tts != null) tts.stop();

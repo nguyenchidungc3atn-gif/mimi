@@ -1,4 +1,4 @@
-name: Probe APIs
+name: Test Mimi online
 on:
   push:
     branches: [probe-run]
@@ -8,14 +8,12 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
       - run: |
-          mkdir -p /tmp/p && cd /tmp/p
-          g(){ echo "== $1" >> all.txt; curl -sS -m 20 -A "Mozilla/5.0 (Linux; Android 13)" -o body -w "HTTP %{http_code} %{content_type}\n" "$2" >> all.txt 2>&1; grep -o "<title>[^<]*</title>\|<title><!\[CDATA\[[^]]*" body | head -4 >> all.txt; echo >> all.txt; }
-          g tt "https://tuoitre.vn/rss/tin-moi-nhat.rss"
-          g tn "https://thanhnien.vn/rss/home.rss"
-          g dt "https://dantri.com.vn/rss/home.rss"
-          g vne2 "https://vnexpress.net/rss/thoi-su.rss"
-          g gn "https://news.google.com/rss?hl=vi&gl=VN&ceid=VN:vi"
-          g vnn "https://vietnamnet.vn/rss/tin-moi-nhat.rss"
+          node .github/test/run.js > /tmp/all.txt 2>&1 || true
+          cd /tmp && mkdir p && mv all.txt p/ && cd p
           git init -q -b probe && git config user.name a && git config user.email a@a && git add all.txt && git commit -qm p
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" probe
