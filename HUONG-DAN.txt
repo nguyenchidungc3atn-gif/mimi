@@ -1,0 +1,19 @@
+HUONG DAN TAO FILE APK MIMI
+
+CACH 1 - Dung GitHub (khong can cai gi, lam tren may tinh)
+1. Vao github.com, dang ky / dang nhap.
+2. Bam dau + (goc tren phai) > New repository > dat ten Mimi > Create repository.
+3. Bam "uploading an existing file", keo TAT CA noi dung trong thu muc MimiApp
+   (ke ca thu muc .github, gradle, app va file gradlew) vao, bam Commit changes.
+4. Bam tab Actions. Cho khoang 3-5 phut den khi hien dau tick xanh.
+5. Bam vao lan chay do > muc Artifacts > tai "Mimi-apk" (file zip).
+   Giai nen ra app-debug.apk, chep vao dien thoai va cai dat.
+
+CACH 2 - Dung Android Studio
+Mo Android Studio > Open > chon thu muc MimiApp > cho tai xong >
+Build > Build App Bundle(s) / APK(s) > Build APK(s).
+File APK nam o: app/build/outputs/apk/debug/app-debug.apk
+
+Khi mo app lan dau: bam "Cho phep" quyen micro.
+Vao Tuy chon > tich "Tu nghe lien tuc".
+Muon doi noi dung Mimi: thay file app/src/main/assets/index.html.
