@@ -150,7 +150,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 1.8</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 1.9</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -2532,12 +2532,13 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     function drawKb(){ var ul = $$('#kblist'), l = C.kbAll(); ul.innerHTML = ''; if(!l.length){ ul.append(li('Chưa có câu nào.')); return; }
       l.slice().reverse().forEach(function(x){ ul.append(li(x.q + ' → ' + x.a, function(){ C.kbSave(C.kbAll().filter(function(y){ return y.q !== x.q; })); drawKb(); })); }); }
     $$('#kbadd').onclick = function(){ if(C.kbAdd($$('#kbq').value, $$('#kba').value)){ $$('#kbq').value = ''; $$('#kba').value = ''; drawKb(); } else alert('Nhập cả câu hỏi và câu trả lời nhé.'); };
-    onFile('#kbfile', function(t, f){ var ps = C.kbParse(t); if(!ps.length){ alert('Không tìm thấy cặp câu hỏi – trả lời trong file ' + f.name + '. File Excel cần 2 cột: Câu hỏi | Trả lời.'); return; } ps.forEach(function(p){ C.kbAdd(p.q, p.a); }); drawKb(); alert('Đã nạp ' + ps.length + ' câu từ ' + f.name + '.'); });
+    var IMP = {};
+    IMP.kb = function(t, f){ var ps = C.kbParse(t); if(!ps.length){ alert('Không tìm thấy cặp câu hỏi – trả lời trong file ' + f.name + '. File Excel cần 2 cột: Câu hỏi | Trả lời.'); return; } ps.forEach(function(p){ C.kbAdd(p.q, p.a); }); drawKb(); alert('Đã nạp ' + ps.length + ' câu vào mục Dạy Mimi từ ' + f.name + '.'); };
     // Ngân hàng câu hỏi
     function drawBank(){ var b = C.bankAll(), by = {}; b.forEach(function(q){ var k = q.bai || '?'; by[k] = (by[k] || 0) + 1; });
       note('#bankinfo', b.length ? 'Ngân hàng có ' + b.length + ' câu (' + b.filter(function(q){ return q.type === 'tn'; }).length + ' trắc nghiệm, ' + b.filter(function(q){ return q.type === 'ds'; }).length + ' Đúng/Sai, ' + b.filter(function(q){ return q.type === 'tl'; }).length + ' tự luận). Theo bài: ' + Object.keys(by).map(function(k){ return 'Bài ' + k + ': ' + by[k]; }).join(', ') + '. Nói "đố bài 3", "đố 10 câu trắc nghiệm", "đố câu nhận biết".' : 'Ngân hàng đang trống.'); }
-    onFile('#bankfile', function(t){ var qs = C.bankParse(t); if(!qs.length){ alert('Không tìm thấy câu hỏi đúng mẫu nhập kho trong file.'); return; }
-      var all = C.bankAll().concat(qs); if(!C.saveBank(all)) alert('Bộ nhớ máy đầy, chưa lưu hết được.'); drawBank(); alert('Đã nạp ' + qs.length + ' câu hỏi.'); });
+    IMP.bank = function(t, f){ var qs = C.bankParse(t); if(!qs.length){ alert('Không tìm thấy câu hỏi đúng mẫu nhập kho trong file.'); return; }
+      var all = C.bankAll().concat(qs); if(!C.saveBank(all)) alert('Bộ nhớ máy đầy, chưa lưu hết được.'); drawBank(); alert('Đã nạp ' + qs.length + ' câu hỏi vào Ngân hàng câu hỏi.'); };
     $$('#bankclr').onclick = function(){ if(confirm('Xóa toàn bộ ngân hàng câu hỏi trong Mimi? File Word gốc của thầy cô không bị ảnh hưởng.')){ C.saveBank([]); drawBank(); } };
     $$('#bankquiz').onclick = function(){ if(typeof handle === 'function') handle('đố 5 câu'); };
     // Học sinh
@@ -2547,11 +2548,11 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
       if(!Object.keys(cs).length) ul.append(li('Chưa có lớp nào.')); }
     $$('#clssave').onclick = function(){ var k = $$('#clsname').value.trim(), ns = C.parseNames($$('#clsnames').value); if(!k || !ns.length){ alert('Nhập tên lớp và danh sách học sinh nhé.'); return; }
       var o = C.classes(); o[k] = ns; C.saveClasses(o); C.setCur(k); $$('#clsnames').value = ''; drawCls(); alert('Đã lưu lớp ' + k + ' với ' + ns.length + ' học sinh.'); };
-    onFile('#clsfile', function(t, f){ var ns = C.parseNames(t); if(!ns.length){ alert('Không tìm thấy họ tên học sinh trong file ' + f.name + '.'); return; }
+    IMP.cls = function(t, f){ var ns = C.parseNames(t); if(!ns.length){ alert('Không tìm thấy họ tên học sinh trong file ' + f.name + '.'); return; }
       $$('#clsnames').value = ns.join('\n');
       var k = $$('#clsname').value.trim() || (prompt('Đã đọc ' + ns.length + ' học sinh. Nhập tên lớp (VD: 9A5):', (f.name.match(/\d{1,2}[A-Za-z]\d*/) || [''])[0]) || '').trim();
       if(!k){ alert('Đã đọc ' + ns.length + ' học sinh. Nhập tên lớp rồi bấm Lưu lớp nhé.'); return; }
-      var o = C.classes(); o[k] = ns; C.saveClasses(o); C.setCur(k); $$('#clsname').value = k; $$('#clsnames').value = ''; drawCls(); alert('Đã lưu lớp ' + k + ' với ' + ns.length + ' học sinh.'); });
+      var o = C.classes(); o[k] = ns; C.saveClasses(o); C.setCur(k); $$('#clsname').value = k; $$('#clsnames').value = ''; drawCls(); alert('Đã lưu lớp ' + k + ' với ' + ns.length + ' học sinh.'); };
     // Thời khóa biểu
     function tkbText(){ var t = C.tkbAll(), by = {}; t.forEach(function(x){ (by[x.d] = by[x.d] || []).push(x); });
       return Object.keys(by).sort().map(function(d){ return (d === '8' ? 'Chủ nhật' : 'Thứ ' + d) + ': ' + by[d].sort(function(a, b){ return a.p - b.p; }).map(function(x){ return x.p + ' ' + x.txt; }).join('; '); }).join('\n'); }
@@ -2561,8 +2562,28 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     $$('#bellon').onchange = function(){ try { localStorage.setItem('mimi_bellon', $$('#bellon').checked ? '1' : '0'); } catch(e){} };
     $$('#tkbsave').onclick = function(){ var t = C.parseTkb($$('#tkbtxt').value), b = C.parseBells($$('#belltxt').value); C.saveTkb(t); C.saveBells(b);
       note('#tkbinfo', 'Đã lưu ' + t.length + ' tiết dạy' + (b.filter(Boolean).length ? ' và giờ của ' + b.filter(Boolean).length + ' tiết.' : '. Chưa có giờ các tiết.')); $$('#tkbtxt').value = tkbText(); };
-    onFile('#tkbfile', function(t){ var bl = t.split(/\r?\n/).filter(function(l){ return /\d{1,2}\s*=\s*\d{1,2}[:h]\d{2}/.test(l); });
-      $$('#tkbtxt').value = t.split(/\r?\n/).filter(function(l){ return bl.indexOf(l) < 0 && l.trim(); }).join('\n'); if(bl.length) $$('#belltxt').value = bl.join(', ').replace(/^.*?(?=\d{1,2}\s*=)/, ''); });
+    IMP.tkb = function(t, f){ var bl = t.split(/\r?\n/).filter(function(l){ return /\d{1,2}\s*=\s*\d{1,2}[:h]\d{2}/.test(l); });
+      $$('#tkbtxt').value = t.split(/\r?\n/).filter(function(l){ return bl.indexOf(l) < 0 && l.trim(); }).join('\n'); if(bl.length) $$('#belltxt').value = bl.join(', ').replace(/^.*?(?=\d{1,2}\s*=)/, '');  var n0 = C.parseTkb($$('#tkbtxt').value).length;
+      if(!n0){ alert('Không tìm thấy tiết dạy nào trong file ' + f.name + '. Mỗi dòng cần dạng: Thứ 2: 1 Toán 9A5; 2 Toán 9A5'); return; }
+      $$('#tkbsave').click(); alert('Đã nạp ' + n0 + ' tiết dạy vào Thời khóa biểu từ ' + f.name + '.'); };
+    // Tự nhận dạng loại file, nạp đúng mục dù chọn ở mục nào
+    var KNAME = {kb:'Dạy Mimi (câu hỏi – trả lời)', bank:'Ngân hàng câu hỏi', cls:'Danh sách học sinh', tkb:'Thời khóa biểu'};
+    function kindOf(t){
+      var lines = t.split(/\r?\n/).filter(function(l){ return l.trim(); }), first = (lines[0] || '').toLowerCase();
+      if(/^\s*câu\s+\d+/im.test(t) && /đáp\s*án/i.test(t) && C.bankParse(t).length) return 'bank';
+      if(/câu hỏi/.test(first) && /(\t|\|)/.test(first) || /^\s*hỏi\s*:/im.test(t)) return 'kb';
+      var tk = lines.filter(function(l){ return /^\s*(thứ\s*\S+|t\s*[2-7]|chủ nhật)\s*[:\-|\t]/i.test(l); }).length;
+      if(tk >= 2 && C.parseTkb(t).length >= 2) return 'tkb';
+      var rows2 = lines.filter(function(l){ return l.split(/\t|\s*\|\s*/).filter(Boolean).length >= 2; });
+      var numFirst = rows2.filter(function(l){ return /^\s*\d+\s*(\t|\|)/.test(l); }).length;
+      if(C.parseNames(t).length >= 2 && (numFirst >= rows2.length * 0.6 || !rows2.length)) return 'cls';
+      if(C.kbParse(t).length) return 'kb';
+      return null;
+    }
+    function route(tab){ return function(t, f){ var k = kindOf(t);
+      if(k && k !== tab && confirm('File ' + f.name + ' giống mẫu ' + KNAME[k] + ', không phải mẫu ' + KNAME[tab] + '. Nạp vào mục ' + KNAME[k] + ' nhé?')) return IMP[k](t, f);
+      return IMP[tab](t, f); }; }
+    onFile('#kbfile', route('kb')); onFile('#bankfile', route('bank')); onFile('#clsfile', route('cls')); onFile('#tkbfile', route('tkb'));
     var lastBell = '';
     setInterval(function(){ if(!$$('#bellon').checked || document.hidden || !window.MimiSmart) return; var r = window.MimiSmart.bellAlert(), key = new Date().toDateString() + new Date().getHours() + ':' + new Date().getMinutes();
       if(r && key !== lastBell){ lastBell = key; if(window.__mimiBot) window.__mimiBot(r); } }, 20000);
