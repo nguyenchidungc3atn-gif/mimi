@@ -150,7 +150,8 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.0</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.1</small></h1>
+    <p class="sub" id="author" style="font-size:12px;opacity:.75;margin-top:2px">Tác giả: Nguyễn Chí Dũng – Trường THCS và THPT An Thạnh 3 – ĐT/Zalo 0788729927</p>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -499,7 +500,9 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
   function getText(url, ttl){
     var c = cache[url]; if(c && Date.now() - c.t < (ttl || 300000)) return P(c.v);
     var p;
-    if(root.MimiAndroid && root.MimiAndroid.httpGet){
+    if(!(root.MimiAndroid && root.MimiAndroid.httpGet) && root.location && /^(127\.0\.0\.1|localhost)$/.test(root.location.hostname) && root.__MIMI_PROXY){
+      p = fetch('/proxy?u=' + encodeURIComponent(url)).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+    } else if(root.MimiAndroid && root.MimiAndroid.httpGet){
       p = new Promise(function(ok, no){
         var id = 'h' + (++hid); waiting[id] = {ok:ok, no:no};
         try { root.MimiAndroid.httpGet(id, url); } catch(e){ delete waiting[id]; no(e); }
@@ -559,7 +562,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     [/\b(quen ten (toi|minh|em)|xoa ten)\b/, function(){ setName(''); return 'Mình đã quên tên rồi. Khi nào muốn, bạn cứ giới thiệu lại nhé.'; }],
     [/\b(bao nhieu tuoi|may tuoi)\b/, ['Mình mới ra đời không lâu, tính ra vẫn là em bé đó! Còn bạn bao nhiêu tuổi?', 'Robot không tính tuổi như người, nhưng mình mới được tạo ra gần đây thôi!']],
     [/\b(ban o dau|nha ban o dau|ban song o dau)\b/, ['Mình sống ngay trong chiếc điện thoại này, ở cùng lớp học của bạn đó!']],
-    [/\b(ai tao ra ban|ai lam ra ban|ban do ai|ai la nguoi tao)\b/, ['Mình là trợ lý 3D được làm ra để giúp thầy cô và các bạn học sinh học tập vui hơn.']],
+    [/\b(ai tao ra ban|ai lam ra ban|ban do ai|ai la nguoi tao|tac gia|ai viet ra ban|nguoi tao ra mimi|ai tao ra mimi|cha de)\b/, ['Mình được thầy Nguyễn Chí Dũng, giáo viên Toán Trường THCS và THPT An Thạnh 3, Cù Lao Dung, tạo ra để giúp thầy cô và các bạn học sinh học tập vui hơn. Liên hệ thầy qua điện thoại hoặc Zalo 0788729927.']],
     [/\b(con trai hay con gai|ban la trai hay gai|gioi tinh)\b/, ['Mình là robot nên không phải con trai hay con gái. Bạn cứ gọi mình là Mimi nhé!']],
     [/\b(ban thich gi|so thich cua ban|ban thich lam gi)\b/, ['Mình thích trả lời câu hỏi, giải toán và kể chuyện vui. Còn bạn thích gì?']],
     [/\b(ban co vui khong|ban co buon khong|ban cam thay the nao|ban on khong)\b/, ['Được nói chuyện với bạn là mình vui rồi! Còn bạn thấy thế nào?']],
