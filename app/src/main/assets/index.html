@@ -150,7 +150,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.6</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.7</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -384,7 +384,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     /^terjemahkan\s+(.+?)\s+ke\s+(?:bahasa\s+)?(.+)$/
   ];
   var MSG = {
-    notfound: {vi:'Mình chưa có câu này trong từ điển offline. Thử: ', en:"I don't have that phrase offline. Try: "},
+    notfound: {vi:'Xin lỗi, Mimi chưa biết câu này trong từ điển. Thử: ', en:"I don't have that phrase offline. Try: "},
     asklang: {vi:'Bạn muốn dịch sang ngôn ngữ nào? Mình biết: ', en:'Which language do you want? I know: '},
     unsupported: {en:'For now I can talk in Vietnamese, English, Chinese, Japanese, Korean, French, Spanish, German, Indonesian, Russian, Arabic, Hindi, Portuguese and Thai.'}
   };
@@ -454,7 +454,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
   var XL = ['ru','ar','hi','pt','th'];
   XI.forEach(function(x, i){ var it = INTENTS[i]; it.kw = it.kw.concat(x[0]); if(x[1] && typeof it.say !== 'function') XL.forEach(function(l, j){ it.say[l] = x[1][j]; }); });
   INTENTS.forEach(function(it){ it.kw = nl(it.kw); });
-  var UNKNOWN = T(['Mình nghe chưa rõ lắm. Bạn nói lại chậm hơn, hoặc nói "menu kiến thức" để xem mình biết những gì nhé.','I did not get that. Try asking the time, the date, or a common phrase to translate.','我没听懂。可以问时间、日期，或让我翻译常用语。','よくわかりませんでした。時刻や日付、よく使う表現の翻訳を聞いてみてください。','잘 이해하지 못했어요. 시간, 날짜를 묻거나 자주 쓰는 표현 번역을 부탁해 보세요.',"Je n'ai pas compris. Essayez de demander l'heure, la date ou la traduction d'une phrase courante.",'No lo entendí. Prueba a preguntar la hora, la fecha o la traducción de una frase común.','Das habe ich nicht verstanden. Frag nach Uhrzeit, Datum oder der Übersetzung eines gängigen Satzes.','Aku belum paham. Coba tanya jam, tanggal, atau terjemahan frasa umum.']);
+  var UNKNOWN = T(['Xin lỗi, Mimi chưa nghe rõ. Bạn nói lại chậm hơn giúp Mimi, hoặc nói "menu kiến thức" để xem Mimi biết những gì nhé.','I did not get that. Try asking the time, the date, or a common phrase to translate.','我没听懂。可以问时间、日期，或让我翻译常用语。','よくわかりませんでした。時刻や日付、よく使う表現の翻訳を聞いてみてください。','잘 이해하지 못했어요. 시간, 날짜를 묻거나 자주 쓰는 표현 번역을 부탁해 보세요.',"Je n'ai pas compris. Essayez de demander l'heure, la date ou la traduction d'une phrase courante.",'No lo entendí. Prueba a preguntar la hora, la fecha o la traducción de una frase común.','Das habe ich nicht verstanden. Frag nach Uhrzeit, Datum oder der Übersetzung eines gängigen Satzes.','Aku belum paham. Coba tanya jam, tanggal, atau terjemahan frasa umum.']);
 
   function respond(raw){
     var n = norm(raw); if(!n) return null;
@@ -527,8 +527,8 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     return p.then(function(v){ cache[url] = {t:Date.now(), v:v}; return v; });
   }
   function getJSON(url, ttl){ return getText(url, ttl).then(JSON.parse); }
-  var OFFLINE = 'Mình chưa lấy được dữ liệu. Bạn kiểm tra kết nối mạng rồi hỏi lại nhé.';
-  var BUSY = 'Nguồn dữ liệu đang bận, bạn đợi một lát rồi hỏi lại nhé.';
+  var OFFLINE = 'Xin lỗi, Mimi chưa lấy được dữ liệu. Bạn kiểm tra kết nối mạng rồi hỏi lại nhé.';
+  var BUSY = 'Xin lỗi, nguồn dữ liệu đang bận, bạn đợi một lát rồi hỏi lại nhé.';
   function fail(e){ return say(/429|503/.test(String(e && e.message)) ? BUSY : OFFLINE, null, 'shrug'); }
   function online(p){ return p.catch(fail); }
 
@@ -706,7 +706,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
       if(Math.abs(D) <= 1e-12) return say(head + 'Phương trình có nghiệm kép x bằng ' + nice(-b / (2 * a)) + '.');
       var x1 = (-b + Math.sqrt(D)) / (2 * a), x2 = (-b - Math.sqrt(D)) / (2 * a);
       return say(head + 'Phương trình có hai nghiệm: x một bằng ' + nice(x1) + ', x hai bằng ' + nice(x2) + '.', 'Δ = ' + nice(D) + '; x₁ = ' + nice(x1) + ', x₂ = ' + nice(x2));
-    } catch(e){ return say('Mình chưa đọc được phương trình này. Bạn thử nói: giải phương trình x bình phương trừ 5 x cộng 6 bằng 0.'); }
+    } catch(e){ return say('Xin lỗi, Mimi chưa nghe rõ phương trình này. Bạn thử nói: giải phương trình x bình phương trừ 5 x cộng 6 bằng 0.'); }
   }
 
   var VI_MARK = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
@@ -996,7 +996,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     }
     var day = /ngay mai/.test(n) ? 1 : (/ngay mot|ngay kia/.test(n) ? 2 : 0);
     return online(geocode(city).then(function(g){
-      if(!g) return say('Mình không tìm thấy nơi tên "' + city + '". Bạn nói rõ tên tỉnh hoặc thành phố nhé.');
+      if(!g) return say('Xin lỗi, Mimi chưa biết nơi tên "' + city + '". Bạn nói rõ tên tỉnh hoặc thành phố nhé.');
       var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + g.lat + '&longitude=' + g.lon +
         '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
         '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=auto&forecast_days=3';
@@ -1051,7 +1051,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
   function exchange(n){
     var cur = findCur(n) || 'usd', amt = /(\d+(?:[.,]\d+)?)\s*(?:nghin|ngan|trieu)?/.exec(n);
     return online(rates().then(function(o){
-      var r = o[cur]; if(!r) return say('Mình chưa có tỷ giá ' + CURNAME[cur] + '.');
+      var r = o[cur]; if(!r) return say('Xin lỗi, Mimi chưa có tỷ giá ' + CURNAME[cur] + '.');
       if(amt && /(doi|bang bao nhieu|la bao nhieu|duoc bao nhieu|bao nhieu tien)/.test(n)){
         var a = parseFloat(amt[1].replace(',', '.')); if(/trieu/.test(amt[0])) a *= 1e6; else if(/nghin|ngan/.test(amt[0])) a *= 1e3;
         return say(fmt(a) + ' ' + CURNAME[cur] + ' đổi được khoảng ' + fmt(a * r.tr, 0) + ' đồng, theo giá chuyển khoản Vietcombank.');
@@ -1124,7 +1124,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
   function lunar(n){
     var now = new Date(), l = toLunar(now.getDate(), now.getMonth() + 1, now.getFullYear());
     if(/tet|giao thua/.test(n)){
-      var t = nextTet(); if(!t) return say('Mình chưa tính được ngày Tết.');
+      var t = nextTet(); if(!t) return say('Xin lỗi, Mimi chưa tính được ngày Tết.');
       if(t.days === 0) return say('Hôm nay là mùng 1 Tết năm ' + canChi(t.year) + '! Chúc mừng năm mới!');
       return say('Còn ' + t.days + ' ngày nữa là Tết ' + canChi(t.year) + ', mùng 1 Tết rơi vào ngày ' + t.date[0] + ' tháng ' + t.date[1] + ' năm ' + t.date[2] + '.');
     }
@@ -1395,7 +1395,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
   function translate(t){
     var B = root.MimiBrain; if(!B) return null;
     var r = B.respond(t); if(!r) return null;
-    if(!/^(Mình chưa có câu này|I don't have that phrase)/.test(r.show)) return P(r);
+    if(!/^(Xin lỗi, Mimi chưa biết câu này|Mình chưa có câu này|I don't have that phrase)/.test(r.show)) return P(r);
     var n = norm(t), m = /^(?:dich|phien dich)\s+(.+?)\s+(?:sang|qua|ra)\s+(?:tieng\s+)?(.+)$/.exec(n) || /^(.+?)\s+(?:bang\s+)?tieng\s+(.+?)\s+(?:la gi|noi the nao|noi sao)$/.exec(n);
     var code = m && B.findLang(m[2]); if(!code) return P(r);
     var rawPhrase = lower(t).replace(/^(dịch|phiên dịch|dich|phien dich)\s+/, '').replace(/\s+(sang|qua|ra)\s+(tiếng\s+)?\S+.*$/, '').replace(/\s+(bằng\s+)?(tiếng|tieng)\s+.+$/, '').trim();
@@ -1592,11 +1592,11 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     if(out.length < 120 && ss[1] && bi !== 1) out += ' ' + ss[1].trim();
     return out.length > 380 ? out.slice(0, 377).replace(/\s+\S*$/, '') + '…' : out;
   }
-  var UNSURE = 'Mình chưa tìm được câu trả lời chắc chắn cho câu này. Bạn thử hỏi ngắn gọn hơn, ví dụ: "Điểm sôi là gì?" hoặc "Thomas Edison là ai?".';
+  var UNSURE = 'Xin lỗi, Mimi chưa biết câu trả lời này. Bạn thử hỏi cách khác, hoặc thầy cô dạy cho Mimi nhé.';
   var PERSON = /^(?:mimi oi )?(?:thay|co|ban|em|anh|chi|chu|bac|ong|ba|di|cau|mo|thim)\s+([a-z]+(?:\s+[a-z]+){0,2})(?:\s+(?:la ai|o dau|the nao|dau roi))?$/;
   function autoAnswer(t){
     var pn = PERSON.exec(norm(t).replace(/[.!?]/g, '').trim());
-    if(pn) return P(say('Mình chưa biết về ' + String(t).replace(/[.!?]+$/, '').replace(/\s+(là ai|ở đâu|thế nào)$/i, '').trim() + '. Thầy cô có thể dạy Mimi, ví dụ nói: Dạy Mimi, câu hỏi ' + String(t).replace(/[.!?]+$/, '').trim() + ' là ai, trả lời …', null, 'shrug', ['Ai tạo ra Mimi?', 'Menu kiến thức']));
+    if(pn) return P(say('Xin lỗi, Mimi chưa biết về ' + String(t).replace(/[.!?]+$/, '').replace(/\s+(là ai|ở đâu|thế nào)$/i, '').trim() + '. Thầy cô có thể dạy Mimi, ví dụ nói: Dạy Mimi, câu hỏi ' + String(t).replace(/[.!?]+$/, '').trim() + ' là ai, trả lời …', null, 'shrug', ['Ai tạo ra Mimi?', 'Menu kiến thức']));
     var q = lower(t);
     for(var i=0;i<3;i++) q = q.replace(QWORDS, '');
     q = q.replace(/\s+(là gì|la gi|là ai|la ai|ở đâu|o dau|không|khong|vậy|vay|nhỉ|nhi|thế|the|ạ|nhé|nhe)$/i, '').trim();
@@ -1790,7 +1790,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     if(/trac nghiem/.test(n)) pool = pool.filter(function(q){ return q.type === 'tn'; });
     else if(/dung sai/.test(n)) pool = pool.filter(function(q){ return q.type === 'ds'; });
     else if(/tu luan/.test(n)) pool = pool.filter(function(q){ return q.type === 'tl'; });
-    if(!pool.length) return say('Mình không tìm thấy câu nào phù hợp. Ngân hàng hiện có ' + all.length + ' câu.');
+    if(!pool.length) return say('Xin lỗi, Mimi không tìm thấy câu nào phù hợp. Ngân hàng hiện có ' + all.length + ' câu.');
     var cnt = /(\d+)\s*cau/.exec(n), k = Math.min(cnt ? +cnt[1] : 5, pool.length), pick = pool.slice().sort(function(){ return Math.random() - 0.5; }).slice(0, k);
     QZ = {qs:pick, i:0, right:0, done:0, k:0};
     var r = speakQ(pick[0]); r.show = 'Bắt đầu ' + k + ' câu.\n' + r.show; r.parts[0].text = 'Mình đố ' + k + ' câu nhé. ' + r.parts[0].text; return r;
@@ -2050,7 +2050,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     list.sort(function(a, b){ return b.sc - a.sc || a.i - b.i; });
     return {c:c, list:list};
   }
-  var UNKNOWN_RE = /^(Mình nghe chưa rõ|I did not get|我没听懂|よくわかりません|잘 이해하지|Je n'ai pas compris|No lo entendí|Das habe ich nicht|Aku belum paham|Я не понял|لم أفهم|मैं समझ नहीं|Não entendi|ฉันยังไม่เข้าใจ)/;
+  var UNKNOWN_RE = /^(Xin lỗi, Mimi chưa nghe rõ|Mình nghe chưa rõ|I did not get|我没听懂|よくわかりません|잘 이해하지|Je n'ai pas compris|No lo entendí|Das habe ich nicht|Aku belum paham|Я не понял|لم أفهم|मैं समझ नहीं|Não entendi|ฉันยังไม่เข้าใจ)/;
   function conv(r, name){ r.topic = r.topic || 'Trò chuyện' + (name ? ' › ' + name : ''); return r; }
   function match(raw, depth){
     var t = String(raw || '').trim(); if(!t) return null;
@@ -2083,7 +2083,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
       if(br && !unknown){ CTX.last = {id:'brain', t:t}; CTX.lastAnswer = br.parts && br.parts[0] ? br.parts[0].text : br.show; return null; }
       if(B.detect(t) === 'vi' || c.acc){
         var au = autoAnswer(t);
-        if(au) return au.then(function(r){ if(r){ r.topic = r.act === 'shrug' ? 'Chưa rõ' : 'Kiến thức & Tra cứu › Tự tra cứu'; CTX.last = {id:'auto', t:t}; CTX.lastAnswer = r.show; return r; } var u = br || say('Mình chưa biết câu này.'); u.act = 'shrug'; u.topic = 'Chưa rõ'; return u; });
+        if(au) return au.then(function(r){ if(r){ r.topic = r.act === 'shrug' ? 'Chưa rõ' : 'Kiến thức & Tra cứu › Tự tra cứu'; CTX.last = {id:'auto', t:t}; CTX.lastAnswer = r.show; return r; } var u = br || say('Xin lỗi, Mimi chưa biết câu trả lời này.'); u.act = 'shrug'; u.topic = 'Chưa rõ'; return u; });
       }
     }
     return null;
@@ -2314,6 +2314,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     if(listening){ try { rec.stop(); } catch(e){} return; }
     stopSpeaking(); startRec();
   };
+  var heardConf = -1;
   function startRec(){
     if(listening || kbMode || !SR) return;
     heard = ''; if(!handsFree()) $('#live').textContent = '';
@@ -2337,16 +2338,18 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
           s += pick;
         }
         heard = s; $('#live').textContent = s;
+        var lr = e.results[e.results.length - 1]; if(lr && lr.isFinal && lr[0] && typeof lr[0].confidence === 'number') heardConf = lr[0].confidence;
       };
       rec.onerror = function(e){
         var c = e && e.error; gotErr = true; lastErr = c || 'không rõ'; diag();
         if(c === 'not-allowed' || c === 'service-not-allowed') keyboardHint('Micro đang bị chặn cho trang này (thường gặp khi mở file trực tiếp).');
         else if(c === 'network') keyboardHint('Nhận giọng nói của trình duyệt cần mạng trên máy này.');
-        else if(c === 'no-speech'){ if(!handsFree()) $('#live').textContent = 'Mimi chưa nghe thấy tiếng. Bấm micro và nói lại.'; }
+        else if(c === 'no-speech'){ if(!handsFree()){ $('#live').textContent = 'Xin lỗi, Mimi chưa nghe thấy tiếng. Bấm micro và nói lại nhé.'; if(window.__mimiBot) setTimeout(function(){ window.__mimiBot({show:'Xin lỗi, Mimi chưa nghe rõ. Bạn bấm micro và nói lại giúp Mimi nhé.', parts:[{text:'Xin lỗi, Mimi chưa nghe rõ. Bạn nói lại giúp Mimi nhé.', lang:'vi'}], act:'shrug', topic:'Chưa nghe rõ'}); }, 300); } }
         else if(c !== 'aborted') keyboardHint('Micro gặp lỗi.');
       };
       rec.onend = function(){
-        listening = false; var t = heard.trim(); heard = '';
+        listening = false; var t = heard.trim(); heard = ''; var cf = heardConf; heardConf = -1;
+        if(t && cf > 0 && cf < 0.35 && window.MimiSmart && !(window.MimiSmart.classify(t).list[0])){ if(window.__mimiBot) window.__mimiBot({show:'Xin lỗi, Mimi chưa nghe rõ. Bạn nói lại giúp Mimi nhé. (Mimi nghe được: "' + t + '")', parts:[{text:'Xin lỗi, Mimi chưa nghe rõ. Bạn nói lại giúp Mimi nhé.', lang:'vi'}], act:'shrug', topic:'Chưa nghe rõ'}); return; }
         if(t && wakeOn()){
           var m = t.match(/^(.*?)\b(mi ?mi|mimi|mi mì|mì mì|mimy|mimmi)\b[\s,.!?ơiới]*/i);
           if(!m){ $('#live').textContent = 'Đang chờ gọi "Mimi"…'; t = ''; if(st === 'listening') setState('idle'); return; }
