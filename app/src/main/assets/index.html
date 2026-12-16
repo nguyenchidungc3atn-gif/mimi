@@ -150,7 +150,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.3</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.4</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -283,7 +283,11 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
   var last = 'vi';
   var VI_RE = /[ăđơưạảãấầẩẫậắằẳẵặẹẻẽếềểễệịỉĩọỏõốồổỗộớờởỡợụủũứừửữựỵỷỹ]/i;
   var KW = {
-    vi:'xin chao cam ban toi khong dich sang tieng gio ngay nay hom bao nhieu tien biet tam khoe minh gi nhat anh phap duc han trung nha ve sinh'.split(' '),
+    vi:('xin chao cam ban toi khong dich sang tieng gio ngay nay hom bao nhieu tien biet tam khoe minh gi nhat anh phap duc han trung nha ve sinh ' +
+        'lop hoc toan tiet nao bai do de cau thay co em con cua la va voi cho duoc roi chua dang se da muon lam hay mai qua sao the nhu vay oi a nhe ' +
+        'goi ten nhom chia giai phuong trinh tinh dien tich the tich cong thuc ke chuyen cuoi vui thoi tiet mua nang nong lanh vang gia ty tin tuc am lich tet ' +
+        'hen phut giay dap an dung sai tiep dung lai hieu truong truong thu chu nhat sang chieu toi buoi tuan thang nam hoc sinh giao vien day mon kiem tra diem ' +
+        'mot hai ba bon tu sau bay tam chin muoi tram nghin trieu ty phan tram can binh phuong nhan chia tru bang lon nho hon ai dau khi nao bao gio').split(' '),
     en:'the you hello hi hey what how are is your name time date today thank thanks translate to into please goodbye bye help can do say where much this english japanese chinese'.split(' '),
     fr:'bonjour merci je vous tu suis comment quelle heure traduis traduire en oui non salut plait revoir est les ca va'.split(' '),
     es:'hola gracias buenos buenas por favor como estas que hora traduce donde esta el cuanto adios'.split(' '),
@@ -305,7 +309,14 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
       var s = 0; for(var i=0;i<toks.length;i++){ if(KW[k].indexOf(toks[i]) >= 0) s++; }
       if(s > bs){ bs = s; best = k; tie = false; } else if(s === bs && s > 0){ tie = true; best = (k === last) ? k : (best === last ? best : best); }
     }
-    return bs > 0 ? best : last;
+    // Tiếng Việt gõ không dấu dễ trùng chữ nước ngoài: chỉ đổi sang tiếng khác khi chắc chắn hơn hẳn
+    var vs = 0; for(var j=0;j<toks.length;j++){ if(KW.vi.indexOf(toks[j]) >= 0) vs++; }
+    var STRONG = /^(hello|hi|thanks|thank|bonjour|merci|hola|gracias|danke|hallo|tschuss|terima|kasih|selamat|obrigado|obrigada|tchau|please|goodbye)$/;
+    if(best && best !== 'vi'){
+      var strong = toks.some(function(t){ return STRONG.test(t) && KW[best].indexOf(t) >= 0; });
+      if(vs >= bs || (!strong && bs < 2) || (!strong && vs * 2 >= toks.length)) return 'vi';
+    }
+    return bs > 0 ? best : (vs > 0 ? 'vi' : last);
   }
 
   /* Phrasebook, one row per phrase, columns follow L: vi en zh ja ko fr es de id */
@@ -2298,11 +2309,23 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     heard = ''; if(!handsFree()) $('#live').textContent = '';
     try {
       rec = new SR();
-      rec.lang = TTS[langSel.value === 'auto' ? B.getLast() : langSel.value] || 'vi-VN';
-      rec.interimResults = true; rec.continuous = false;
+      rec.lang = langSel.value === 'auto' ? 'vi-VN' : (TTS[langSel.value] || 'vi-VN');
+      rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 5;
       rec.onstart = function(){ listening = true; startedAt = Date.now(); gotErr = false; setState('listening'); };
       rec.onresult = function(e){
-        var s = ''; for(var i=0;i<e.results.length;i++){ s += e.results[i][0].transcript; }
+        var s = '';
+        for(var i=0;i<e.results.length;i++){
+          var R = e.results[i], pick = R[0].transcript;
+          // Câu đã nghe xong: chọn cách nghe hợp nghĩa nhất trong các phương án máy đưa ra
+          if(R.isFinal && R.length > 1 && window.MimiSmart && window.MimiSmart.classify){
+            var bsc = -1;
+            for(var a=0;a<R.length;a++){
+              var tx = R[a].transcript, k = window.MimiSmart.classify(tx), sc = (k.list[0] ? k.list[0].sc : 0) + (R[a].confidence || 0) * 10 - a * 2;
+              if(sc > bsc){ bsc = sc; pick = tx; }
+            }
+          }
+          s += pick;
+        }
         heard = s; $('#live').textContent = s;
       };
       rec.onerror = function(e){
