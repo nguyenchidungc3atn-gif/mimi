@@ -150,7 +150,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.8.2</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.8.3</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -1766,6 +1766,12 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     var df = {}; l.forEach(function(x){ kbTokens(x.q).filter(function(w, i, a){ return a.indexOf(w) === i; }).forEach(function(w){ df[w] = (df[w] || 0) + 1; }); });
     KB_DFN = l.length; KB_DF = {df:df, n:l.length}; return KB_DF;
   }
+  // Gõ thiếu 1 chữ cái cuối ("sàn" – "sàng", "tran" – "trang") vẫn tính là gần khớp
+  function kbNear(a, b){
+    if(a === b) return 1;
+    var s = a.length < b.length ? a : b, l = a.length < b.length ? b : a;
+    return s.length >= 3 && l.length === s.length + 1 && l.indexOf(s) === 0 && !/\d/.test(l) ? 0.8 : 0;
+  }
   function kbW(I, w){ return Math.log((I.n + 1) / ((I.df[w] || 0) + 1)) + 1; } // từ hiếm nặng ký hơn từ chung chung như "định lí", "công thức"
   function kbFind(n){
     var l = kbAll(); if(!l.length) return null;
@@ -1774,8 +1780,11 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     var I = kbIdf(l), wk = kw.reduce(function(a, w){ return a + kbW(I, w); }, 0);
     l.forEach(function(x){
       var qn = kbNorm(x.q), qk = kbTokens(x.q); if(!qk.length) return;
-      var hits = kw.filter(function(w){ return qk.indexOf(w) >= 0; }), hit = hits.length;
-      var wh = hits.reduce(function(a, w){ return a + kbW(I, w); }, 0);
+      var hit = 0, wh = 0;
+      kw.forEach(function(w){
+        var m = qk.indexOf(w) >= 0 ? 1 : qk.reduce(function(a, x){ return Math.max(a, kbNear(w, x)); }, 0);
+        if(m){ hit += m === 1 ? 1 : 0.8; wh += m * kbW(I, w); }
+      });
       var wq = qk.reduce(function(a, w){ return a + kbW(I, w); }, 0), cq = wh / wq;
       var sc = qn === kn ? 1 : 0.7 * wh / wk + 0.3 * cq;
       if(qn !== kn && !(keys.length && hit === kw.length) && (cq < 0.4 || (kw.length === 1 && cq < 0.6))) sc *= 0.5; // câu ngắn chỉ trùng 1 chữ (như "chơi", "màu") thì chưa chắc là câu này
