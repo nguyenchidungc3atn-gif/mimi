@@ -150,7 +150,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.4</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.5</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -572,7 +572,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     [/\b(quen ten (toi|minh|em)|xoa ten)\b/, function(){ setName(''); return 'Mình đã quên tên rồi. Khi nào muốn, bạn cứ giới thiệu lại nhé.'; }],
     [/\b(bao nhieu tuoi|may tuoi)\b/, function(){ var d = Math.floor((new Date() - new Date(2026, 11, 15)) / 86400000); return 'Mình ra đời ngày 15 tháng 12 năm 2026, ' + (d > 0 ? 'mới được ' + d + ' ngày tuổi thôi' : 'mới ra đời hôm nay thôi') + '! Còn bạn bao nhiêu tuổi?'; }],
     [/\b(ban o dau|nha ban o dau|ban song o dau)\b/, ['Mình sống ngay trong chiếc điện thoại này, ở cùng lớp học của bạn đó!']],
-    [/\b(ai tao ra ban|ai lam ra ban|ban do ai|ai la nguoi tao|tac gia|ai viet ra ban|nguoi tao ra mimi|ai tao ra mimi|ai lam ra mimi|cha de|nguoi sang tao|thong tin tac gia)\b/, function(){ CTX.act = 'wave'; return {text:'Mình được thầy Nguyễn Chí Dũng tạo ra vào ngày 15 tháng 12 năm 2026. Thầy Dũng là giáo viên môn Toán, Tổ Toán – Tin học, Trường THCS và THPT An Thạnh 3, xã Cù Lao Dung. Số điện thoại và Zalo của thầy là 0 7 8 8, 7 2 9, 9 2 7.',
+    [/^(?:mimi oi )?(thay dung|thay nguyen chi dung|nguyen chi dung|chi dung|thay chi dung|thay dung day toan|ai la thay dung|thay dung la ai|thay nguyen chi dung la ai|nguyen chi dung la ai|biet thay dung khong|ban biet thay dung khong|co biet thay dung khong)$|\b(ai tao ra ban|ai lam ra ban|ban do ai|ai la nguoi tao|tac gia|ai viet ra ban|nguoi tao ra mimi|ai tao ra mimi|ai lam ra mimi|cha de|nguoi sang tao|thong tin tac gia)\b/, function(){ CTX.act = 'wave'; return {text:'Mình được thầy Nguyễn Chí Dũng tạo ra vào ngày 15 tháng 12 năm 2026. Thầy Dũng là giáo viên môn Toán, Tổ Toán – Tin học, Trường THCS và THPT An Thạnh 3, xã Cù Lao Dung. Số điện thoại và Zalo của thầy là 0 7 8 8, 7 2 9, 9 2 7.',
       show:'Mình được thầy Nguyễn Chí Dũng tạo ra vào ngày 15 tháng 12 năm 2026.\nThầy Dũng là giáo viên môn Toán, Tổ Toán – Tin học, Trường THCS và THPT An Thạnh 3, xã Cù Lao Dung.\nĐiện thoại/Zalo: 0788 729 927'}; }],
     [/\b(mimi ra doi khi nao|mimi duoc tao ra khi nao|ngay tao ra mimi|sinh nhat (cua )?(mimi|ban)|ban ra doi khi nao|ban duoc tao ra khi nao|ban sinh ngay nao)\b/, function(){ var d = Math.floor((new Date() - new Date(2026, 11, 15)) / 86400000); return 'Mình được thầy Nguyễn Chí Dũng tạo ra vào ngày 15 tháng 12 năm 2026' + (d > 0 ? ', tính đến hôm nay là ' + d + ' ngày rồi.' : ', chính là hôm nay đó!'); }],
     [/\b(con trai hay con gai|ban la trai hay gai|gioi tinh)\b/, ['Mình là robot nên không phải con trai hay con gái. Bạn cứ gọi mình là Mimi nhé!']],
@@ -590,7 +590,8 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     [/^(ok|oke|uh|um|u|vang|da|duoc roi|hieu roi|biet roi)$/, ['Vâng! Bạn cần gì thêm cứ hỏi mình nhé.']]
   ];
   function chat(c){
-    for(var i=0;i<CHAT.length;i++){ if(CHAT[i][0].test(c.n)){ CTX.act = null; var v = CHAT[i][1]; var t = typeof v === 'function' ? v() : rnd(v); var r = typeof t === 'object' ? say(t.text, t.show, CTX.act || 'nod') : say(t, null, CTX.act || 'nod'); return r; } }
+    var cn = c.n.replace(/[.,!?;:]+/g, ' ').replace(/\s+/g, ' ').trim();
+    for(var i=0;i<CHAT.length;i++){ if(CHAT[i][0].test(cn)){ CTX.act = null; var v = CHAT[i][1]; var t = typeof v === 'function' ? v() : rnd(v); var r = typeof t === 'object' ? say(t.text, t.show, CTX.act || 'nod') : say(t, null, CTX.act || 'nod'); return r; } }
     return null;
   }
   // Trả lời theo lời mời đang chờ (Mimi vừa hỏi "bạn muốn...không?") hoặc khi Mimi vừa hỏi tên
@@ -1591,7 +1592,10 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     return out.length > 380 ? out.slice(0, 377).replace(/\s+\S*$/, '') + '…' : out;
   }
   var UNSURE = 'Mình chưa tìm được câu trả lời chắc chắn cho câu này. Bạn thử hỏi ngắn gọn hơn, ví dụ: "Điểm sôi là gì?" hoặc "Thomas Edison là ai?".';
+  var PERSON = /^(?:mimi oi )?(?:thay|co|ban|em|anh|chi|chu|bac|ong|ba|di|cau|mo|thim)\s+([a-z]+(?:\s+[a-z]+){0,2})(?:\s+(?:la ai|o dau|the nao|dau roi))?$/;
   function autoAnswer(t){
+    var pn = PERSON.exec(norm(t).replace(/[.!?]/g, '').trim());
+    if(pn) return P(say('Mình chưa biết về ' + String(t).replace(/[.!?]+$/, '').replace(/\s+(là ai|ở đâu|thế nào)$/i, '').trim() + '. Thầy cô có thể dạy Mimi, ví dụ nói: Dạy Mimi, câu hỏi ' + String(t).replace(/[.!?]+$/, '').trim() + ' là ai, trả lời …', null, 'shrug', ['Ai tạo ra Mimi?', 'Menu kiến thức']));
     var q = lower(t);
     for(var i=0;i<3;i++) q = q.replace(QWORDS, '');
     q = q.replace(/\s+(là gì|la gi|là ai|la ai|ở đâu|o dau|không|khong|vậy|vay|nhỉ|nhi|thế|the|ạ|nhé|nhe)$/i, '').trim();
@@ -1600,7 +1604,11 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     var u = 'https://vi.wikipedia.org/w/api.php?action=query&list=search&srlimit=6&format=json&srsearch=' + encodeURIComponent(q);
     return getJSON(u, 86400000).then(function(j){
       var hits = (j && j.query && j.query.search) || [], best = null, bc = 0;
-      hits.forEach(function(x, i){ var cv = cover(kw, x.title + ' ' + String(x.snippet || '').replace(/<[^>]+>/g, '')) - i * 0.03; if(cv > bc){ bc = cv; best = x; } });
+      hits.forEach(function(x, i){
+        var tc = cover(kw, x.title), cv = cover(kw, x.title + ' ' + String(x.snippet || '').replace(/<[^>]+>/g, '')) - i * 0.03;
+        if(kw.length === 1 && norm(x.title).replace(/\s*\(.*\)$/, '') !== kw[0]) return; // một chữ: tên bài phải đúng chữ đó
+        if(kw.length <= 2 ? tc < 1 : tc < 0.34) return; // tên bài phải khớp từ khóa chính, tránh lấy nhầm bài về người trùng tên
+        if(cv > bc){ bc = cv; best = x; } });
       if(!best || bc < 0.6) return say(UNSURE, null, 'shrug', ['Menu kiến thức']);
       return getJSON('https://vi.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(best.title.replace(/ /g, '_')), 86400000).then(function(s){
         var out = bestSentences(s.extract, kw, dates);
