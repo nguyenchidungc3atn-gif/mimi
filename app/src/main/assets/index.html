@@ -150,7 +150,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.8</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.8.1</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -1411,6 +1411,17 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
   Object.keys(CULTURE2).forEach(function(k){ CULTURE[k] = CULTURE2[k]; });
   CULTURE_ALIAS = {};
   /* Dịch thuật: từ điển offline trước, không có thì dịch trực tuyến (MyMemory) */
+  /* Từ vựng Việt – Anh thông dụng (offline), dùng khi chưa có mạng */
+  var WORDS_VI_EN = {};
+  'con mèo|cat;con chó|dog;con gà|chicken;con vịt|duck;con cá|fish;con chim|bird;con bò|cow;con heo|pig;con lợn|pig;con ngựa|horse;con trâu|buffalo;con voi|elephant;con hổ|tiger;con cọp|tiger;con khỉ|monkey;con thỏ|rabbit;con chuột|mouse;con rắn|snake;con ếch|frog;con bướm|butterfly;con ong|bee;con kiến|ant;bố|father;ba|father;mẹ|mother;má|mother;anh trai|brother;chị gái|sister;em trai|younger brother;em gái|younger sister;ông|grandfather;bà|grandmother;bạn|friend;bạn bè|friends;gia đình|family;thầy giáo|teacher;cô giáo|teacher;giáo viên|teacher;học sinh|student;trường học|school;lớp học|classroom;cái bàn|table;cái ghế|chair;quyển sách|book;cuốn sách|book;sách|book;quyển vở|notebook;cây bút|pen;bút chì|pencil;cục tẩy|eraser;cái thước|ruler;cặp sách|schoolbag;bảng|board;máy tính|computer;điện thoại|phone;nhà|house;cửa|door;cửa sổ|window;phòng|room;giường|bed;nước|water;cơm|rice;bánh mì|bread;sữa|milk;trứng|egg;thịt|meat;rau|vegetables;trái cây|fruit;quả táo|apple;quả cam|orange;quả chuối|banana;quả xoài|mango;màu đỏ|red;màu xanh lá|green;màu xanh dương|blue;màu vàng|yellow;màu trắng|white;màu đen|black;màu hồng|pink;màu tím|purple;màu cam|orange;mặt trời|sun;mặt trăng|moon;ngôi sao|star;bầu trời|sky;mưa|rain;gió|wind;biển|sea;sông|river;núi|mountain;cây|tree;hoa|flower;đẹp|beautiful;xấu|ugly;to|big;lớn|big;nhỏ|small;cao|tall;thấp|short;vui|happy;buồn|sad;nóng|hot;lạnh|cold;mới|new;cũ|old;nhanh|fast;chậm|slow;ăn|eat;uống|drink;ngủ|sleep;học|study;đọc|read;viết|write;chơi|play;chạy|run;đi|go;nói|speak;nghe|listen;nhìn|look;yêu|love;thích|like;một|one;hai|two;ba|three;bốn|four;năm|five;sáu|six;bảy|seven;tám|eight;chín|nine;mười|ten;hôm nay|today;ngày mai|tomorrow;hôm qua|yesterday;buổi sáng|morning;buổi tối|evening'.split(';').forEach(function(x){ var p = x.split('|'); if(!WORDS_VI_EN[p[0]]) WORDS_VI_EN[p[0]] = p[1]; });
+  function wordEn(ph){
+    ph = String(ph || '').toLowerCase().replace(/[.!?,"']/g, '').trim();
+    if(WORDS_VI_EN[ph]) return WORDS_VI_EN[ph];
+    var b = ph.replace(/^(con|cái|chiếc|quả|trái|cây|bông|quyển|cuốn|tờ|người|màu)\s+/, '');
+    if(WORDS_VI_EN[b]) return WORDS_VI_EN[b];
+    for(var k in WORDS_VI_EN){ if(k.replace(/^(con|cái|quả|quyển|cuốn|màu)\s+/, '') === b) return WORDS_VI_EN[k]; }
+    return null;
+  }
   function translate(t){
     var B = root.MimiBrain; if(!B) return null;
     var r = B.respond(t); if(!r) return null;
@@ -1418,6 +1429,8 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     var n = norm(t), m = /^(?:dich|phien dich)\s+(.+?)\s+(?:sang|qua|ra)\s+(?:tieng\s+)?(.+)$/.exec(n) || /^(.+?)\s+(?:bang\s+)?tieng\s+(.+?)\s+(?:la gi|noi the nao|noi sao)$/.exec(n);
     var code = m && B.findLang(m[2]); if(!code) return P(r);
     var rawPhrase = lower(t).replace(/^(dịch|phiên dịch|dich|phien dich)\s+/, '').replace(/\s+(sang|qua|ra)\s+(tiếng\s+)?\S+.*$/, '').replace(/\s+(bằng\s+)?(tiếng|tieng)\s+.+$/, '').trim();
+    var we = code === 'en' ? wordEn(rawPhrase) : null;
+    if(we) return P({lang:'vi', parts:[{text:'"' + rawPhrase + '" tiếng Anh là', lang:'vi'}, {text:we, lang:'en'}], show:'Tiếng Anh: ' + we, act:'explain'});
     var u = 'https://api.mymemory.translated.net/get?langpair=vi|' + code + '&q=' + encodeURIComponent(rawPhrase);
     return getJSON(u, 86400000).then(function(j){
       var rd = j && j.responseData, out = rd && rd.translatedText, q = rd && rd.match;
@@ -1635,7 +1648,10 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
         if(!out || cover(kw, best.title + ' ' + s.extract) < 0.5) return say(UNSURE, null, 'shrug', ['Menu kiến thức']);
         return say(out + ' (Theo Wikipedia, mục "' + best.title + '")', null, 'explain', null);
       });
-    }).catch(fail);
+    }).catch(function(e){
+      if(/429|503/.test(String(e && e.message))) return say(BUSY);
+      return say('Xin lỗi, Mimi chưa biết câu trả lời. Khi có mạng Mimi sẽ tra thêm giúp bạn, hoặc thầy cô dạy Mimi câu này trong mục Dạy Mimi nhé.', null, 'shrug', ['Menu kiến thức']);
+    });
   }
 
 
