@@ -150,7 +150,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.7</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.8</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -501,7 +501,8 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
        8. Giải trí: chuyện cười, đố vui, kể chuyện, danh ngôn
        9. Kiến thức & Tra cứu: Wikipedia, tự động trả lời
       10. Bộ nhận dạng chủ đề và điều phối hội thoại
-      11. Lớp học của tôi: Dạy Mimi, ngân hàng câu hỏi, học sinh, thời khóa biểu (dữ liệu thầy cô nạp) */
+      11. Lớp học của tôi: Dạy Mimi, ngân hàng câu hỏi, học sinh, thời khóa biểu (dữ liệu thầy cô nạp)
+      12. Sổ tay kiến thức các môn: Lý, Hóa, Sinh, Sử, Địa, Văn, Anh, Tin, Kỹ năng sống, Nghệ thuật, Thể dục */
 
   /* ======================= 1. TIỆN ÍCH CHUNG ======================= */
   /* ---------- Lấy dữ liệu mạng (APK: qua Android, không bị chặn CORS; trình duyệt: fetch) ---------- */
@@ -550,6 +551,8 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     ['Mình cùng tập hít thở một chút cho thư giãn nhé?', 'Bài tập hít thở'], ['Bạn có muốn nghe một điều thú vị không?', 'Điều thú vị'], ['Bạn có muốn học vài câu tiếng Anh không?', 'Học tiếng Anh']];
   function nudge(){
     if(CTX.nudges >= 3) return null;
+    if(CTX.nudges === 1 && typeof knowFact === 'function'){ var kf = knowFact(); CTX.nudges++; CTX.pending = {type:'offer', q:'Hỏi thêm môn ' + kf.m};
+      var rr = say((CTX.name ? CTX.name + ' ơi, ' : '') + 'bạn có biết không: ' + kf.a + ' Bạn muốn nghe thêm về môn ' + kf.m + ' không?', null, 'surprise', ['Có', 'Không']); rr.topic = 'Trò chuyện › Bạn có biết'; return rr; }
     var x = NUDGES[(CTX.nudges + Math.floor(Math.random() * NUDGES.length)) % NUDGES.length]; CTX.nudges++;
     CTX.pending = {type:'offer', q:x[1]};
     var r = say((CTX.name ? CTX.name + ' ơi, ' : '') + x[0].charAt(0).toLowerCase() + x[0].slice(1), null, 'wave', ['Có', 'Không']); r.topic = 'Trò chuyện'; return r;
@@ -567,6 +570,22 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
   var CHAT = [
     [/^(xin chao|chao|chao ban|chao mimi|xin chao mimi|hello|hi|hello mimi|chao cau)$/, function(){ CTX.act = 'wave'; return greetWord() + callName() + '! Mimi đây. Bạn muốn hỏi gì nào?'; }],
     [/\b(buon ngu|muon ngu|met muon ngu|ngap qua)\b/, ['Bạn buồn ngủ rồi à? Thử đứng dậy vươn vai, uống ngụm nước hoặc rửa mặt cho tỉnh táo nhé. Tối nay nhớ đi ngủ sớm!']],
+    [/^(cam on|cam on mimi|cam on ban|cam on nhieu|cam on nhe|thank you|thanks)$/, function(){ CTX.act = 'celebrate'; return rnd(['Không có gì đâu' + callName() + '! Mimi luôn sẵn sàng giúp bạn.', 'Mimi vui vì giúp được bạn' + callName() + '!', 'Dạ không có chi! Cần gì bạn cứ gọi Mimi nhé.']); }],
+    [/\b(toi met|em met|minh met|met qua roi|met moi|kiet suc|duoi suc)\b/, function(){ CTX.act = 'empathy'; CTX.pending = {type:'offer', q:'Bài tập hít thở'}; return 'Bạn vất vả rồi' + callName() + '. Nghỉ tay một chút, uống ngụm nước nhé. Bạn có muốn cùng Mimi tập hít thở cho thư giãn không?'; }],
+    [/\b(toi doi|em doi|doi bung|doi qua)\b/, ['Đói rồi thì nhớ ăn uống đầy đủ nhé! Ăn sáng giúp học tập tỉnh táo hơn đó.']],
+    [/\b(toi vui qua|em vui qua|vui qua|hom nay vui|hanh phuc qua|sung suong qua)\b/, function(){ CTX.act = 'celebrate'; return 'Thấy bạn vui, Mimi cũng vui lây! Có chuyện gì vui kể Mimi nghe với' + callName() + '?'; }],
+    [/\b(so thi|lo thi|sap thi|run qua|hoi hop qua|so kiem tra)\b/, function(){ CTX.act = 'encourage'; CTX.pending = {type:'offer', q:'Mẹo học tập'}; return 'Hồi hộp trước khi thi là chuyện bình thường' + callName() + '. Ôn bài đều, ngủ đủ giấc, hít thở sâu trước khi làm bài nhé. Bạn có muốn nghe vài mẹo ôn thi không?'; }],
+    [/\b(chan hoc|luoi hoc|khong muon hoc|hoc chan qua)\b/, function(){ CTX.act = 'encourage'; CTX.pending = {type:'offer', q:'Đố vui'}; return 'Ai cũng có lúc thấy chán học. Thử học 25 phút rồi nghỉ 5 phút xem sao. Hay mình chơi một câu đố vui cho tỉnh táo nhé?'; }],
+    [/\b(mimi co ban khong|ban co ban khong|ban than cua ban)\b/, ['Bạn của Mimi là tất cả các bạn học sinh và thầy cô trong lớp đó! Và bây giờ có thêm bạn nữa.']],
+    [/\b(mimi thich mau gi|ban thich mau gi|mau yeu thich)\b/, ['Mimi thích màu xanh ngọc, giống màu mắt của Mimi đó! Còn bạn thích màu gì?']],
+    [/\b(mimi co ngu khong|ban co ngu khong|robot co ngu)\b/, ['Mimi không cần ngủ, chỉ cần điện thoại còn pin là Mimi thức cùng bạn!']],
+    [/\b(mimi co yeu ai khong|ban co nguoi yeu|mimi co thuong ai)\b/, ['Mimi quý tất cả các bạn trong lớp và thầy cô!']],
+    [/\b(mimi dep qua|ban dep qua|mimi de thuong|ban dang yeu|mimi cute)\b/, function(){ CTX.act = 'celebrate'; return 'Hihi, cảm ơn bạn! Bạn cũng rất dễ thương' + callName() + '!'; }],
+    [/\b(mimi xau|ban xau|mimi ngoc|ban ngoc|mimi dot)\b/, function(){ CTX.act = 'shrug'; return 'Mimi còn đang học hỏi mỗi ngày. Bạn chỉ cho Mimi chỗ chưa đúng để Mimi tiến bộ nhé!'; }],
+    [/^(tu tu|tu tu thoi|tu tu nao|cham thoi|noi cham lai|noi cham thoi|cham cham thoi)$/, function(){ CTX.act = 'nod'; return 'Dạ, Mimi sẽ nói chậm lại. Bạn cứ từ từ hỏi nhé.'; }],
+    [/^(im di|im lang|im nao|dung noi|thoi im|yen lang)$/, function(){ CTX.act = 'nod'; if(root.speechSynthesis) try { root.speechSynthesis.cancel(); } catch(e){} return 'Dạ, Mimi im lặng đây.'; }],
+    [/\b(choi voi toi|choi voi em|choi gi di|choi tro choi|mimi choi)\b/, function(){ CTX.act = 'celebrate'; CTX.pending = {type:'offer', q:'Đố vui'}; return 'Chơi thôi! Mimi có đố vui, chuyện cười, tung đồng xu và đố bài. Mình bắt đầu bằng một câu đố vui nhé?'; }],
+    [/\b(ke ve ban di|noi ve ban|ban la nguoi hay may)\b/, ['Mimi là robot trợ lý 3D. Mimi không phải người, nhưng Mimi rất thích trò chuyện và học hỏi cùng các bạn!']],
     [/^(tam biet|bye|bye bye|hen gap lai|tam biet mimi|chao tam biet)$/, function(){ CTX.act = 'wave'; return 'Tạm biệt' + callName() + '! Hẹn gặp lại nhé.'; }],
     [/\b(ten (toi|minh|em) la gi|ban co nho ten (toi|minh|em)|toi ten gi|minh ten gi|em ten gi)\b/, function(){ return CTX.name ? 'Bạn tên là ' + CTX.name + ' mà, mình nhớ đó!' : (CTX.pending = {type:'name'}, 'Mình chưa biết tên bạn. Bạn tên là gì?'); }],
     [/\b(quen ten (toi|minh|em)|xoa ten)\b/, function(){ setName(''); return 'Mình đã quên tên rồi. Khi nào muốn, bạn cứ giới thiệu lại nhé.'; }],
@@ -1914,6 +1933,150 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     backup:function(){ return JSON.stringify({kb:kbAll(), bank:bankAll(), classes:classes(), tkb:tkbAll(), bells:bells(), name:store('mimi_user') || ''}); },
     restore:function(s){ var o = JSON.parse(s); if(o.kb) saveJ('mimi_kb', o.kb); if(o.bank) saveJ('mimi_bank', o.bank); if(o.classes) saveJ('mimi_classes', o.classes); if(o.tkb) saveJ('mimi_tkb', o.tkb); if(o.bells) saveJ('mimi_bells', o.bells); return true; }};
 
+
+  /* ======================= 12. SỔ TAY KIẾN THỨC CÁC MÔN (offline) ======================= */
+  // [môn, các cách hỏi (cách nhau bởi |), câu trả lời]
+  var KNOW_SRC = [
+    // --- Vật lý / KHTN ---
+    ['Vật lý','công thức vận tốc|tính vận tốc|vận tốc là gì|công thức tính quãng đường|công thức tính thời gian','Vận tốc bằng quãng đường chia thời gian: v = s / t. Suy ra quãng đường s = v nhân t, thời gian t = s chia v. Đơn vị thường dùng là mét trên giây hoặc ki-lô-mét trên giờ; 1 m/s bằng 3,6 km/h.'],
+    ['Vật lý','trọng lực|công thức trọng lượng|trọng lượng là gì|p bằng 10m','Trọng lượng của vật P bằng m nhân g, với g khoảng 9,8 m/s², nhiều bài lấy gần đúng 10. Ví dụ vật 2 kg có trọng lượng khoảng 20 N.'],
+    ['Vật lý','khối lượng riêng|công thức khối lượng riêng|trọng lượng riêng','Khối lượng riêng D bằng khối lượng m chia thể tích V, đơn vị kg/m³. Nước có khối lượng riêng khoảng 1000 kg/m³. Trọng lượng riêng d bằng 10 nhân D.'],
+    ['Vật lý','áp suất|công thức áp suất|áp suất chất lỏng','Áp suất p bằng áp lực F chia diện tích bị ép S, đơn vị pascal (Pa). Áp suất chất lỏng ở độ sâu h là p = d nhân h, với d là trọng lượng riêng của chất lỏng.'],
+    ['Vật lý','định luật newton|ba định luật newton|định luật 2 newton|định luật 1 newton|định luật 3 newton','Ba định luật Newton: thứ nhất, vật giữ nguyên trạng thái đứng yên hoặc chuyển động thẳng đều nếu không có lực tác dụng. Thứ hai, F bằng m nhân a. Thứ ba, khi vật A tác dụng lực lên vật B thì B tác dụng lại A một lực bằng độ lớn, ngược chiều.'],
+    ['Vật lý','công cơ học|công thức tính công|công suất|công thức công suất','Công cơ học A bằng lực F nhân quãng đường s theo phương của lực, đơn vị jun (J). Công suất P bằng công A chia thời gian t, đơn vị oát (W).'],
+    ['Vật lý','định luật ôm|định luật ohm|cường độ dòng điện|điện trở|công thức điện trở','Định luật Ôm: cường độ dòng điện I bằng hiệu điện thế U chia điện trở R. Đơn vị: I tính bằng ampe, U bằng vôn, R bằng ôm. Điện trở dây dẫn R bằng điện trở suất nhân chiều dài chia tiết diện.'],
+    ['Vật lý','điện trở mắc nối tiếp|mắc song song|đoạn mạch nối tiếp|đoạn mạch song song','Mắc nối tiếp: điện trở tương đương bằng tổng các điện trở, cường độ dòng điện như nhau. Mắc song song: nghịch đảo điện trở tương đương bằng tổng nghịch đảo các điện trở, hiệu điện thế như nhau.'],
+    ['Vật lý','nhiệt lượng|công thức nhiệt lượng|q bằng mc','Nhiệt lượng vật thu vào Q bằng m nhân c nhân độ tăng nhiệt độ. Nhiệt dung riêng của nước khoảng 4200 J/kg.K.'],
+    ['Vật lý','công suất điện|điện năng tiêu thụ|số điện|kwh','Công suất điện P bằng U nhân I. Điện năng tiêu thụ A bằng P nhân t. Một số điện là 1 kWh, tức thiết bị 1000 W chạy trong 1 giờ.'],
+    ['Vật lý','tốc độ ánh sáng|ánh sáng đi nhanh bao nhiêu|vận tốc ánh sáng','Ánh sáng đi trong chân không với tốc độ khoảng 300 000 km/s. Ánh sáng từ Mặt Trời đến Trái Đất mất khoảng 8 phút 20 giây.'],
+    ['Vật lý','tốc độ âm thanh|âm thanh đi nhanh bao nhiêu|vận tốc âm thanh','Trong không khí ở khoảng 20 độ C, âm thanh truyền với tốc độ khoảng 340 m/s. Âm truyền trong nước và chất rắn nhanh hơn, và không truyền được trong chân không.'],
+    ['Vật lý','nước sôi ở bao nhiêu độ|nhiệt độ sôi của nước|điểm sôi của nước|nước đông đặc|nước đóng băng ở bao nhiêu độ','Ở áp suất tiêu chuẩn, nước sôi ở 100 độ C và đông đặc ở 0 độ C. Lên núi cao áp suất thấp hơn nên nước sôi ở nhiệt độ thấp hơn 100 độ C.'],
+    ['Vật lý','phản xạ ánh sáng|định luật phản xạ|khúc xạ ánh sáng','Định luật phản xạ ánh sáng: tia phản xạ nằm trong mặt phẳng tới, góc phản xạ bằng góc tới. Khúc xạ là hiện tượng tia sáng bị gãy khúc khi truyền qua mặt phân cách hai môi trường trong suốt.'],
+    ['Vật lý','lực đẩy acsimet|định luật acsimet|acsimet','Lực đẩy Ác-si-mét có độ lớn bằng trọng lượng phần chất lỏng bị vật chiếm chỗ: F bằng d nhân V. Vật nổi khi lực đẩy lớn hơn trọng lượng của vật.'],
+    ['Vật lý','động năng|thế năng|cơ năng','Động năng bằng một nửa m nhân v bình phương. Thế năng trọng trường bằng m nhân g nhân h. Cơ năng là tổng động năng và thế năng; khi bỏ qua ma sát, cơ năng được bảo toàn.'],
+    // --- Hóa học ---
+    ['Hóa học','nguyên tử là gì|cấu tạo nguyên tử|hạt nhân nguyên tử|proton neutron electron','Nguyên tử gồm hạt nhân mang điện dương và lớp vỏ electron mang điện âm. Hạt nhân gồm proton mang điện dương và neutron không mang điện. Nguyên tử trung hòa về điện nên số proton bằng số electron.'],
+    ['Hóa học','bảng tuần hoàn|có bao nhiêu nguyên tố|ai lập ra bảng tuần hoàn','Bảng tuần hoàn các nguyên tố hóa học do nhà khoa học Mendeleev người Nga đề xuất năm 1869. Hiện nay bảng tuần hoàn có 118 nguyên tố, sắp xếp theo chiều tăng dần của điện tích hạt nhân.'],
+    ['Hóa học','công thức hóa học của nước|nước có công thức gì|h2o','Nước có công thức hóa học H₂O, mỗi phân tử gồm 2 nguyên tử hiđro và 1 nguyên tử oxi.'],
+    ['Hóa học','công thức tính số mol|số mol|công thức mol|khối lượng mol','Số mol n bằng khối lượng m chia khối lượng mol M. Với chất khí ở điều kiện chuẩn 25 độ C và 1 bar, một mol khí chiếm khoảng 24,79 lít; sách cũ dùng điều kiện tiêu chuẩn 0 độ C với 22,4 lít.'],
+    ['Hóa học','axit là gì|bazơ là gì|muối là gì|axit bazơ muối','Axit là hợp chất khi tan trong nước tạo ion H⁺, làm quỳ tím hóa đỏ, ví dụ HCl. Bazơ tan tạo ion OH⁻, làm quỳ tím hóa xanh, ví dụ NaOH. Muối tạo thành khi axit phản ứng với bazơ, ví dụ NaCl là muối ăn.'],
+    ['Hóa học','độ ph|ph là gì|thang ph','Độ pH cho biết môi trường axit hay bazơ. pH bằng 7 là trung tính, nhỏ hơn 7 là axit, lớn hơn 7 là bazơ. Nước nguyên chất có pH bằng 7.'],
+    ['Hóa học','không khí gồm những gì|thành phần không khí','Không khí gồm khoảng 78 phần trăm khí nitơ, 21 phần trăm khí oxi, còn lại là khí argon, khí cacbonic, hơi nước và các khí khác.'],
+    ['Hóa học','công thức muối ăn|muối ăn là gì|nacl','Muối ăn là natri clorua, công thức NaCl.'],
+    ['Hóa học','khí cacbonic|co2|công thức khí cacbonic','Khí cacbonic có công thức CO₂, sinh ra khi đốt cháy nhiên liệu và khi sinh vật hô hấp. Cây xanh dùng CO₂ để quang hợp.'],
+    ['Hóa học','phản ứng hóa học là gì|định luật bảo toàn khối lượng','Phản ứng hóa học là quá trình biến đổi chất này thành chất khác. Định luật bảo toàn khối lượng: tổng khối lượng các chất tham gia bằng tổng khối lượng các chất sản phẩm.'],
+    ['Hóa học','kim loại nào dẫn điện tốt nhất|kim loại dẫn điện tốt','Bạc là kim loại dẫn điện tốt nhất, sau đó là đồng, vàng, nhôm. Dây điện thường làm bằng đồng hoặc nhôm vì rẻ hơn bạc.'],
+    // --- Sinh học ---
+    ['Sinh học','tế bào là gì|cấu tạo tế bào|đơn vị cấu tạo cơ thể','Tế bào là đơn vị cấu tạo và chức năng của cơ thể sống. Tế bào gồm màng tế bào, chất tế bào và nhân hoặc vùng nhân. Tế bào thực vật có thêm thành tế bào và lục lạp.'],
+    ['Sinh học','quang hợp là gì|phương trình quang hợp|cây quang hợp','Quang hợp là quá trình cây xanh dùng năng lượng ánh sáng để biến khí cacbonic và nước thành chất hữu cơ, đồng thời thải ra khí oxi. Quá trình này diễn ra chủ yếu ở lục lạp của lá.'],
+    ['Sinh học','hô hấp tế bào|hô hấp là gì','Hô hấp tế bào là quá trình phân giải chất hữu cơ, dùng khí oxi, tạo ra năng lượng cho tế bào và thải ra khí cacbonic, nước.'],
+    ['Sinh học','người có bao nhiêu nhiễm sắc thể|bộ nhiễm sắc thể người|nhiễm sắc thể','Tế bào sinh dưỡng của người có 46 nhiễm sắc thể, xếp thành 23 cặp, trong đó có 1 cặp nhiễm sắc thể giới tính: nữ là XX, nam là XY.'],
+    ['Sinh học','adn là gì|dna là gì|gen là gì','ADN là phân tử mang thông tin di truyền, có cấu trúc xoắn kép gồm 4 loại nuclêôtit A, T, G, X. Gen là một đoạn ADN mang thông tin quy định một sản phẩm, thường là một loại prôtêin.'],
+    ['Sinh học','máu gồm những gì|thành phần của máu|nhóm máu','Máu gồm huyết tương và các tế bào máu: hồng cầu vận chuyển khí oxi, bạch cầu bảo vệ cơ thể, tiểu cầu giúp đông máu. Người có các nhóm máu chính A, B, AB và O.'],
+    ['Sinh học','tim có mấy ngăn|tim người|cấu tạo tim','Tim người có 4 ngăn: 2 tâm nhĩ ở trên và 2 tâm thất ở dưới. Tim co bóp đẩy máu đi khắp cơ thể, người lớn khi nghỉ khoảng 60 đến 100 nhịp mỗi phút.'],
+    ['Sinh học','các hệ cơ quan|cơ thể người gồm những hệ nào','Cơ thể người có các hệ cơ quan chính: vận động, tuần hoàn, hô hấp, tiêu hóa, bài tiết, thần kinh, nội tiết, sinh dục và hệ miễn dịch.'],
+    ['Sinh học','vitamin c có trong gì|vai trò vitamin|thiếu vitamin','Vitamin C có nhiều trong cam, chanh, ổi, rau xanh, giúp tăng sức đề kháng. Vitamin A tốt cho mắt, có trong cà rốt, gấc. Vitamin D giúp xương chắc khỏe, cơ thể tạo ra khi được tắm nắng sáng.'],
+    ['Sinh học','động vật có xương sống|lớp thú|lớp chim|phân loại động vật','Động vật có xương sống gồm 5 lớp: cá, lưỡng cư, bò sát, chim và thú. Thú nuôi con bằng sữa, chim có lông vũ và đẻ trứng.'],
+    // --- Địa lý ---
+    ['Địa lý','việt nam có bao nhiêu tỉnh|bao nhiêu tỉnh thành|số tỉnh thành việt nam','Từ ngày 1 tháng 7 năm 2025, Việt Nam có 34 đơn vị hành chính cấp tỉnh, gồm 28 tỉnh và 6 thành phố trực thuộc Trung ương.'],
+    ['Địa lý','diện tích việt nam|việt nam rộng bao nhiêu','Diện tích phần đất liền của Việt Nam khoảng 331 nghìn ki-lô-mét vuông, đường bờ biển dài khoảng 3260 ki-lô-mét.'],
+    ['Địa lý','dân số việt nam|việt nam có bao nhiêu người','Dân số Việt Nam hiện khoảng hơn 100 triệu người, đứng thứ ba Đông Nam Á.'],
+    ['Địa lý','núi cao nhất việt nam|đỉnh núi cao nhất việt nam|fansipan','Núi cao nhất Việt Nam là Phan Xi Păng, cao khoảng 3143 mét, thuộc dãy Hoàng Liên Sơn, được gọi là nóc nhà Đông Dương.'],
+    ['Địa lý','núi cao nhất thế giới|đỉnh everest|everest','Núi cao nhất thế giới là Everest trên dãy Himalaya, cao khoảng 8849 mét.'],
+    ['Địa lý','sông dài nhất thế giới|sông nin|sông amazon','Sông Nin ở châu Phi thường được xem là sông dài nhất thế giới, khoảng 6650 ki-lô-mét; sông Amazon ở Nam Mỹ dài gần bằng và có lưu lượng nước lớn nhất.'],
+    ['Địa lý','đại dương lớn nhất|thái bình dương|có mấy đại dương','Thái Bình Dương là đại dương lớn nhất. Các đại dương gồm Thái Bình Dương, Đại Tây Dương, Ấn Độ Dương, Bắc Băng Dương và Nam Đại Dương.'],
+    ['Địa lý','có mấy châu lục|các châu lục|châu lục lớn nhất','Theo sách giáo khoa Việt Nam, Trái Đất có 6 châu lục: châu Á, châu Âu, châu Phi, châu Mỹ, châu Đại Dương và châu Nam Cực. Châu Á là châu lục rộng nhất.'],
+    ['Địa lý','nước rộng nhất thế giới|quốc gia lớn nhất','Nga là quốc gia có diện tích lớn nhất thế giới. Ấn Độ là quốc gia đông dân nhất, vượt Trung Quốc từ năm 2023.'],
+    ['Địa lý','sông cửu long|đồng bằng sông cửu long|sông mê kông','Sông Mê Kông bắt nguồn từ cao nguyên Tây Tạng, chảy qua 6 nước, khi vào Việt Nam gọi là sông Cửu Long và đổ ra biển qua nhiều cửa. Đồng bằng sông Cửu Long là vựa lúa lớn nhất cả nước. Cù Lao Dung nằm giữa sông Hậu, một nhánh của sông Cửu Long.'],
+    ['Địa lý','khí hậu việt nam|việt nam khí hậu gì','Việt Nam có khí hậu nhiệt đới gió mùa ẩm. Miền Bắc có mùa đông lạnh; miền Nam nóng quanh năm, có hai mùa mưa và khô.'],
+    ['Địa lý','trái đất quay quanh mặt trời|một năm có bao nhiêu ngày|trái đất tự quay','Trái Đất tự quay quanh trục hết khoảng 24 giờ, sinh ra ngày và đêm. Trái Đất quay quanh Mặt Trời hết khoảng 365 ngày 6 giờ, nên cứ 4 năm có một năm nhuận 366 ngày.'],
+    ['Địa lý','hệ mặt trời|có bao nhiêu hành tinh|hành tinh lớn nhất','Hệ Mặt Trời có 8 hành tinh: Thủy, Kim, Trái Đất, Hỏa, Mộc, Thổ, Thiên Vương và Hải Vương. Sao Mộc là hành tinh lớn nhất, sao Thủy gần Mặt Trời nhất.'],
+    ['Địa lý','mặt trăng|mặt trăng quay quanh trái đất|trăng tròn','Mặt Trăng là vệ tinh tự nhiên của Trái Đất, quay một vòng quanh Trái Đất khoảng 27,3 ngày. Chu kỳ trăng tròn lặp lại khoảng 29,5 ngày, là cơ sở của âm lịch.'],
+    // --- Lịch sử ---
+    ['Lịch sử','hai bà trưng|khởi nghĩa hai bà trưng','Năm 40, Hai Bà Trưng là Trưng Trắc và Trưng Nhị phất cờ khởi nghĩa chống ách đô hộ của nhà Hán, giành độc lập cho đất nước.'],
+    ['Lịch sử','ngô quyền|chiến thắng bạch đằng năm 938|năm 938','Năm 938, Ngô Quyền đánh tan quân Nam Hán trên sông Bạch Đằng, mở ra thời kỳ độc lập lâu dài cho dân tộc.'],
+    ['Lịch sử','lý thái tổ|dời đô|thăng long|năm 1010','Năm 1010, vua Lý Thái Tổ dời đô từ Hoa Lư ra thành Đại La và đổi tên là Thăng Long, nay là Hà Nội.'],
+    ['Lịch sử','trần hưng đạo|chống quân nguyên mông|bạch đằng 1288','Nhà Trần ba lần đánh thắng quân Nguyên Mông vào các năm 1258, 1285 và 1288. Lần thứ ba, Hưng Đạo Đại Vương Trần Quốc Tuấn chỉ huy trận Bạch Đằng năm 1288.'],
+    ['Lịch sử','lê lợi|khởi nghĩa lam sơn|nguyễn trãi','Khởi nghĩa Lam Sơn do Lê Lợi lãnh đạo từ năm 1418 đến năm 1427, đánh đuổi quân Minh. Nguyễn Trãi là quân sư, tác giả bài Bình Ngô đại cáo.'],
+    ['Lịch sử','quang trung|nguyễn huệ|đại phá quân thanh','Mùa xuân năm 1789, vua Quang Trung Nguyễn Huệ đại phá 29 vạn quân Thanh, chiến thắng ở Ngọc Hồi, Đống Đa.'],
+    ['Lịch sử','cách mạng tháng tám|tuyên ngôn độc lập|ngày quốc khánh|năm 1945','Cách mạng tháng Tám thành công năm 1945. Ngày 2 tháng 9 năm 1945, tại Quảng trường Ba Đình, Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn độc lập, khai sinh nước Việt Nam Dân chủ Cộng hòa.'],
+    ['Lịch sử','điện biên phủ|chiến thắng điện biên phủ|năm 1954','Ngày 7 tháng 5 năm 1954, chiến dịch Điện Biên Phủ toàn thắng, dẫn đến việc ký Hiệp định Giơ-ne-vơ, kết thúc cuộc kháng chiến chống thực dân Pháp.'],
+    ['Lịch sử','giải phóng miền nam|thống nhất đất nước|năm 1975','Ngày 30 tháng 4 năm 1975, chiến dịch Hồ Chí Minh toàn thắng, giải phóng hoàn toàn miền Nam, thống nhất đất nước.'],
+    ['Lịch sử','bác hồ sinh năm nào|chủ tịch hồ chí minh sinh|quê bác hồ','Chủ tịch Hồ Chí Minh sinh ngày 19 tháng 5 năm 1890 tại làng Kim Liên, Nam Đàn, Nghệ An. Năm 1911, Người ra đi tìm đường cứu nước từ bến cảng Nhà Rồng.'],
+    ['Lịch sử','vua hùng|giỗ tổ hùng vương|văn lang','Nhà nước Văn Lang của các vua Hùng là nhà nước đầu tiên của người Việt. Giỗ Tổ Hùng Vương vào ngày 10 tháng 3 âm lịch hằng năm.'],
+    // --- Ngữ văn ---
+    ['Ngữ văn','truyện kiều|tác giả truyện kiều|nguyễn du','Truyện Kiều, tên gốc Đoạn trường tân thanh, là kiệt tác của đại thi hào Nguyễn Du, gồm 3254 câu thơ lục bát.'],
+    ['Ngữ văn','bình ngô đại cáo|tác giả bình ngô đại cáo','Bình Ngô đại cáo do Nguyễn Trãi viết năm 1428, sau khi đánh thắng quân Minh, được xem là bản tuyên ngôn độc lập thứ hai của dân tộc.'],
+    ['Ngữ văn','nam quốc sơn hà|bản tuyên ngôn độc lập đầu tiên','Nam quốc sơn hà tương truyền của Lý Thường Kiệt, được xem là bản tuyên ngôn độc lập đầu tiên của nước ta.'],
+    ['Ngữ văn','lão hạc|chí phèo|tác giả lão hạc|nam cao','Lão Hạc và Chí Phèo là truyện ngắn của nhà văn Nam Cao, viết về số phận người nông dân trước Cách mạng tháng Tám.'],
+    ['Ngữ văn','tắt đèn|ngô tất tố','Tắt đèn là tiểu thuyết của Ngô Tất Tố, trong đó có đoạn trích Tức nước vỡ bờ với nhân vật chị Dậu.'],
+    ['Ngữ văn','chuyện người con gái nam xương|nguyễn dữ|vũ nương','Chuyện người con gái Nam Xương của Nguyễn Dữ, trích Truyền kì mạn lục, kể về số phận oan khuất của Vũ Nương.'],
+    ['Ngữ văn','truyện lục vân tiên|nguyễn đình chiểu','Truyện Lục Vân Tiên là truyện thơ Nôm của Nguyễn Đình Chiểu, nhà thơ yêu nước của Nam Bộ.'],
+    ['Ngữ văn','bánh trôi nước|hồ xuân hương','Bánh trôi nước là bài thơ của Hồ Xuân Hương, được mệnh danh là Bà chúa thơ Nôm.'],
+    ['Ngữ văn','đồng chí|chính hữu','Đồng chí là bài thơ của Chính Hữu, sáng tác năm 1948, ca ngợi tình đồng chí của người lính thời kháng chiến chống Pháp.'],
+    ['Ngữ văn','bài thơ về tiểu đội xe không kính|phạm tiến duật','Bài thơ về tiểu đội xe không kính là của Phạm Tiến Duật, viết về những người lính lái xe trên tuyến đường Trường Sơn.'],
+    ['Ngữ văn','mùa xuân nho nhỏ|thanh hải','Mùa xuân nho nhỏ là bài thơ của Thanh Hải, viết năm 1980, không lâu trước khi nhà thơ qua đời.'],
+    ['Ngữ văn','viếng lăng bác|viễn phương','Viếng lăng Bác là bài thơ của Viễn Phương, viết năm 1976 khi nhà thơ ra thăm lăng Chủ tịch Hồ Chí Minh.'],
+    ['Ngữ văn','làng|kim lân|vợ nhặt','Làng và Vợ nhặt là truyện ngắn của nhà văn Kim Lân. Làng kể về ông Hai yêu làng, yêu nước.'],
+    ['Ngữ văn','chiếc lược ngà|nguyễn quang sáng','Chiếc lược ngà là truyện ngắn của Nguyễn Quang Sáng, kể về tình cha con của ông Sáu và bé Thu trong chiến tranh.'],
+    ['Ngữ văn','lặng lẽ sa pa|nguyễn thành long','Lặng lẽ Sa Pa là truyện ngắn của Nguyễn Thành Long, ca ngợi anh thanh niên làm công tác khí tượng trên đỉnh Yên Sơn.'],
+    ['Ngữ văn','tây tiến|quang dũng','Tây Tiến là bài thơ của Quang Dũng, viết năm 1948 về đoàn quân Tây Tiến.'],
+    ['Ngữ văn','việt bắc|tố hữu','Việt Bắc là bài thơ của Tố Hữu, viết năm 1954 khi Trung ương Đảng và Chính phủ rời chiến khu Việt Bắc về Hà Nội.'],
+    ['Ngữ văn','sóng|xuân quỳnh','Sóng là bài thơ tình nổi tiếng của Xuân Quỳnh, viết năm 1967.'],
+    ['Ngữ văn','người lái đò sông đà|nguyễn tuân','Người lái đò sông Đà là tùy bút của Nguyễn Tuân, miêu tả sông Đà vừa hung bạo vừa trữ tình và người lái đò tài hoa.'],
+    ['Ngữ văn','vợ chồng a phủ|tô hoài','Vợ chồng A Phủ là truyện ngắn của Tô Hoài, kể về Mị và A Phủ ở vùng núi Tây Bắc.'],
+    ['Ngữ văn','so sánh là gì|biện pháp so sánh','So sánh là đối chiếu sự vật này với sự vật khác có nét tương đồng để tăng sức gợi hình, gợi cảm, thường dùng từ như, là, giống như.'],
+    ['Ngữ văn','nhân hóa là gì|biện pháp nhân hóa','Nhân hóa là gọi hoặc tả con vật, đồ vật, cây cối bằng những từ ngữ dùng cho con người, làm chúng trở nên gần gũi, sinh động.'],
+    ['Ngữ văn','ẩn dụ là gì|biện pháp ẩn dụ|hoán dụ là gì|biện pháp hoán dụ','Ẩn dụ là gọi tên sự vật này bằng tên sự vật khác có nét tương đồng. Hoán dụ là gọi tên sự vật bằng tên sự vật khác có quan hệ gần gũi, ví dụ lấy bộ phận để chỉ toàn thể.'],
+    ['Ngữ văn','điệp ngữ là gì|nói quá là gì|nói giảm nói tránh','Điệp ngữ là lặp lại từ ngữ để nhấn mạnh. Nói quá là phóng đại mức độ để gây ấn tượng. Nói giảm nói tránh là cách nói tế nhị để tránh gây cảm giác đau buồn hoặc thô tục.'],
+    ['Ngữ văn','thể thơ lục bát|thơ lục bát','Thơ lục bát gồm các cặp câu sáu chữ và tám chữ xen nhau, là thể thơ truyền thống của dân tộc, ví dụ Truyện Kiều.'],
+    // --- Tiếng Anh ---
+    ['Tiếng Anh','thì hiện tại đơn|present simple','Thì hiện tại đơn diễn tả thói quen, sự thật hiển nhiên. Công thức: chủ ngữ cộng động từ nguyên mẫu, ngôi thứ ba số ít thêm s hoặc es. Ví dụ: She goes to school every day.'],
+    ['Tiếng Anh','thì hiện tại tiếp diễn|present continuous','Thì hiện tại tiếp diễn diễn tả hành động đang xảy ra. Công thức: chủ ngữ cộng am, is, are cộng động từ thêm ing. Ví dụ: I am studying now.'],
+    ['Tiếng Anh','thì quá khứ đơn|past simple','Thì quá khứ đơn diễn tả hành động đã xảy ra và kết thúc trong quá khứ. Động từ có quy tắc thêm ed, bất quy tắc dùng cột hai. Ví dụ: I visited my grandparents yesterday.'],
+    ['Tiếng Anh','thì hiện tại hoàn thành|present perfect','Thì hiện tại hoàn thành: chủ ngữ cộng have hoặc has cộng quá khứ phân từ. Dùng cho hành động đã xảy ra nhưng còn liên quan đến hiện tại. Ví dụ: I have finished my homework.'],
+    ['Tiếng Anh','thì tương lai đơn|future simple|will','Thì tương lai đơn: chủ ngữ cộng will cộng động từ nguyên mẫu, diễn tả quyết định hoặc dự đoán. Ví dụ: I will help you.'],
+    ['Tiếng Anh','câu bị động|passive voice','Câu bị động: chủ ngữ cộng động từ to be chia theo thì cộng quá khứ phân từ, có thể thêm by cộng người thực hiện. Ví dụ: The book was written by Nam.'],
+    ['Tiếng Anh','câu điều kiện|câu điều kiện loại 1|câu điều kiện loại 2|câu điều kiện loại 3','Câu điều kiện loại 1: If hiện tại đơn, will cộng động từ, điều có thể xảy ra. Loại 2: If quá khứ đơn, would cộng động từ, điều không có thật ở hiện tại. Loại 3: If quá khứ hoàn thành, would have cộng quá khứ phân từ, điều không có thật trong quá khứ.'],
+    ['Tiếng Anh','động từ bất quy tắc|bất quy tắc','Một số động từ bất quy tắc thường gặp: go, went, gone; do, did, done; have, had, had; see, saw, seen; eat, ate, eaten; write, wrote, written; take, took, taken; make, made, made.'],
+    // --- Tin học ---
+    ['Tin học','1 byte bằng bao nhiêu bit|byte|kilobyte|đơn vị đo dung lượng','1 byte bằng 8 bit. 1 KB bằng 1024 byte, 1 MB bằng 1024 KB, 1 GB bằng 1024 MB, 1 TB bằng 1024 GB.'],
+    ['Tin học','cpu là gì|bộ xử lý trung tâm','CPU là bộ xử lý trung tâm, được ví như bộ não của máy tính, thực hiện các phép tính và điều khiển hoạt động của máy.'],
+    ['Tin học','ram là gì|rom là gì|bộ nhớ trong','RAM là bộ nhớ tạm, lưu dữ liệu khi máy đang chạy, mất dữ liệu khi tắt máy. ROM là bộ nhớ chỉ đọc, lưu chương trình khởi động, không mất khi tắt máy.'],
+    ['Tin học','phần cứng|phần mềm|phần cứng và phần mềm','Phần cứng là các bộ phận vật lý của máy tính như màn hình, bàn phím, CPU. Phần mềm là các chương trình chạy trên máy như hệ điều hành, Word, trình duyệt.'],
+    ['Tin học','hệ điều hành là gì|hệ điều hành','Hệ điều hành là phần mềm quản lý máy tính và làm cầu nối giữa người dùng với phần cứng, ví dụ Windows, Android, iOS, Linux.'],
+    ['Tin học','thuật toán là gì|thuật toán','Thuật toán là dãy các bước rõ ràng, theo đúng thứ tự, để giải quyết một bài toán. Có thể mô tả thuật toán bằng lời hoặc bằng sơ đồ khối.'],
+    ['Tin học','mật khẩu an toàn|đặt mật khẩu|an toàn trên mạng|lừa đảo qua mạng','Mật khẩu an toàn nên dài từ 12 ký tự, gồm chữ hoa, chữ thường, số và ký hiệu, không dùng ngày sinh. Không chia sẻ mật khẩu và mã OTP cho bất kỳ ai, không bấm vào đường link lạ.'],
+    ['Tin học','python|lệnh print|lập trình python','Python là ngôn ngữ lập trình dễ học. Lệnh print dùng để in ra màn hình, ví dụ print("Xin chào"). Lệnh if để rẽ nhánh, lệnh for và while để lặp.'],
+    // --- An toàn và kỹ năng sống ---
+    ['Kỹ năng sống','phòng chống đuối nước|đuối nước|học bơi|an toàn sông nước','Để phòng đuối nước: học bơi, không tắm sông hay ao hồ một mình, mặc áo phao khi đi đò, ghe. Thấy người đuối nước, hãy hô to gọi người lớn và ném phao hoặc vật nổi, không tự nhảy xuống cứu nếu không biết cách.'],
+    ['Kỹ năng sống','an toàn giao thông|đội mũ bảo hiểm|luật giao thông','Khi đi xe máy và xe đạp điện phải đội mũ bảo hiểm cài quai đúng cách. Đi đúng phần đường, dừng khi gặp đèn đỏ, sang đường ở vạch dành cho người đi bộ. Học sinh chưa đủ tuổi không được điều khiển xe máy.'],
+    ['Kỹ năng sống','phòng cháy chữa cháy|khi có cháy|cháy nhà','Khi có cháy: bình tĩnh, hô to báo mọi người, gọi 114, ngắt điện nếu an toàn. Thoát ra theo lối thoát hiểm, cúi thấp người, dùng khăn ướt bịt mũi. Không đi thang máy.'],
+    ['Kỹ năng sống','bị bắt nạt|bạo lực học đường|bắt nạt trên mạng','Nếu bị bắt nạt, ở trường hay trên mạng, hãy nói ngay với thầy cô, cha mẹ hoặc người lớn bạn tin tưởng. Không im lặng chịu đựng và không đánh trả. Có thể gọi 111, tổng đài bảo vệ trẻ em, miễn phí.'],
+    ['Kỹ năng sống','quyền trẻ em|bổn phận của trẻ em','Trẻ em có quyền được sống, được chăm sóc, được học tập, được vui chơi và được bảo vệ. Trẻ em có bổn phận kính trọng ông bà, cha mẹ, thầy cô, chăm chỉ học tập và giúp đỡ mọi người.'],
+    ['Kỹ năng sống','sơ cứu|bị đứt tay|bị bỏng|sơ cứu vết thương','Bị đứt tay nhẹ: rửa sạch bằng nước, ấn giữ bằng gạc sạch cho cầm máu rồi băng lại. Bị bỏng nhẹ: xả nước mát sạch khoảng 15 đến 20 phút, không bôi kem đánh răng hay nước mắm. Vết thương nặng thì gọi 115.'],
+    ['Kỹ năng sống','quản lý thời gian|lập thời gian biểu|học hiệu quả','Hãy lập thời gian biểu: việc quan trọng làm trước, chia nhỏ bài học, học 25 phút nghỉ 5 phút, tắt điện thoại khi học và ngủ đủ giấc.'],
+    // --- Âm nhạc, Mỹ thuật, Thể dục ---
+    ['Nghệ thuật','quốc ca việt nam|tác giả quốc ca|tiến quân ca','Quốc ca Việt Nam là bài Tiến quân ca, do nhạc sĩ Văn Cao sáng tác năm 1944.'],
+    ['Nghệ thuật','màu cơ bản|ba màu cơ bản|pha màu','Trong hội họa, ba màu cơ bản là đỏ, vàng, lam. Pha đỏ với vàng được cam, vàng với lam được xanh lá, đỏ với lam được tím.'],
+    ['Thể dục','khởi động trước khi tập|tại sao phải khởi động|tập thể dục','Khởi động trước khi tập giúp cơ, khớp mềm dẻo, tim phổi thích nghi, tránh chấn thương. Nên tập thể dục ít nhất 60 phút mỗi ngày với học sinh, uống đủ nước.']
+  ];
+  var KNOW = KNOW_SRC.map(function(r){ return {m:r[0], qs:r[1].split('|').map(function(q){ return {raw:q, tk:kbTokens(q), n:kbNorm(q)}; }), a:r[2]}; });
+  function knowFind(n){
+    var kn = kbNorm(n), kw = kbTokens(n); if(!kw.length) return null;
+    var best = null, bs = 0;
+    KNOW.forEach(function(e){ e.qs.forEach(function(q){
+      if(!q.tk.length) return;
+      var sc;
+      if(kn === q.n) sc = 1;
+      else if((' ' + kn + ' ').indexOf(' ' + q.n + ' ') >= 0) sc = 0.9 + Math.min(0.09, q.tk.length * 0.02); // câu hỏi chứa trọn cụm khóa
+      else { var hit = q.tk.filter(function(w){ return kw.indexOf(w) >= 0; }).length; sc = hit === q.tk.length ? 0.6 + 0.3 * hit / kw.length : 0.5 * hit / q.tk.length * hit / kw.length; }
+      if(sc > bs){ bs = sc; best = e; }
+    }); });
+    return best ? {item:best, sc:bs} : null;
+  }
+  function knowFact(){ var e = KNOW[Math.floor(Math.random() * KNOW.length)]; return e; }
+
   /* ======================= 10. BỘ NHẬN DẠNG CHỦ ĐỀ & ĐIỀU PHỐI HỘI THOẠI ======================= */
   var HELP = 'Mimi tự nhận ra chủ đề câu hỏi và trả lời. Toán học: tính toán, giải phương trình, công thức và tính diện tích, thể tích. Đời sống: thời tiết, giá vàng, tỷ giá, tin tức, âm lịch, ngày lễ. Lớp học: hẹn giờ, gọi học sinh ngẫu nhiên. Ngôn ngữ và quốc gia: dịch, học ngoại ngữ, thủ đô, tiền tệ, văn hóa. Sức khỏe: tập cổ vai gáy, hít thở, giấc ngủ, số khẩn cấp. Giải trí: kể chuyện, chuyện cười, đố vui. Câu hỏi khác, Mimi tự tra Wikipedia.';
 
@@ -1927,7 +2090,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
     ['Ngôn ngữ & Thế giới', 'Dịch 14 thứ tiếng, từ điển Toán Việt – Anh, học câu cơ bản, thông tin 45 quốc gia và văn hóa từng nước.', ['Học tiếng Anh', 'Phân số tiếng Anh là gì?', 'Từ vựng Toán', 'Thủ đô của Úc', 'Văn hóa Nhật Bản', 'Ngôn ngữ phổ biến nhất']],
     ['Sức khỏe & Cảm xúc', 'Tập cổ vai gáy, hít thở thư giãn, giấc ngủ, tư thế ngồi, lắng nghe khi bạn buồn và số điện thoại khẩn cấp.', ['Bài tập cổ vai gáy', 'Bài tập hít thở', 'Mẹo ngủ ngon', 'Số khẩn cấp']],
     ['Giải trí', 'Kể chuyện, chuyện cười, đố vui, điều thú vị và danh ngôn.', ['Kể chuyện', 'Kể chuyện cười', 'Đố vui', 'Điều thú vị', 'Danh ngôn']],
-    ['Kiến thức & Tra cứu', 'Hỏi bất cứ điều gì, Mimi tự tìm trên Wikipedia tiếng Việt và chỉ trả lời khi tìm được bài phù hợp.', ['Trái Đất là gì?', 'Ai phát minh ra bóng đèn?', 'Quang hợp']],
+    ['Kiến thức & Tra cứu', 'Sổ tay kiến thức các môn Lý, Hóa, Sinh, Sử, Địa, Văn, Anh, Tin, Kỹ năng sống dùng được không cần mạng. Câu khác Mimi tự tìm trên Wikipedia tiếng Việt.', ['Định luật Ôm', 'Người có bao nhiêu nhiễm sắc thể?', 'Chiến thắng Điện Biên Phủ', 'Tác giả Truyện Kiều', 'Câu bị động', 'Phòng chống đuối nước', 'Hỏi thêm môn Vật lý']],
     ['An toàn & Hệ thống', 'Quyền riêng tư, giới hạn của Mimi và cách gọi trợ giúp khẩn cấp.', ['Bạn có ghi âm không?', 'Bạn có biết hết mọi thứ không?', 'Số khẩn cấp']]
   ];
   HELP = 'Mimi tự nhận ra chủ đề và trả lời theo 9 nhóm: ' + MENUS.map(function(m){ return m[0]; }).join(', ') + '. Bạn nói "menu kiến thức" để xem từng nhóm, hoặc cứ hỏi tự nhiên nhé.';
@@ -1989,6 +2152,8 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
       T2('taught', 'Thầy cô dạy', function(c){ var f = kbFind(c.n); if(!f) return 0; return f.sc >= 0.99 ? 48 : f.sc >= 0.75 ? 44 : f.sc >= 0.6 ? 23 : 0; },
         function(c){ var f = kbFind(c.n); return f ? say(f.item.a, null, 'explain') : null; }),
       T2('quiz', 'Đố bài', function(c){ return c.h(/\b(do bai|on tap|lam bai tap|cau hoi on tap|kiem tra bai|do cau|do \d+ cau|cho cau hoi|kiem tra kien thuc|do bai tiep)\b/) ? 36 : 0; }, function(c){ return quizStart(c.n); }),
+      T2('callname0', 'Gọi tên', function(c){ return !curClass() && c.h(/\b(goi ten|goi mot ban|goi ban khac|moi mot ban|goi ai)\b/) ? 33 : 0; },
+        function(){ return say('Thầy cô chưa nạp danh sách lớp nên Mimi chưa biết tên các bạn. Vào mục Lớp học của tôi, phần Học sinh để nạp nhé. Trong lúc chờ, Mimi gọi theo số được: nói "gọi học sinh từ 1 đến 40".', null, 'explain', ['Gọi học sinh từ 1 đến 40']); }),
       T2('callname', 'Gọi tên', function(c){ return curClass() && c.h(/\b(goi ten|goi mot ban|goi ban khac|goi hoc sinh|moi mot ban|goi ngau nhien|goi ai)\b/) && !c.h(/\btu \d+ (den|toi) \d+\b/) ? 33 : 0; }, function(c){ return callStudent(c.n); }),
       T2('groups', 'Chia nhóm', function(c){ return curClass() && (c.h(/\bchia\b.*\bnhom\b/) || c.h(/^chia lai$/)) ? 33 : 0; }, function(c){ return groups(c.n); }),
       T2('setclass', 'Lớp hiện tại', function(c){ return c.h(/\b(chon lop|chuyen sang lop|doi sang lop|day lop)\b/) && findClassIn(c.n) ? 34 : (c.h(/\b(lop hien tai|dang chon lop)\b/) ? 34 : 0); },
@@ -2035,12 +2200,25 @@ input[type=text]{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--ink)
       T2('fact', 'Điều thú vị', function(c){ return c.h(/\b(su that thu vi|dieu thu vi|kien thuc vui|fun fact)\b/) ? 28 : 0; }, function(){ return say('Bạn có biết: ' + rnd(FACTS)); }, 'surprise', ['Nữa đi'])
     ]),
     group('Kiến thức & Tra cứu', [
+      T2('knowsub', 'Sổ tay', function(c){ return /^(hoi them mon|kien thuc mon|cho biet them ve mon|ke ve mon)\s+/.test(c.n) ? 40 : 0; },
+        function(c){ var sub = c.n.replace(/^(hoi them mon|kien thuc mon|cho biet them ve mon|ke ve mon)\s+/, ''); var l = KNOW.filter(function(e){ return norm(e.m) === sub; }); if(!l.length) return null;
+          var e = rnd(l), r = say(e.a, null, 'explain', ['Hỏi thêm môn ' + e.m, 'Menu kiến thức']); r.topic = 'Kiến thức › ' + e.m; return r; }),
+      T2('know', 'Sổ tay', function(c){ var f = knowFind(c.n); if(!f) return 0; return f.sc >= 0.9 ? 33 : f.sc >= 0.75 ? 28 : f.sc >= 0.6 ? 18 : 0; },
+        function(c){ var f = knowFind(c.n); if(!f) return null; var r = say(f.item.a, null, 'explain', ['Hỏi thêm môn ' + f.item.m, 'Điều thú vị', 'Menu kiến thức']); r.topic = 'Kiến thức › ' + f.item.m; return r; }),
       T2('wiki', 'Wikipedia', function(c){ var w = wikiTopic(c.t, c.n); return w && w.length >= 2 ? 12 : 0; }, function(c){ return wiki(wikiTopic(c.t, c.n)); }, 'explain')
     ])
   );
   function label(tp){ if(tp.id === 'menu') return 'Menu kiến thức'; if(tp.id === 'help') return 'Hướng dẫn'; var g = G[tp.id]; return g && g !== tp.name ? g + ' › ' + tp.name : tp.name; }
 
-  function tag(pr, tp, c){ return pr.then(function(r){ if(!r){ var bb = root.MimiBrain && root.MimiBrain.respond(c.t); r = bb && !UNKNOWN_RE.test(bb.show) ? bb : say(UNSURE, null, 'shrug', ['Menu kiến thức']); }
+  var ASKMORE = ['Bạn còn muốn hỏi gì nữa không?', 'Bạn hiểu rồi chứ? Cần mình giải thích thêm thì cứ hỏi nhé.', 'Hay quá phải không? Bạn muốn biết thêm điều gì nữa?', 'Mình nói vậy bạn thấy dễ hiểu không?'];
+  var KNOWISH = {know:1, wiki:1, formula:1, grade:1, langinfo:1, country:1, dict:1, deriv:1, antider:1, integral:1, solve:1, system2:1, ineq:1, stats:1, shape:1};
+  function friendly(r, tp){
+    if(!r || !r.parts || !r.parts.length || !KNOWISH[tp.id] || r.act === 'shrug') return r;
+    if(Math.random() < 0.4){ var q = rnd(ASKMORE); if(CTX.name) q = CTX.name + ' ơi, ' + q.charAt(0).toLowerCase() + q.slice(1);
+      r.parts = r.parts.concat([{text:q, lang:'vi'}]); r.show = r.show + '\n' + q; }
+    return r;
+  }
+  function tag(pr, tp, c){ return pr.then(function(r){ r = friendly(r, tp); if(!r){ var bb = root.MimiBrain && root.MimiBrain.respond(c.t); r = bb && !UNKNOWN_RE.test(bb.show) ? bb : say(UNSURE, null, 'shrug', ['Menu kiến thức']); }
     if(r){ r.topic = r.topic || label(tp); if(!r.act) r.act = tp.act || null; if(!r.follow) r.follow = tp.follow || null; remember(tp.id, c, r); } return r; }); }
   function classify(raw){
     var t = String(raw || '').trim(), n = norm(t).replace(/^(mimi oi|oi mimi|ne mimi)\s+/, '') || norm(t), R = lower(t);
