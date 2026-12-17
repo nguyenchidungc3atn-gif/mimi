@@ -184,12 +184,14 @@ body.ovon{overflow:hidden}
 .yb button{min-width:52px;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:1.15rem;cursor:pointer}.yb button.on{border-color:var(--a);background:var(--a);color:#fff}
 .csph{font-weight:800;color:var(--a);font-size:1.05rem}.csdg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}.csdg span{min-width:30px;font-weight:700;color:var(--muted)}
 .csdiem label{display:flex;flex-direction:column;align-items:center;font-size:.85rem}.csdiem input{width:4.2em}
+.umbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.umbtns input,#p-um input[type=text],#p-um input[type=password]{font:inherit;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:4px 10px;min-width:0;width:100%}
+#p-um .rowb input[type=password]{flex:1;width:auto}#umlist li .ub{display:flex;gap:6px;flex:none}#umlist li button{border:0;background:var(--st1);border-radius:999px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer;min-height:36px}
 </style>
 </head>
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.11</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.12</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -222,6 +224,7 @@ body.ovon{overflow:hidden}
           <button type="button" class="tab" data-p="p-tkb">Thời khóa biểu</button>
           <button type="button" class="tab" data-p="p-dd">Điểm danh</button>
           <button type="button" class="tab" data-p="p-cs">Luyện Casio</button>
+          <button type="button" class="tab" data-p="p-um">Menu của thầy</button>
           <button type="button" class="tab" data-p="p-bk">Sao lưu</button>
         </div>
         <section class="pane" id="p-kb">
@@ -295,6 +298,22 @@ body.ovon{overflow:hidden}
             <div class="rowb"><label class="btn ghost file">Nạp đề<input type="file" id="csfile" accept="*/*"></label><button class="btn ghost" id="cstpl" type="button">Tải file mẫu</button></div>
             <p class="live">Sửa cách bấm phím, xác nhận đã bấm thử trên máy: mở một bài, bấm "Gợi ý bấm phím".</p>
           </details>
+        </section>
+        <section class="pane" id="p-um" hidden>
+          <p class="live">Tạo nhóm menu riêng: mỗi nhóm có lời giới thiệu và tối đa 8 nút gợi ý (câu Mimi hiểu được, ví dụ "KTCK1", "Đố bài 3", câu thầy đã dạy). Nhóm hiện trong "Menu kiến thức".</p>
+          <div id="umpinnew" hidden><div class="rowb"><input type="password" inputmode="numeric" maxlength="4" id="umpa" placeholder="Tạo PIN 4 số"><input type="password" inputmode="numeric" maxlength="4" id="umpb" placeholder="Nhập lại PIN"><button class="btn" id="umpset" type="button">Tạo PIN</button></div></div>
+          <div id="umpinin" hidden><div class="rowb"><input type="password" inputmode="numeric" maxlength="4" id="umpin" placeholder="PIN của thầy"><button class="btn" id="umopen" type="button">Mở khóa</button></div></div>
+          <div id="umed" hidden>
+            <input type="text" id="umname" placeholder="Tên nhóm, VD: Ôn tập Toán 10">
+            <input type="text" id="umdesc" placeholder="Lời giới thiệu (không bắt buộc)">
+            <div class="umbtns"><input type="text" id="umb1" placeholder="Nút 1"><input type="text" id="umb2" placeholder="Nút 2"><input type="text" id="umb3" placeholder="Nút 3"><input type="text" id="umb4" placeholder="Nút 4"><input type="text" id="umb5" placeholder="Nút 5"><input type="text" id="umb6" placeholder="Nút 6"><input type="text" id="umb7" placeholder="Nút 7"><input type="text" id="umb8" placeholder="Nút 8"></div>
+            <div class="rowb"><button class="btn" id="umsave" type="button">Lưu nhóm</button><button class="btn ghost" id="umnew" type="button">Làm mới</button></div>
+            <div class="rowb"><button class="btn ghost" id="umexp" type="button">Xuất menu ra file</button><label class="btn ghost file">Nạp menu từ file<input type="file" id="umfile" accept="*/*"></label></div>
+            <div class="rowb"><input type="password" inputmode="numeric" maxlength="4" id="umold" placeholder="PIN cũ"><input type="password" inputmode="numeric" maxlength="4" id="umnewp" placeholder="PIN mới"></div>
+            <div class="rowb"><button class="btn ghost" id="umchg" type="button">Đổi PIN</button><button class="btn ghost" id="umlock" type="button">Khóa lại</button></div>
+          </div>
+          <p class="live" id="uminfo"></p>
+          <ul class="mini" id="umlist"></ul>
         </section>
         <section class="pane" id="p-bk" hidden>
           <p class="live">Lưu toàn bộ câu đã dạy, ngân hàng câu hỏi, danh sách lớp và thời khóa biểu ra một file, để chép sang máy khác.</p>
@@ -1445,10 +1464,35 @@ body.ovon{overflow:hidden}
     ['An toàn & Hệ thống', 'Quyền riêng tư, giới hạn của Mimi và số điện thoại khẩn cấp.', ['Bạn có ghi âm không?', 'Bạn có biết hết mọi thứ không?', 'Số khẩn cấp']],
     ['Kiến thức ngôn ngữ thế giới', 'Ngữ hệ, ngôn ngữ phổ biến, ngôn ngữ Liên Hợp Quốc, các nước đa ngôn ngữ.', ['Có bao nhiêu ngôn ngữ trên thế giới?', 'Ngôn ngữ phổ biến nhất', 'Ngôn ngữ của Liên Hợp Quốc', 'Nước nào đa ngôn ngữ?']]
   ];
+  /* ---- Menu của thầy: nhóm menu thầy tự tạo (tên, lời giới thiệu, tối đa 8 nút) ---- */
+  function umAll(){ var l = loadJ('mimi_menu_user', []); return Array.isArray(l) ? l.filter(function(g){ return g && g.name && Array.isArray(g.btns); }) : []; }
+  function umClean(g){ var b = (g.btns || []).map(function(x){ return String(x || '').trim(); }).filter(Boolean).slice(0, 8); return {name:String(g.name || '').trim(), desc:String(g.desc || '').trim(), btns:b}; }
+  function umCheck(g, old){
+    if(!g.name) return 'Tên nhóm không được để trống.'; if(!g.btns.length) return 'Nhóm cần ít nhất 1 nút gợi ý.';
+    var k = norm(g.name); if(MENUS.some(function(m){ return norm(m[0]) === k; })) return 'Tên "' + g.name + '" trùng nhóm có sẵn của Mimi. Thầy chọn tên khác.';
+    if(umAll().some(function(u){ return norm(u.name) === k && norm(u.name) !== norm(old || ''); })) return 'Đã có nhóm "' + g.name + '" trong Menu của thầy.';
+    return '';
+  }
+  function umPut(g, old){ g = umClean(g); var e = umCheck(g, old); if(e) return {err:e}; var l = umAll(), i = -1; l.forEach(function(u, j){ if(old && norm(u.name) === norm(old)) i = j; }); if(i >= 0) l[i] = g; else l.push(g); saveJ('mimi_menu_user', l); return {ok:true, g:g}; }
+  function umDel(name){ var l = umAll(), k = norm(name), m = l.filter(function(u){ return norm(u.name) !== k; }); saveJ('mimi_menu_user', m); return m.length !== l.length; }
+  function umExport(){ return JSON.stringify({mimiMenu:1, groups:umAll()}, null, 1); }
+  function umImport(t){
+    var o; try { o = JSON.parse(String(t || '').replace(/^\ufeff/, '')); } catch(e){ return {err:'File không đúng định dạng menu của Mimi.'}; }
+    var gs = o && o.mimiMenu && Array.isArray(o.groups) ? o.groups.map(umClean).filter(function(g){ return g.name && g.btns.length && !MENUS.some(function(m){ return norm(m[0]) === norm(g.name); }); }) : null;
+    if(!gs || !gs.length) return {err:'File không đúng định dạng menu của Mimi, hoặc không có nhóm nào dùng được.'};
+    var l = umAll(), rp = 0; gs.forEach(function(g){ var i = -1; l.forEach(function(u, j){ if(norm(u.name) === norm(g.name)) i = j; }); if(i >= 0){ l[i] = g; rp++; } else l.push(g); });
+    saveJ('mimi_menu_user', l); return {ok:true, n:gs.length, replaced:rp};
+  }
+  function pinHash(p){ var h = 2166136261, t = 'mimi-an-thanh-3:' + p; for(var i=0;i<t.length;i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return 'h' + h.toString(36); }
+  function pinHas(){ return !!loadJ('mimi_pin', null); }
+  function pinSet(p){ if(!/^\d{4}$/.test(String(p || ''))) return false; return saveJ('mimi_pin', pinHash(p)); }
+  function pinCheck(p){ var h = loadJ('mimi_pin', null); return !!h && h === pinHash(String(p || '')); }
+  function allMenus(){ return MENUS.concat(umAll().map(function(u){ return [u.name, u.desc || ('Nhóm do thầy cô tạo: ' + u.name + '.'), u.btns]; })); }
   function menu(n, h){
+    var MM = allMenus();
     if(h(/^(menu|danh muc|muc luc)( kien thuc)?$|\b(menu kien thuc|he thong menu|mo menu|xem menu)\b/))
-      return say('Mimi có ' + MENUS.length + ' nhóm kiến thức: ' + MENUS.map(function(m){ return m[0]; }).join(', ') + '. Bạn chọn một nhóm nhé.', null, 'wave', MENUS.map(function(m){ return m[0]; }));
-    for(var i=0;i<MENUS.length;i++){ if(n === norm(MENUS[i][0])) return say(MENUS[i][1] + ' Thử hỏi: ' + MENUS[i][2].join(', ') + '.', null, 'explain', MENUS[i][2].concat(['Menu kiến thức'])); }
+      return say('Mimi có ' + MM.length + ' nhóm kiến thức: ' + MM.map(function(m){ return m[0]; }).join(', ') + '. Bạn chọn một nhóm nhé.', null, 'wave', MM.map(function(m){ return m[0]; }));
+    for(var i=0;i<MM.length;i++){ if(n === norm(MM[i][0])) return say(MM[i][1] + ' Thử hỏi: ' + MM[i][2].join(', ') + '.', null, 'explain', MM[i][2].concat(['Menu kiến thức'])); }
     return null;
   }
   function system(n, h){
@@ -2653,9 +2697,10 @@ body.ovon{overflow:hidden}
       cardCode:cardCode, attGet:attGet, attSetStart:attSetStart, attAutoClose:attAutoClose, attScan:attScan, attSetRec:attSetRec, attState:attState, attHistory:attHistory, attXlsx:attXlsx, attAbsent:attAbsent,
       CS_DANG:CS_DANG, CS_MAY:CS_MAY, csTeam:csTeam, saveTeam:function(l){ return saveJ('mimi_cs_team', l); }, csBank:csBank, csSetKeys:csSetKeys, csVerify:csVerify, csCheck:csCheck, csAnsText:csAnsText,
       csRecord:csRecord, csSummary:csSummary, CS_DANG_THPT:CS_DANG_THPT, csDangName:csDangName, csDangKey:csDangKey, csDiem:csDiem, csSaveDiem:csSaveDiem, csDeList:csDeList, csPickDe:csPickDe, csScoreSo:csScoreSo, csXlsx:csXlsx, csTplXlsx:csTplXlsx, csParse:csParse, csAdd:csAdd, csPick:csPick,
+      umAll:umAll, umPut:umPut, umDel:umDel, umExport:umExport, umImport:umImport, pinHas:pinHas, pinSet:pinSet, pinCheck:pinCheck,
       remindDue:remindDue, remindPlan:remindPlan, nextLesson:nextLesson, sessionAns:sessionAns};
     for(var k in E) root.MimiClass[k] = E[k];
-    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
+    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
     root.MimiClass.backup = function(){ var o = JSON.parse(b0()); EXTK.forEach(function(k){ o[k] = loadJ(k, null); }); return JSON.stringify(o); };
     root.MimiClass.restore = function(t){ var ok = r0(t), o = JSON.parse(t); EXTK.forEach(function(k){ if(o[k] != null) saveJ(k, o[k]); }); return ok; };
   })();
@@ -2834,7 +2879,7 @@ body.ovon{overflow:hidden}
       T2('crisis', 'An toàn', function(c){ return (c.acc ? c.r(/tự tử|tự sát|muốn chết|không muốn sống|tự làm hại|tự hại bản thân|kết thúc cuộc đời/) : c.h(/\b(tu sat|muon chet|khong muon song|muon tu tu|dinh tu tu|nghi den tu tu|tu lam hai)\b/)) ? 100 : 0; },
         function(){ return say(CRISIS, null, 'empathy'); }),
       T2('hotline', 'Số khẩn cấp', function(c){ return c.h(/\b(so khan cap|so cap cuu|goi cap cuu|hotline|so dien thoai khan cap|bao chay|goi cong an|so cuu hoa)\b/) ? 40 : 0; }, function(){ return say(HOTLINE, null, 'explain'); }),
-      T2('menu', 'Menu', function(c){ return menu(c.n, c.h) ? 35 : 0; }, function(c){ return menu(c.n, c.h); }),
+      T2('menu', 'Menu', function(c){ return menu(c.n, c.h) ? (allMenus().some(function(m){ return norm(m[0]) === c.n; }) ? 50 : 35) : 0; }, function(c){ return menu(c.n, c.h); }),
       T2('help', 'Hướng dẫn', function(c){ return c.h(/\b(ban lam duoc gi|ban biet lam gi|ban giup duoc gi|chuc nang|huong dan su dung|mimi biet gi)\b/) ? 30 : 0; }, function(){ return say(HELP); }, 'wave', MENUS.map(function(m){ return m[0]; })),
       T2('system', 'Hệ thống', function(c){ return c.h(/\b(ghi am|luu giong|luu du lieu|thu am|bao mat|quyen rieng tu|biet het|biet moi thu|tin duoc khong)\b/) ? 30 : 0; }, function(c){ return system(c.n, c.h); })
     ]),
@@ -15188,6 +15233,40 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     window.__mimiUI = function(k){ if(k === 'dd') openPane('p-dd'); else if(k === 'cs') openPane('p-cs'); else if(k === 'set'){ var o = $$('#optbox'); if(o){ o.open = true; o.scrollIntoView({behavior:'smooth'}); } } };
     document.querySelectorAll('#mycls .tab').forEach(function(t){ t.addEventListener('click', function(){ if(t.dataset.p === 'p-dd'){ ddFill(); ddDraw(); } if(t.dataset.p === 'p-cs') csFill(); }); });
     ddFill(); csFill();
+
+
+    /* ---------- Menu của thầy ---------- */
+    var UM = {open:false, edit:null, t:0};
+    function umTouch(){ UM.t = Date.now(); }
+    function umDraw(){
+      var has = C.pinHas(); $$('#umpinnew').hidden = has || UM.open; $$('#umpinin').hidden = !has || UM.open; $$('#umed').hidden = !UM.open;
+      var ul = $$('#umlist'), l = C.umAll(); ul.innerHTML = '';
+      if(!l.length){ ul.append(li('Chưa có nhóm nào.')); }
+      l.forEach(function(g){ var e = document.createElement('li'), sp = document.createElement('span'); sp.textContent = g.name + ' (' + g.btns.length + ' nút)'; e.append(sp);
+        if(UM.open){ var bx = document.createElement('span'); bx.className = 'ub'; var be = document.createElement('button'), bd = document.createElement('button'); be.type = bd.type = 'button'; be.textContent = 'Sửa'; bd.textContent = 'Xóa';
+          be.onclick = function(){ umTouch(); UM.edit = g.name; $$('#umname').value = g.name; $$('#umdesc').value = g.desc || ''; for(var i=1;i<=8;i++) $$('#umb' + i).value = g.btns[i - 1] || ''; note('#uminfo', 'Đang sửa nhóm "' + g.name + '".'); };
+          bd.onclick = function(){ umTouch(); if(!confirm('Xóa nhóm "' + g.name + '"?')) return; C.umDel(g.name); if(UM.edit === g.name) umClear(); note('#uminfo', 'Đã xóa nhóm "' + g.name + '".'); umDraw(); };
+          bx.append(be, bd); e.append(bx); }
+        ul.append(e); });
+    }
+    function umClear(){ UM.edit = null; ['#umname', '#umdesc'].forEach(function(x){ $$(x).value = ''; }); for(var i=1;i<=8;i++) $$('#umb' + i).value = ''; }
+    $$('#umpset').onclick = function(){ var a = $$('#umpa').value.trim(), b = $$('#umpb').value.trim();
+      if(!/^\d{4}$/.test(a)){ note('#uminfo', 'PIN phải gồm đúng 4 chữ số.'); return; } if(a !== b){ note('#uminfo', 'Hai lần nhập PIN không khớp.'); return; }
+      C.pinSet(a); UM.open = true; umTouch(); $$('#umpa').value = $$('#umpb').value = ''; note('#uminfo', 'Đã tạo PIN. Thầy nhớ PIN này để sửa menu lần sau.'); umDraw(); };
+    $$('#umopen').onclick = function(){ var p = $$('#umpin').value.trim(); $$('#umpin').value = '';
+      if(!C.pinCheck(p)){ note('#uminfo', 'PIN không đúng.'); return; } UM.open = true; umTouch(); note('#uminfo', 'Đã mở khóa. Mimi tự khóa lại sau 10 phút không thao tác.'); umDraw(); };
+    $$('#umpin').onkeydown = function(e){ if(e.key === 'Enter') $$('#umopen').click(); };
+    $$('#umsave').onclick = function(){ if(!UM.open) return; umTouch(); var g = {name:$$('#umname').value, desc:$$('#umdesc').value, btns:[]}; for(var i=1;i<=8;i++) g.btns.push($$('#umb' + i).value);
+      var r = C.umPut(g, UM.edit); if(r.err){ note('#uminfo', r.err); return; } note('#uminfo', (UM.edit ? 'Đã cập nhật' : 'Đã thêm') + ' nhóm "' + r.g.name + '" với ' + r.g.btns.length + ' nút. Nói "Menu kiến thức" để xem.'); umClear(); umDraw(); };
+    $$('#umnew').onclick = function(){ umTouch(); umClear(); note('#uminfo', ''); };
+    $$('#umexp').onclick = function(){ umTouch(); if(!C.umAll().length){ alert('Chưa có nhóm nào để xuất.'); return; } saveOut('Menu-cua-thay.json', C.umExport()); };
+    onFile('#umfile', function(t){ if(!UM.open) return; umTouch(); var r = C.umImport(t); if(r.err){ note('#uminfo', r.err + ' Menu hiện tại giữ nguyên.'); return; } note('#uminfo', 'Đã nạp ' + r.n + ' nhóm' + (r.replaced ? ' (thay ' + r.replaced + ' nhóm trùng tên)' : '') + '.'); umDraw(); });
+    $$('#umchg').onclick = function(){ umTouch(); var o = $$('#umold').value.trim(), n2 = $$('#umnewp').value.trim(); $$('#umold').value = $$('#umnewp').value = '';
+      if(!C.pinCheck(o)){ note('#uminfo', 'PIN cũ không đúng.'); return; } if(!/^\d{4}$/.test(n2)){ note('#uminfo', 'PIN mới phải gồm đúng 4 chữ số.'); return; } C.pinSet(n2); note('#uminfo', 'Đã đổi PIN.'); };
+    $$('#umlock').onclick = function(){ UM.open = false; umClear(); note('#uminfo', 'Đã khóa.'); umDraw(); };
+    setInterval(function(){ if(UM.open && Date.now() - UM.t > 10 * 60000){ UM.open = false; umClear(); note('#uminfo', 'Đã tự khóa sau 10 phút không thao tác.'); umDraw(); } }, 15000);
+    document.querySelectorAll('#mycls .tab').forEach(function(t){ t.addEventListener('click', function(){ if(t.dataset.p === 'p-um') umDraw(); }); });
+    umDraw();
 
     // Sao lưu
     $$('#bkout').onclick = function(){ var data = C.backup(), name = 'Mimi-sao-luu-' + new Date().toISOString().slice(0, 10) + '.json';
