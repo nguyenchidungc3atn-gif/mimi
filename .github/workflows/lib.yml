@@ -1,0 +1,21 @@
+name: Lay thu vien jsQR
+on:
+  push:
+    branches: [lib-run]
+permissions:
+  contents: write
+jobs:
+  lib:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: |
+          mkdir /tmp/w && cd /tmp/w
+          npm pack jsqr@1.4.0
+          tar xzf jsqr-1.4.0.tgz
+          mkdir /tmp/o && cp package/dist/jsQR.js /tmp/o/ && cp package/LICENSE /tmp/o/LICENSE.txt && cp package/package.json /tmp/o/
+          sha256sum /tmp/o/jsQR.js > /tmp/o/sha256.txt
+          cd /tmp/o && git init -q -b lib && git config user.name a && git config user.email a@a && git add . && git commit -qm jsqr
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" lib
