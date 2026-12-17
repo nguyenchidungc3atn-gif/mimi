@@ -189,7 +189,7 @@ body.ovon{overflow:hidden}
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.10</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.11</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -1888,6 +1888,7 @@ body.ovon{overflow:hidden}
 
   /* 11.3 Ngân hàng câu hỏi (mẫu nhập kho: Bài N. / Câu k (NB). / A. B. C. D. / Đáp án: …) */
   function bankAll(){ return loadJ('mimi_bank', []); }
+  (function(){ try { var b = loadJ('mimi_bank', []), k = b.filter(function(q){ return !(String(q.bai) === '99' && /^ôn cki toán 9$/i.test(String(q.baiT || '').trim())); }); if(k.length !== b.length) saveJ('mimi_bank', k); } catch(e){} })();
   function bankParse(text){
     var qs = [], cur = null, bai = '', baiT = '', lastAns = false;
     function push(){ if(cur && cur.stem){ if(cur.items.length && !cur.dsAns && cur.type !== 'tl') cur.type = 'tl'; qs.push(cur); } cur = null; }
@@ -1920,6 +1921,16 @@ body.ovon{overflow:hidden}
   }
   var QZ = null; // phiên đố bài đang chạy
   var LETTER = {a:'A', be:'B', bo:'B', b:'B', xe:'C', co:'C', c:'C', se:'C', de:'D', do:'D', d:'D'};
+  /* ---- Đề ôn tập cài sẵn, hỏi theo thứ tự (KTCK1 = Ôn CKI Toán 9) ---- */
+  var KT_SETS = {KTCK1:{name:'Ôn CKI Toán 9', menu:'Cuối kì 1 Toán 9', qs:[{"bai": "", "no": 1, "muc": "NB", "stem": "Căn bậc hai số học của 49 là", "opts": ["7", "−7", "±7", "24,5"], "items": [], "type": "tn", "ans": "A"}, {"bai": "", "no": 2, "muc": "NB", "stem": "Giá trị của ∛(−27) là", "opts": ["3", "9", "−3", "Không xác định"], "items": [], "type": "tn", "ans": "C"}, {"bai": "", "no": 3, "muc": "TH", "stem": "Giá trị của biểu thức √((1 − √(2))²) là", "opts": ["1 − √(2)", "√(2) − 1", "1 + √(2)", "−1 − √(2)"], "items": [], "type": "tn", "ans": "B"}, {"bai": "", "no": 4, "muc": "TH", "stem": "Giá trị của biểu thức √(12) · √(3) − ∛64 là", "opts": ["10", "−2", "6", "2"], "items": [], "type": "tn", "ans": "D"}, {"bai": "", "no": 5, "muc": "NB", "stem": "Điều kiện xác định của biểu thức √(x − 3) là", "opts": ["x > 3", "x ≤ 3", "x ≥ 3", "x < 3"], "items": [], "type": "tn", "ans": "C"}, {"bai": "", "no": 6, "muc": "NB", "stem": "Với a < 0, biểu thức √(a²) bằng", "opts": ["−a", "a", "±a", "a²"], "items": [], "type": "tn", "ans": "A"}, {"bai": "", "no": 7, "muc": "NB", "stem": "Với A ≥ 0, B > 0, biểu thức √(A/(B)) bằng", "opts": ["A/(B)", "(√(A))/(B)", "A/(√(B))", "(√(A))/(√(B))"], "items": [], "type": "tn", "ans": "D"}, {"bai": "", "no": 8, "muc": "NB", "stem": "Phương trình nào sau đây là phương trình bậc nhất hai ẩn?", "opts": ["x² + y = 1", "2x − 3y = 5", "0x + 0y = 3", "xy = 4"], "items": [], "type": "tn", "ans": "B"}, {"bai": "", "no": 9, "muc": "NB", "stem": "Cặp số nào sau đây là một nghiệm của phương trình x + 2y = 5?", "opts": ["(1; 2)", "(2; 1)", "(5; 1)", "(3; 2)"], "items": [], "type": "tn", "ans": "A"}, {"bai": "", "no": 10, "muc": "NB", "stem": "Hệ phương trình nào sau đây là hệ hai phương trình bậc nhất hai ẩn?", "opts": ["{x² + y = 1; x − y = 2}", "{xy = 2; x + y = 3}", "{2x + y = 3; x − 3y = 1}", "{x + y² = 0; x = 1}"], "items": [], "type": "tn", "ans": "C"}, {"bai": "", "no": 11, "muc": "TH", "stem": "Nghiệm của hệ phương trình {x + y = 5; x − y = 1} là", "opts": ["(2; 3)", "(4; 1)", "(3; −2)", "(3; 2)"], "items": [], "type": "tn", "ans": "D"}, {"bai": "", "no": 12, "muc": "TH", "stem": "Nghiệm của hệ phương trình {2x + y = 7; x − y = 2} là", "opts": ["(2; 3)", "(3; 1)", "(1; 5)", "(3; −1)"], "items": [], "type": "tn", "ans": "B"}, {"bai": "", "no": 13, "muc": "TH", "stem": "Trên mặt phẳng tọa độ Oxy, tập nghiệm của phương trình 3x − y = 2 được biểu diễn bởi đường thẳng", "opts": ["y = −3x + 2", "y = 3x + 2", "y = 3x − 2", "y = 2x − 3"], "items": [], "type": "tn", "ans": "C"}, {"bai": "", "no": 14, "muc": "NB", "stem": "Bất phương trình nào sau đây là bất phương trình bậc nhất một ẩn?", "opts": ["2x − 5 > 0", "0x + 3 > 0", "x² − 1 < 0", "1/(x) + 2 ≥ 0"], "items": [], "type": "tn", "ans": "A"}, {"bai": "", "no": 15, "muc": "NB", "stem": "Cho a > b. Khẳng định nào sau đây đúng?", "opts": ["a − 3 < b − 3", "−2a > −2b", "3a < 3b", "a + 2 > b + 2"], "items": [], "type": "tn", "ans": "D"}, {"bai": "", "no": 16, "muc": "NB", "stem": "Cho tam giác ABC vuông tại A. Khi đó sin B bằng", "opts": ["AB/(BC)", "AC/(BC)", "AC/(AB)", "AB/(AC)"], "items": [], "type": "tn", "ans": "B"}, {"bai": "", "no": 17, "muc": "NB", "stem": "Giá trị của tan 45° là", "opts": ["1", "√(3)", "(√(3))/(3)", "(√(2))/(2)"], "items": [], "type": "tn", "ans": "A"}, {"bai": "", "no": 18, "muc": "NB", "stem": "Cho α là góc nhọn. Khi đó cos α bằng", "opts": ["sin α", "tan(90° − α)", "sin(90° − α)", "cos(90° − α)"], "items": [], "type": "tn", "ans": "C"}, {"bai": "", "no": 19, "muc": "NB", "stem": "Cho đường tròn (O; 5 cm) và điểm M với OM = 3 cm. Khi đó", "opts": ["M nằm ngoài đường tròn", "M nằm trên đường tròn", "M là tâm của đường tròn", "M nằm bên trong đường tròn"], "items": [], "type": "tn", "ans": "D"}, {"bai": "", "no": 20, "muc": "NB", "stem": "Cho hai đường tròn (O; 3 cm) và (O′; 5 cm) có OO′ = 8 cm. Vị trí tương đối của hai đường tròn là", "opts": ["Cắt nhau", "Tiếp xúc ngoài", "Tiếp xúc trong", "Ở ngoài nhau"], "items": [], "type": "tn", "ans": "B"}, {"bai": "", "no": 21, "muc": "TH", "stem": "Cho bất phương trình 2x − 6 ≥ 0 (1).", "opts": [], "items": ["(1) là bất phương trình bậc nhất một ẩn.", "x = 2 là một nghiệm của (1).", "Tập nghiệm của (1) là x ≥ 3.", "Bạn An có 200 nghìn đồng, mua một hộp bút giá 40 nghìn đồng và một số quyển vở giá 12 nghìn đồng mỗi quyển. Bạn An mua được tối đa 14 quyển vở."], "type": "ds", "ans": "", "dsAns": [true, false, true, false]}, {"bai": "", "no": 22, "muc": "TH", "stem": "Cho tam giác ABC vuông tại A có AB = 6 cm, AC = 8 cm.", "opts": [], "items": ["BC = 10 cm.", "sin B = (3)/(5).", "tan C = (3)/(4).", "Một chiếc thang dài 4 m đặt tựa vào tường, thang tạo với mặt đất một góc 65°. Khoảng cách từ chân thang đến tường xấp xỉ 3,63 m (làm tròn đến hàng phần trăm)."], "type": "ds", "ans": "", "dsAns": [true, false, true, false]}, {"bai": "", "no": 23, "muc": "VD", "stem": "Rút gọn biểu thức A = (1/(x − 1) + 1/(x + 1)) : x/(x − 1) với x > 0, x ≠ 1.", "opts": [], "items": [], "type": "tl", "ans": "A = 2/(x + 1)."}, {"bai": "", "no": 24, "muc": "VD", "stem": "Giải phương trình 2/(x − 1) + 1/(x + 1) = 3/(x² − 1).", "opts": [], "items": [], "type": "tl", "ans": "x = 2/(3)."}, {"bai": "", "no": 25, "muc": "VD", "stem": "(Thực tế) Mẹ bạn Lan mua 3 kg cam và 2 kg táo hết 190 nghìn đồng. Lần sau, mẹ mua 2 kg cam và 3 kg táo cùng loại hết 210 nghìn đồng. Hỏi giá mỗi ki-lô-gam cam và mỗi ki-lô-gam táo là bao nhiêu?", "opts": [], "items": [], "type": "tl", "ans": "Giá 1 kg cam là 30 nghìn đồng, 1 kg táo là 50 nghìn đồng."}, {"bai": "", "no": 26, "muc": "VD", "stem": "(Thực tế) Một gói cước điện thoại có phí cố định 50 nghìn đồng mỗi tháng, mỗi phút gọi tính thêm 1,5 nghìn đồng. Bạn Bình muốn tổng số tiền mỗi tháng không vượt quá 200 nghìn đồng. Hỏi mỗi tháng Bình gọi được tối đa bao nhiêu phút?", "opts": [], "items": [], "type": "tl", "ans": "Mỗi tháng gọi tối đa 100 phút."}, {"bai": "", "no": 27, "muc": "TH", "stem": "Cho hai đường tròn (O; 5 cm) và (O′; 3 cm) có OO′ = 6 cm. Xác định vị trí tương đối của hai đường tròn. Giải thích.", "opts": [], "items": [], "type": "tl", "ans": "Hai đường tròn cắt nhau vì 5 − 3 < OO′ = 6 < 5 + 3."}, {"bai": "", "no": 28, "muc": "VD", "stem": "Cho đường tròn (O; 6 cm) và điểm A nằm ngoài đường tròn sao cho OA = 12 cm. Kẻ hai tiếp tuyến AB, AC với đường tròn (B, C là các tiếp điểm). Ý a: Chứng minh tam giác OAB vuông tại B và tính độ dài đoạn thẳng AB. Ý b: Tính diện tích hình quạt tròn giới hạn bởi hai bán kính OB, OC và cung nhỏ BC (làm tròn kết quả đến hàng phần trăm).", "opts": [], "items": [], "type": "tl", "ans": "Ý a: Tam giác OAB vuông tại B vì AB ⊥ OB; AB = 6√(3) cm; Ý b: S = 12π ≈ 37,70 cm²."}]}};
+  function ktSave(){ if(QZ && QZ.kt) saveJ('mimi_kt_' + QZ.kt, {i:QZ.i, right:QZ.right, done:QZ.done}); }
+  function ktStart(code, resume){
+    var S0 = KT_SETS[code]; if(!S0) return null; var pg = resume ? loadJ('mimi_kt_' + code, null) : null;
+    if(!pg || !(pg.i >= 0 && pg.i < S0.qs.length)) pg = {i:0, right:0, done:0};
+    QZ = {qs:S0.qs, i:pg.i, right:pg.right || 0, done:pg.done || 0, k:0, kt:code}; ktSave();
+    var r = speakQ(QZ.qs[QZ.i]), pre = pg.i ? 'Làm tiếp ' + S0.name + ' từ câu ' + (pg.i + 1) + ' (đã đúng ' + QZ.right + ' câu). ' : 'Bắt đầu ' + S0.name + ': ' + S0.qs.length + ' câu, hỏi lần lượt từ câu 1. ';
+    r.show = pre + '\n' + r.show; r.parts[0].text = pre + r.parts[0].text; return r;
+  }
   function speakQ(q){
     var head = 'Câu ' + (QZ.i + 1) + (q.bai ? ', bài ' + q.bai : '') + (q.muc ? ', mức ' + q.muc : '') + '. ';
     if(q.type === 'tn') return say(head + q.stem + ' ' + q.opts.map(function(o, i){ return 'ABCD'[i] + '. ' + o; }).join('. ') + '. Bạn chọn A, B, C hay D?', head + q.stem + '\n' + q.opts.map(function(o, i){ return 'ABCD'[i] + '. ' + o; }).join('   '), 'think', ['A', 'B', 'C', 'D', 'Bỏ qua']);
@@ -1944,12 +1955,21 @@ body.ovon{overflow:hidden}
   }
   function quizNext(prefix){
     QZ.i++;
+    if(QZ.kt && QZ.i >= QZ.qs.length){ var kn = KT_SETS[QZ.kt].name, tk = 'Xong đề ' + kn + '! Bạn đúng ' + QZ.right + ' trên ' + QZ.qs.length + ' câu.' + (QZ.right / QZ.qs.length >= 0.8 ? ' Giỏi quá!' : ' Cố gắng thêm nhé!'); try { localStorage.removeItem('mimi_kt_' + QZ.kt); } catch(e){} QZ = null; return say(prefix + tk, null, 'celebrate', ['KTCK1', 'Menu kiến thức']); }
+    if(QZ.kt) ktSave();
     if(QZ.i >= QZ.qs.length){ var t = 'Xong rồi! Bạn đúng ' + QZ.right + ' trên ' + QZ.done + ' câu được chấm.' + (QZ.done && QZ.right / QZ.done >= 0.8 ? ' Giỏi quá!' : ' Cố gắng thêm nhé!'); QZ = null; return say(prefix + t, null, 'celebrate', ['Đố bài tiếp', 'Đố 10 câu trắc nghiệm']); }
     var r = speakQ(QZ.qs[QZ.i]); r.parts[0].text = prefix + r.parts[0].text; r.show = prefix + '\n' + r.show; return r;
   }
   function quizAnswer(c){
     if(!QZ) return null;
     var q = QZ.qs[QZ.i], n = c.n;
+    if(/(ktck ?1|kiem tra cuoi k[iy] (1|i)|on (tap )?cuoi k[iy] 1|on ck(i|1))/.test(n)) return null; // bắt đầu lại / làm tiếp KTCK1 giữa chừng
+    if(QZ.kt && /^(dung lai|dung do|thoi khong lam nua|ket thuc|thoat|tam dung)$/.test(n)){ ktSave(); var tk2 = 'Đã dừng ở câu ' + (QZ.i + 1) + ' của ' + KT_SETS[QZ.kt].name + ', bạn đã đúng ' + QZ.right + ' câu. Khi nào muốn làm tiếp, bạn nói: tiếp tục ' + QZ.kt + '.'; QZ = null; return say(tk2, null, 'nod', ['Tiếp tục KTCK1']); }
+    if(QZ.kt && q.type === 'tl'){
+      if(/^(em lam dung|minh lam dung|toi lam dung|lam dung|dung roi)$/.test(n)){ QZ.done++; QZ.right++; return quizNext('Tốt lắm! '); }
+      if(/^(em lam sai|minh lam sai|toi lam sai|lam sai|sai roi)$/.test(n)){ QZ.done++; return quizNext('Không sao, xem lại lời giải nhé. '); }
+      if(/^(xem dap an|dap an|dap an la gi|giai|cho xem dap an)$/.test(n)){ var a0 = q.ans || 'Câu này chưa có đáp án.'; return say('Đáp án: ' + a0.replace(/\n/g, '. ') + ' Bạn so với bài làm của mình rồi chọn: em làm đúng, hoặc em làm sai.', 'Đáp án:\n' + a0, 'explain', ['Em làm đúng', 'Em làm sai']); }
+    }
     if(/^(dung lai|dung do|thoi khong lam nua|ket thuc|thoat)$/.test(n)){ var t = 'Đã dừng. Bạn đúng ' + QZ.right + ' trên ' + QZ.done + ' câu.'; QZ = null; return say(t, null, 'nod'); }
     if(/^(bo qua|cau tiep|cau sau|qua cau)$/.test(n)) return quizNext('');
     if(/^(doc lai|nhac lai cau hoi|doc lai cau hoi)$/.test(n)) return speakQ(q);
@@ -2799,9 +2819,10 @@ body.ovon{overflow:hidden}
     ['Sức khỏe & Cảm xúc', 'Tập cổ vai gáy, hít thở thư giãn, giấc ngủ, tư thế ngồi, lắng nghe khi bạn buồn và số điện thoại khẩn cấp.', ['Bài tập cổ vai gáy', 'Bài tập hít thở', 'Mẹo ngủ ngon', 'Số khẩn cấp']],
     ['Giải trí', 'Kể chuyện, chuyện cười, đố vui, điều thú vị và danh ngôn.', ['Kể chuyện', 'Kể chuyện cười', 'Đố vui', 'Điều thú vị', 'Danh ngôn']],
     ['Kiến thức & Tra cứu', 'Sổ tay kiến thức các môn Lý, Hóa, Sinh, Sử, Địa, Văn, Anh, Tin, Kỹ năng sống dùng được không cần mạng. Câu khác Mimi tự tìm trên Wikipedia tiếng Việt.', ['Định luật Ôm', 'Người có bao nhiêu nhiễm sắc thể?', 'Chiến thắng Điện Biên Phủ', 'Tác giả Truyện Kiều', 'Câu bị động', 'Phòng chống đuối nước', 'Hỏi thêm môn Vật lý']],
-    ['An toàn & Hệ thống', 'Quyền riêng tư, giới hạn của Mimi và cách gọi trợ giúp khẩn cấp.', ['Bạn có ghi âm không?', 'Bạn có biết hết mọi thứ không?', 'Số khẩn cấp']]
+    ['An toàn & Hệ thống', 'Quyền riêng tư, giới hạn của Mimi và cách gọi trợ giúp khẩn cấp.', ['Bạn có ghi âm không?', 'Bạn có biết hết mọi thứ không?', 'Số khẩn cấp']],
+    ['Cuối kì 1 Toán 9', 'Ôn tập kiểm tra cuối kì I Toán 9: 28 câu (20 trắc nghiệm, 2 Đúng/Sai, 6 tự luận), Mimi hỏi lần lượt từ câu 1 đến câu 28.', ['KTCK1', 'Tiếp tục KTCK1']]
   ];
-  HELP = 'Mimi tự nhận ra chủ đề và trả lời theo 9 nhóm: ' + MENUS.map(function(m){ return m[0]; }).join(', ') + '. Bạn nói "menu kiến thức" để xem từng nhóm, hoặc cứ hỏi tự nhiên nhé.';
+  HELP = 'Mimi tự nhận ra chủ đề và trả lời theo ' + MENUS.length + ' nhóm: ' + MENUS.map(function(m){ return m[0]; }).join(', ') + '. Bạn nói "menu kiến thức" để xem từng nhóm, hoặc cứ hỏi tự nhiên nhé.';
 
   /* Bảng chủ đề: [mã, tên, nhóm, chấm điểm, trả lời, cử chỉ, gợi ý] */
   function T2(id, name, score, run, act, follow){ return {id:id, name:name, score:score, run:run, act:act, follow:follow}; }
@@ -2854,6 +2875,7 @@ body.ovon{overflow:hidden}
         function(c){ return holiday(c.n); }, 'celebrate')
     ]),
     group('Lớp học', [
+      T2('ktck1', 'Cuối kì 1 Toán 9', function(c){ return c.h(/\b(ktck1|kt ck1|ktck 1|ka te xe ka 1|kiem tra cuoi ki 1|kiem tra cuoi ky 1|kiem tra cuoi ki i|on cuoi ki 1 toan 9|on cuoi ky 1 toan 9|on cki toan 9|on ck1 toan 9|on tap cuoi ki 1 toan 9)\b/) ? 47 : 0; }, function(c){ return ktStart('KTCK1', /\b(tiep tuc|lam tiep|hoi tiep)\b/.test(c.n)); }),
       T2('ddvang', 'Điểm danh', function(c){ return c.h(/\b(vang ai|ai vang|vang may ban|vang bao nhieu|co ai vang|ai chua diem danh|ai di muon|di muon may ban)\b/) ? 46 : 0; }, function(c){ return attAbsent(c.n); }),
       T2('ddopen', 'Điểm danh', function(c){ return c.h(/\b(diem danh|quet the|in the qr|in the diem danh)\b/) ? 40 : 0; }, function(){ var r = say('Mimi mở phần Điểm danh. Thầy cô chọn lớp rồi bấm Bắt đầu quét nhé.', null, 'nod'); r.ui = 'dd'; return r; }),
       T2('csopen', 'Luyện Casio', function(c){ return c.h(/\b(casio|vinacal|may tinh cam tay)\b/) && c.h(/\b(luyen|on|thi|mo|lam|de|bai)\b/) ? 40 : 0; }, function(){ var r = say('Mimi mở phần Luyện Casio. Bạn chọn tên mình và loại máy, rồi chọn Luyện từng bài hoặc Thi thử nhé.', null, 'nod'); r.ui = 'cs'; return r; }),
