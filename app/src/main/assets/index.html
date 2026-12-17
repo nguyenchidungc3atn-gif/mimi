@@ -176,12 +176,20 @@ body.ovon{overflow:hidden}
 #belltbl input{width:100%}
 .sub2{border-top:1px dashed var(--line);padding-top:6px}.sub2 summary{cursor:pointer;color:var(--muted);min-height:40px;display:flex;align-items:center}
 .sub2[open]{display:flex;flex-direction:column;gap:10px}
+.cspa{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:700px){.cspa{grid-template-columns:1fr 1fr}}
+.cspa .pa{min-height:58px;text-align:left;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:1.25rem;cursor:pointer}
+.cspa .pa.on{border-color:var(--a);background:var(--a-soft)}.cspa .pa.good{border-color:#15803D;background:#DDF3E4}.cspa .pa.bad{border-color:#B3261E;background:#FBE2E0}
+.csy{display:flex;flex-direction:column;gap:8px}.yrow{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:1.15rem}
+.yrow.good{border-color:#15803D}.yrow.bad{border-color:#B3261E;background:#FBE2E0}.yt{min-width:0}.yb{display:flex;gap:6px;flex:none}
+.yb button{min-width:52px;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:1.15rem;cursor:pointer}.yb button.on{border-color:var(--a);background:var(--a);color:#fff}
+.csph{font-weight:800;color:var(--a);font-size:1.05rem}.csdg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}.csdg span{min-width:30px;font-weight:700;color:var(--muted)}
+.csdiem label{display:flex;flex-direction:column;align-items:center;font-size:.85rem}.csdiem input{width:4.2em}
 </style>
 </head>
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.9.1</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.10</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -267,17 +275,23 @@ body.ovon{overflow:hidden}
           <p class="live">Bấm vào trạng thái cạnh tên để sửa tay. Hỏi Mimi: "lớp 9A5 hôm nay vắng ai".</p>
         </section>
         <section class="pane" id="p-cs" hidden>
+          <label class="f">Cấp <select id="cscap"><option value="THCS">THCS</option><option value="THPT">THPT</option></select></label>
           <label class="f">Học sinh <select id="csname"></select></label>
           <label class="f">Máy tính <select id="csmachine"><option value="v">Vinacal 680EX III</option><option value="b">Casio fx-880BTG</option><option value="p">Casio fx-880BTG Plus</option></select></label>
           <label class="f">Dạng bài <select id="csdang"></select></label>
           <div class="rowb"><button class="btn" id="cspractice" type="button">Luyện từng bài</button></div>
-          <div class="rowb"><label class="f">Số câu <input type="number" id="csn" value="10" min="1" max="200"></label><label class="f">Phút <input type="number" id="csmin" value="60" min="1" max="300"></label><button class="btn" id="csexam" type="button">Thi thử</button></div>
+          <div class="rowb"><label class="f">Số câu <input type="number" id="csn" value="10" min="1" max="200"></label><label class="f">Phút <input type="number" id="csmin" value="60" min="1" max="300"></label><button class="btn" id="csexam" type="button">Thi thử tự chọn</button></div>
+          <div class="rowb" id="csso-row" hidden><label class="f">Mã đề <select id="csde"></select></label><button class="btn" id="csso" type="button">Thi thử theo đề Sở Cần Thơ (90 phút)</button></div>
           <p class="live" id="csinfo"></p>
           <details class="sub2"><summary>Phần của thầy</summary>
             <textarea id="csteam" rows="4" placeholder="Danh sách đội tuyển, mỗi dòng một tên"></textarea>
             <div class="rowb"><button class="btn ghost" id="csteamsave" type="button">Lưu đội tuyển</button></div>
             <div class="rowb"><button class="btn ghost" id="csres" type="button">Kết quả đội tuyển</button><button class="btn ghost" id="csresx" type="button">Xuất Excel</button></div>
             <div id="csrestbl"></div>
+            <b>Điểm Phần III (đề Sở)</b>
+            <div class="rowb csdiem"><label>C1 <input type="number" id="csd1" step="0.25" min="0"></label><label>C2 <input type="number" id="csd2" step="0.25" min="0"></label><label>C3 <input type="number" id="csd3" step="0.25" min="0"></label><label>C4 <input type="number" id="csd4" step="0.25" min="0"></label><label>C5 <input type="number" id="csd5" step="0.25" min="0"></label><label>C6 <input type="number" id="csd6" step="0.25" min="0"></label></div>
+            <div class="rowb"><button class="btn ghost" id="csdsave" type="button">Lưu điểm Phần III</button></div>
+            <p class="live" id="csdinfo">Phần I: 12 câu × 1 điểm. Phần II: 4 câu, mỗi ý đúng 1 điểm.</p>
             <div class="rowb"><label class="btn ghost file">Nạp đề<input type="file" id="csfile" accept="*/*"></label><button class="btn ghost" id="cstpl" type="button">Tải file mẫu</button></div>
             <p class="live">Sửa cách bấm phím, xác nhận đã bấm thử trên máy: mở một bài, bấm "Gợi ý bấm phím".</p>
           </details>
@@ -2317,13 +2331,107 @@ body.ovon{overflow:hidden}
       kv:'Để máy ở chế độ độ (Deg). Nhập 5 × 4.5² ÷ (4tan(36)), bấm =.',
       kb:'Đơn vị góc là Độ. Nhập 5 × 4.5² ÷ (4tan(36)), EXE.'}
   ];
-  CS_BANK0.forEach(function(p){ p.k = {v:p.kv, b:p.kb, p:p.kb}; delete p.kv; delete p.kb; p.src = 'san'; });
+  CS_BANK0.forEach(function(p){ p.k = {v:p.kv, b:p.kb, p:p.kb}; delete p.kv; delete p.kb; p.src = 'san'; p.cap = 'THCS'; p.kieu = 'tl'; });
+
+  /* Đề THPT soạn theo cấu trúc đề HSG MTCT THPT Sở GD&ĐT Cần Thơ (12 trắc nghiệm, 4 đúng/sai, 6 trả lời ngắn; 90 phút).
+     Số liệu tự đặt, đáp án đã tính lại bằng máy tính. */
+  var CS_DANG_THPT = ['Thống kê', 'Lượng giác', 'Mũ – logarit', 'Xác suất – tổ hợp', 'Lãi suất – tăng trưởng', 'Dãy số – cấp số', 'Đạo hàm – tối ưu', 'Hàm số – đồ thị', 'Tọa độ – vectơ', 'Hình không gian', 'Hình phẳng'];
+  var KV_T = 'Vinacal 680EX III: ', KB_T = 'fx-880BTG: ';
+  function QTN(cau, dang, de, pa, dung, giai, kv, kb){ return {id:2000 + cau, cap:'THPT', deSo:'THPT-CT-01', phan:1, cau:cau, kieu:'tn', dang:dang, de:de, pa:pa, dap:dung, giai:giai, k:{v:kv, b:kb, p:kb}}; }
+  function QDS(cau, dang, de, y, giai, kv, kb){ return {id:2100 + cau, cap:'THPT', deSo:'THPT-CT-01', phan:2, cau:cau, kieu:'ds', dang:dang, de:de, y:y, giai:giai, k:{v:kv, b:kb, p:kb}}; }
+  function QTL(cau, dang, de, ans, dp, giai, kv, kb){ return {id:2200 + cau, cap:'THPT', deSo:'THPT-CT-01', phan:3, cau:cau, kieu:'tl', dang:dang, de:de, ans:ans, dp:dp, giai:giai, k:{v:kv, b:kb, p:kb}}; }
+  var CS_THPT0 = [
+    QTN(1, 0, 'Khối lượng các túi đường trong một lô hàng: [495; 498) có 4 túi, [498; 501) có 10 túi, [501; 504) có 18 túi, [504; 507) có 12 túi, [507; 510) có 6 túi (đơn vị gam). Tứ phân vị thứ ba Q3 của mẫu số liệu ghép nhóm là (làm tròn đến hàng phần trăm)',
+      ['504,88', '505,38', '505,13', '506,25'], 1,
+      'n = 50, vị trí Q3 là 3n/4 = 37,5. Tần số tích lũy: 4; 14; 32; 44 nên Q3 thuộc nhóm [504; 507). Q3 = 504 + (37,5 − 32)/12 × 3 = 505,375 ≈ 505,38.',
+      'Tính trực tiếp: 504 + (37.5 − 32) ÷ 12 × 3 =.', 'Ở Tính toán nhập 504 + (37.5 − 32) ÷ 12 × 3, EXE.'),
+    QTN(2, 1, 'Huyết áp của một người được mô hình hóa bởi p(t) = 115 + 25sin(8πt/3), trong đó p(t) tính theo mmHg và t tính theo giây. Trong khoảng từ 0 đến 10 giây, số lần huyết áp ở mức 120 mmHg là',
+      ['26', '13', '28', '27'], 3,
+      'Giải sin(8πt/3) = 0,2. Khi t chạy từ 0 đến 10 thì góc 8πt/3 chạy từ 0 đến 80π/3 ≈ 26,67π, gồm 13 chu kì 2π (26 nghiệm) và thêm đoạn từ 26π đến 26,67π chứa thêm 1 nghiệm (arcsin 0,2 ≈ 0,2014). Tổng 27 lần.',
+      'Chuyển Rad (SHIFT MODE 4). Tính 80π ÷ 3 ÷ (2π) ≈ 13,33 chu kì; SHIFT sin 0.2 = 0,2014 để xét phần dư.', 'Đơn vị góc Radian. Dùng Bảng (Table) với f(x) = 115 + 25sin(8πx ÷ 3) − 120, x từ 0 đến 10, bước 0.05 để đếm số lần đổi dấu.'),
+    QTN(3, 2, 'Cho các số thực dương a, b thỏa mãn log₂a = 1,7 và log₃b = 2,4. Giá trị của log₆(ab²) bằng (làm tròn đến hàng phần trăm)',
+      ['3,60', '2,90', '4,12', '3,25'], 0,
+      'a = 2^1,7, b = 3^2,4. log₆(ab²) = ln(ab²)/ln6 = (1,7ln2 + 4,8ln3)/ln6 ≈ 3,60.',
+      'Nhập log(2^1.7 × (3^2.4)²) ÷ log(6) =.', 'Nhập log(2^1.7 × (3^2.4)²) ÷ log(6), EXE.'),
+    QTN(4, 3, 'Có 40 người tham gia thi hát, mỗi người hát một bài dân gian và một bài nhạc nhẹ. Có 28 người đạt bài dân gian, 25 người đạt bài nhạc nhẹ, 5 người không đạt bài nào. Chọn ngẫu nhiên một người. Xác suất để người đó đạt cả hai bài là',
+      ['7/20', '11/20', '9/20', '13/40'], 2,
+      'Số người đạt ít nhất một bài: 40 − 5 = 35. Số người đạt cả hai: 28 + 25 − 35 = 18. Xác suất 18/40 = 9/20.',
+      'Tính (28 + 25 − 35) ÷ 40 =, bấm S⇔D để đổi phân số.', 'Tính (28 + 25 − 35) ÷ 40, EXE, đổi sang phân số.'),
+    QTN(5, 4, 'Cô Lan gửi 200 triệu đồng, lãi suất 6,5%/năm theo thể thức lãi kép. Sau 3 năm cô rút 60 triệu, phần còn lại tiếp tục gửi cho đến khi số tiền hơn 300 triệu. Cô Lan cần gửi ít nhất bao nhiêu năm kể từ lần gửi đầu tiên?',
+      ['11 năm', '10 năm', '12 năm', '9 năm'], 0,
+      'Sau 3 năm: 200 × 1,065³ − 60 ≈ 181,59 triệu. Cần 181,59 × 1,065ⁿ > 300, n > log(300/181,59)/log1,065 ≈ 7,97, nên n = 8. Tổng cộng 3 + 8 = 11 năm.',
+      'Tính 200 × 1.065^3 − 60 = rồi SHIFT RCL A. Nhập log(300 ÷ A) ÷ log(1.065) =, làm tròn lên rồi cộng 3.', 'Tính 200 × 1.065^3 − 60, lưu vào A. Nhập log(300 ÷ A) ÷ log(1.065), EXE, làm tròn lên rồi cộng 3.'),
+    QTN(6, 5, 'Một đa giác có chu vi 158 cm, độ dài các cạnh lập thành cấp số cộng với công sai 3 cm, cạnh lớn nhất dài 44 cm. Số cạnh của đa giác là',
+      ['5', '4', '6', '7'], 1,
+      'Gọi n là số cạnh. Tổng n cạnh: n[2 × 44 − (n − 1) × 3]/2 = 158, tức 3n² − 91n + 316 = 0, được n = 4 (nghiệm còn lại không nguyên). Các cạnh 35, 38, 41, 44.',
+      'MODE 5 → 3 (bậc hai), nhập 3, −91, 316, lấy nghiệm nguyên.', 'HOME → Phương trình → Đa thức bậc 2, nhập 3, −91, 316, lấy nghiệm nguyên.'),
+    QTN(7, 0, 'Cân nặng (kg) của một nhóm học sinh: [40; 42) có 1 bạn, [42; 44) có 5, [44; 46) có 9, [46; 48) có 4, [48; 50) có 3, [50; 52) có 2, [52; 54) có 4, [54; 56) có 1. Mốt của mẫu số liệu ghép nhóm là (làm tròn đến hàng phần mười)',
+      ['45,1', '44,4', '44,9', '45,0'], 2,
+      'Nhóm chứa mốt là [44; 46) có tần số 9. Mo = 44 + (9 − 5)/[(9 − 5) + (9 − 4)] × 2 ≈ 44,9.',
+      'Nhập 44 + (9 − 5) ÷ ((9 − 5) + (9 − 4)) × 2 =.', 'Nhập 44 + (9 − 5) ÷ ((9 − 5) + (9 − 4)) × 2, EXE.'),
+    QTN(8, 6, 'Lưu lượng ô tô vào đường hầm là F(v) = 1500v/(v² + 12v + 360) (xe/giây), v là vận tốc trung bình (km/h). Vận tốc để lưu lượng xe lớn nhất là (làm tròn đến hàng phần mười)',
+      ['18,5 km/h', '20,0 km/h', '17,3 km/h', '19,0 km/h'], 3,
+      'F(v) = 1500/(v + 360/v + 12). Mẫu nhỏ nhất khi v = √360 ≈ 18,97 (bất đẳng thức Cô-si), nên v ≈ 19,0 km/h.',
+      'Tính √360 =. Kiểm tra bằng MODE 7 (TABLE) với F(X) quanh X = 19.', 'Tính √360, EXE. Kiểm tra bằng Bảng (Table) với f(x) = 1500x ÷ (x² + 12x + 360).'),
+    QTN(9, 7, 'Góc giữa hai tiệm cận xiên của đồ thị hàm số y = 2x + √(x² + 2x + 3) bằng',
+      ['26°34′', '63°26′', '45°', '18°26′'], 0,
+      'Khi x → +∞, tiệm cận xiên y = 3x + 1. Khi x → −∞, tiệm cận xiên y = x − 1. tanφ = |(3 − 1)/(1 + 3 × 1)| = 0,5 nên φ ≈ 26°34′.',
+      'Chế độ Deg. Nhập SHIFT tan(0.5) =, bấm ° ′ ″ để đổi sang độ phút.', 'Đơn vị góc Độ. Nhập tan⁻¹(0.5), EXE, đổi sang độ phút giây.'),
+    QTN(10, 8, 'Trong không gian Oxyz, cho ba vectơ a, b, c thỏa mãn |a| = 6, |b| = 7, |c| = 9 và a + b + c = 0. Giá trị của a·b + b·c + c·a bằng (làm tròn đến hàng đơn vị)',
+      ['83', '−83', '−166', '−41'], 1,
+      '(a + b + c)² = 0 nên |a|² + |b|² + |c|² + 2(a·b + b·c + c·a) = 0. Vậy a·b + b·c + c·a = −(36 + 49 + 81)/2 = −83.',
+      'Nhập −(6² + 7² + 9²) ÷ 2 =.', 'Nhập −(6² + 7² + 9²) ÷ 2, EXE.'),
+    QTN(11, 5, 'Cho dãy số (uₙ) với u₁ = 1 và uₙ₊₁ = √(3uₙ + 4). Giá trị của u₁₀ bằng (làm tròn đến hàng phần trăm)',
+      ['3,98', '3,99', '4,00', '4,01'], 2,
+      'Tính lần lượt: u₂ = √7 ≈ 2,6458; … u₁₀ ≈ 3,9994 ≈ 4,00 (dãy tăng dần tới 4).',
+      'Bấm 1 =, nhập √(3Ans + 4), bấm = thêm 9 lần.', 'Bấm 1 EXE, nhập √(3Ans + 4), bấm EXE thêm 9 lần.'),
+    QTN(12, 10, 'Cho tứ giác ABCD có AB = 5, BC = 7, CD = 8, DA = 6 và góc BAD = 110°. Diện tích tứ giác ABCD bằng (làm tròn đến hàng đơn vị)',
+      ['38', '44', '41', '36'], 2,
+      'BD² = 5² + 6² − 2 × 5 × 6 × cos110° nên BD ≈ 8,99. S(ABD) = ½ × 5 × 6 × sin110° ≈ 14,10. S(BCD) theo công thức Hê-rông ≈ 26,87. Tổng ≈ 40,97 ≈ 41.',
+      'Chế độ Deg. Tính √(25 + 36 − 60cos(110)) → STO A. Tính p = (7 + 8 + A) ÷ 2 → STO B. Nhập ½ × 30sin(110) + √(B(B − 7)(B − 8)(B − A)) =.', 'Đơn vị góc Độ. Lưu BD vào A, nửa chu vi vào B, rồi nhập ½ × 30sin(110) + √(B(B − 7)(B − 8)(B − A)), EXE.'),
+
+    QDS(1, 6, 'Một công ty sản xuất x sản phẩm mỗi tháng thì tổng chi phí C(x) = 0,1x² + 30x + 500 (triệu đồng), mỗi sản phẩm bán với giá p(x) = 120 − 0,2x (triệu đồng).',
+      [['Chi phí sản xuất 100 sản phẩm là 4500 triệu đồng.', true], ['Lợi nhuận khi bán được 100 sản phẩm là 5600 triệu đồng.', false], ['Lợi nhuận khi bán được 200 sản phẩm là 5500 triệu đồng.', true], ['Lợi nhuận cao nhất trong một tháng hơn 6200 triệu đồng.', true]],
+      'Lợi nhuận L(x) = x(120 − 0,2x) − C(x) = −0,3x² + 90x − 500. a) C(100) = 1000 + 3000 + 500 = 4500, đúng. b) L(100) = 5500, sai. c) L(200) = 5500, đúng. d) L lớn nhất tại x = 150: L(150) = 6250 > 6200, đúng.',
+      'Nhập −0.3X² + 90X − 500, CALC với X = 100, 200, 150.', 'Nhập −0.3x² + 90x − 500, CALC với x = 100, 200, 150.'),
+    QDS(2, 8, 'Trong mặt phẳng Oxy, cho tam giác ABC có A(1; 2), đường trung tuyến kẻ từ B có phương trình x + 3y + 2 = 0 và đường cao kẻ từ C có phương trình 3x − 4y − 6 = 0.',
+      [['Điểm B có tọa độ (4; −2).', true], ['Điểm C có tọa độ (−2; 3).', false], ['Bán kính đường tròn nội tiếp tam giác ABC lớn hơn 1,6.', false], ['Điểm M thuộc đường tròn ngoại tiếp tam giác ABC. Giá trị lớn nhất của đoạn AM là 6,57 (làm tròn đến hàng phần trăm).', true]],
+      'AB vuông góc với đường cao từ C nên B = (1 + 3t; 2 − 4t), thay vào x + 3y + 2 = 0 được t = 1, B(4; −2). C nằm trên 3x − 4y − 6 = 0 và trung điểm AC nằm trên trung tuyến, giải hệ được C(−2; −3). Cạnh a = BC ≈ 6,083, b = CA ≈ 5,831, c = AB = 5, diện tích S = 13,5, nửa chu vi p ≈ 8,457 nên r = S/p ≈ 1,596 < 1,6. R = abc/(4S) ≈ 3,284, AM lớn nhất bằng 2R ≈ 6,57.',
+      'MODE 5 → 1 giải hệ tìm C. Tính các cạnh bằng √((x1 − x2)² + (y1 − y2)²), lưu vào A, B, C; nửa chu vi vào D; r = 13.5 ÷ D.', 'HOME → Phương trình → Hệ 2 ẩn để tìm C. Tính các cạnh, lưu vào biến, rồi tính r và 2R.'),
+    QDS(3, 9, 'Cho hình chóp S.ABCD có đáy ABCD là hình thoi cạnh 2, góc BAD = 60°, tam giác SAB đều và mặt phẳng (SAB) vuông góc với mặt phẳng (ABCD).',
+      [['Thể tích khối chóp S.ABCD bằng 2.', true], ['Số đo góc nhị diện [S, CD, A] nhỏ hơn 45°.', false], ['Gọi φ là góc giữa SC và mặt phẳng (ABCD). Khi đó tanφ ≈ 0,65 (làm tròn đến hàng phần trăm).', true], ['Khoảng cách giữa hai đường thẳng SA và BD bằng 1,50.', false]],
+      'Gọi H là trung điểm AB thì SH ⊥ (ABCD), SH = √3. Diện tích đáy 2 × 2 × sin60° = 2√3, V = ⅓ × 2√3 × √3 = 2. Khoảng cách từ H đến CD bằng √3 nên tan góc nhị diện = SH/√3 = 1, góc bằng 45° (không nhỏ hơn 45°). HC = √7 nên tanφ = √3/√7 ≈ 0,65. Đặt hệ tọa độ tính được d(SA, BD) = 2√15/5 ≈ 1,55.',
+      'Chế độ Deg. Tính các độ dài theo công thức, dùng VECTOR (MODE 8) để tính tích có hướng khi tìm khoảng cách.', 'HOME → Vectơ (Vector) để nhập tọa độ và tính tích có hướng, tích vô hướng.'),
+    QDS(4, 7, 'Cho hàm số y = (x³ − 3x)/(x⁴ + 1) có đồ thị (C).',
+      [['Tiệm cận ngang của (C) là đường thẳng y = 0.', true], ['Tiếp tuyến của (C) tại điểm có hoành độ x = 1 tạo với trục hoành một góc nhỏ hơn 60°.', false], ['Khoảng cách giữa hai điểm cực đại của (C) lớn hơn khoảng cách giữa hai điểm cực tiểu của (C).', false], ['Diện tích tứ giác tạo bởi bốn điểm cực trị của (C) là 8,96 (làm tròn đến hàng phần trăm).', true]],
+      'Bậc tử nhỏ hơn bậc mẫu nên tiệm cận ngang y = 0. y′(1) = 2, góc với trục hoành ≈ 63,43° > 60°. Hàm lẻ nên hai cặp điểm cực trị đối xứng qua O, hai khoảng cách bằng nhau (≈ 3,90). y′ = 0 khi x² là nghiệm của t³ − 9t² − 3t + 3 = 0, được bốn điểm cực trị tạo thành hình bình hành có diện tích ≈ 8,96.',
+      'MODE 5 → 4 giải t³ − 9t² − 3t + 3 = 0, lấy nghiệm dương, căn bậc hai được hoành độ cực trị. Nhập y, CALC để tính tung độ.', 'HOME → Phương trình → Đa thức bậc 3, giải t³ − 9t² − 3t + 3 = 0. Dùng CALC tính tung độ các điểm cực trị.'),
+
+    QTL(1, 9, 'Một căn phòng dạng hình hộp chữ nhật dài 4 m, rộng 5 m, cao 3 m được gắn hệ trục Oxyz sao cho căn phòng là miền 0 ≤ x ≤ 4, 0 ≤ y ≤ 5, 0 ≤ z ≤ 3. Công tắc điện đặt tại E(0; 1; 1,2), bóng đèn đặt tại F(2; 5; 3). Dây điện đi từ E đến điểm M nằm trên cạnh thẳng đứng x = 0, y = 5 rồi từ M đến F. Tính độ dài nhỏ nhất của dây điện (làm tròn đến hàng phần trăm, đơn vị mét).', 6.26, 2,
+      'M(0; 5; z) với 0 ≤ z ≤ 3. Tổng độ dài: EM + MF = √(16 + (z − 1,2)²) + √(4 + (3 − z)²). Trải phẳng hai mặt tường: nhỏ nhất bằng √((4 + 2)² + (3 − 1,2)²) = √39,24 ≈ 6,26 m (tại z = 2,4).',
+      'Nhập √(6² + 1.8²) =. Kiểm tra bằng MODE 7 với f(X) = √(16 + (X − 1.2)²) + √(4 + (3 − X)²).', 'Nhập √(6² + 1.8²), EXE. Kiểm tra bằng Bảng (Table).'),
+    QTL(2, 7, 'Cho hàm số y = x³ − 6x² + 9x − 2. Tính khoảng cách từ gốc tọa độ O đến đường thẳng đi qua hai điểm cực trị của đồ thị hàm số (làm tròn đến hàng phần trăm).', 1.79, 2,
+      'y′ = 3x² − 12x + 9 = 0 khi x = 1 hoặc x = 3. Hai điểm cực trị (1; 2) và (3; −2), đường thẳng qua chúng là 2x + y − 4 = 0. Khoảng cách từ O là 4/√5 ≈ 1,79.',
+      'MODE 5 → 3 giải 3x² − 12x + 9 = 0, CALC tìm tung độ. Nhập 4 ÷ √5 =.', 'HOME → Phương trình bậc 2 tìm hoành độ cực trị, CALC tìm tung độ, rồi tính 4 ÷ √5.'),
+    QTL(3, 1, 'Tính tổng tất cả các nghiệm của phương trình 2sin²x − 3sinx + 1 = 0 trên đoạn [0; 30] (x tính bằng radian, làm tròn đến hàng đơn vị).', 212, 0,
+      'sinx = 1 hoặc sinx = 1/2. Trên [0; 30] có 5 nghiệm π/2 + k2π, 5 nghiệm π/6 + k2π và 5 nghiệm 5π/6 + k2π (k = 0, …, 4). Tổng = 5(π/2 + π/6 + 5π/6) + 3 × 2π(0 + 1 + 2 + 3 + 4) = 7,5π + 60π = 67,5π ≈ 212.',
+      'Nhập 67.5π =.', 'Nhập 67.5π, EXE.'),
+    QTL(4, 6, 'Một vòng dây kẽm hình tròn bán kính 1 m được cắt ra và chia làm hai đoạn: một đoạn uốn thành tam giác vuông cân, đoạn còn lại uốn thành hình bán nguyệt (nửa đường tròn kèm đường kính). Khi tổng diện tích hai hình nhỏ nhất, tỉ số độ dài đoạn uốn tam giác so với đoạn uốn hình bán nguyệt bằng bao nhiêu (làm tròn đến hàng phần trăm)?', 1.39, 2,
+      'Tam giác có chu vi p₁ thì cạnh góc vuông a = p₁/(2 + √2), diện tích p₁²/[2(2 + √2)²]. Hình bán nguyệt chu vi p₂ thì r = p₂/(π + 2), diện tích πp₂²/[2(π + 2)²]. Tổng nhỏ nhất khi p₁/(2 + √2)² = πp₂/(π + 2)², tức p₁/p₂ = π(2 + √2)²/(π + 2)² ≈ 1,39.',
+      'Nhập π(2 + √2)² ÷ (π + 2)² =.', 'Nhập π(2 + √2)² ÷ (π + 2)², EXE.'),
+    QTL(5, 10, 'Mảnh vườn hình chữ nhật ABCD có AB = 30 m, AD = 20 m. Vẽ đường tròn tâm A bán kính 20 m cắt cạnh AB tại E. Gọi F là điểm chính giữa cung ED (nằm trong hình chữ nhật). Người ta trồng hoa trên phần đất giới hạn bởi cung EF, đoạn FB và đoạn BE. Tính diện tích phần trồng hoa (làm tròn đến hàng đơn vị, đơn vị m²).', 55, 0,
+      'Đặt A là gốc tọa độ, F(10√2; 10√2). Diện tích phần trồng hoa = S(ABF) − S(quạt AEF) = ½ × 30 × 10√2 − ½ × 20² × π/4 ≈ 212,13 − 157,08 ≈ 55 m².',
+      'Nhập 15 × 10√2 − 50π =.', 'Nhập 15 × 10√2 − 50π, EXE.'),
+    QTL(6, 3, 'Có 15 hộp sữa gồm 6 hộp sữa dâu, 5 hộp sữa nho và 4 hộp sữa cam. Chọn ngẫu nhiên 4 hộp để kiểm nghiệm. Tính xác suất để 4 hộp được chọn có đủ cả ba loại (làm tròn đến hàng phần trăm).', 0.53, 2,
+      'Có đủ ba loại thì một loại có 2 hộp: C(6,2)·5·4 + 6·C(5,2)·4 + 6·5·C(4,2) = 300 + 240 + 180 = 720. Số cách chọn: C(15,4) = 1365. Xác suất 720/1365 ≈ 0,53.',
+      'Dùng nCr (SHIFT ÷): (6C2 × 5 × 4 + 6 × 5C2 × 4 + 6 × 5 × 4C2) ÷ 15C4 =.', 'Dùng hàm nCr trong CATALOG (Xác suất): (6C2 × 5 × 4 + 6 × 5C2 × 4 + 6 × 5 × 4C2) ÷ 15C4, EXE.')
+  ];
 
   var CS_MAY = {v:'Vinacal 680EX III', b:'Casio fx-880BTG', p:'Casio fx-880BTG Plus'};
   function csTeam(){ return loadJ('mimi_cs_team', []); }
   function csBank(){
     var add = loadJ('mimi_cs_bank', []), ed = loadJ('mimi_cs_keys', {}), ok = loadJ('mimi_cs_ok', {});
-    return CS_BANK0.concat(add).map(function(p){ var q = {}; for(var k in p) q[k] = p[k]; q.k = {v:p.k.v || '', b:p.k.b || '', p:p.k.p || ''}; var e = ed[p.id] || {}; for(var m in e) q.k[m] = e[m]; q.ok = ok[p.id] || {}; return q; });
+    return CS_BANK0.concat(CS_THPT0, add).map(function(p){ var q = {}; for(var k in p) q[k] = p[k]; q.cap = p.cap || 'THCS'; q.kieu = p.kieu || 'tl'; var kk = p.k || {}; q.k = {v:kk.v || '', b:kk.b || '', p:kk.p || ''}; var e = ed[p.id] || {}; for(var m in e) q.k[m] = e[m]; q.ok = ok[p.id] || {}; return q; });
   }
   function csSetKeys(id, may, txt){ var ed = loadJ('mimi_cs_keys', {}); ed[id] = ed[id] || {}; ed[id][may] = txt; saveJ('mimi_cs_keys', ed); }
   function csVerify(id, may, yes){ var ok = loadJ('mimi_cs_ok', {}); ok[id] = ok[id] || {}; if(yes) ok[id][may] = 1; else delete ok[id][may]; saveJ('mimi_cs_ok', ok); }
@@ -2333,63 +2441,149 @@ body.ovon{overflow:hidden}
     if(seps > 1) s = s.replace(/[.,]/g, ''); else if(seps === 1){ var i = s.search(/[.,]/); dec = s.length - i - 1; s = s.replace(',', '.'); }
     if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return {err:'nan'}; return {v:+s, dec:dec};
   }
+  var LET = ['A', 'B', 'C', 'D'];
   function csCheck(input, p){
+    if(p.kieu === 'tn'){
+      if(input == null || input === '' || !(+input >= 0 && +input <= 3)) return {err:'empty', text:'Bạn chưa chọn phương án.', pts:0, max:1};
+      var okt = +input === +p.dap; return {ok:okt, pts:okt ? 1 : 0, max:1, text:okt ? 'Đúng rồi!' : 'Chưa đúng. Đáp án đúng là ' + LET[p.dap] + '.'};
+    }
+    if(p.kieu === 'ds'){
+      var a = input || [], miss = [0, 1, 2, 3].filter(function(i){ return a[i] !== true && a[i] !== false; });
+      var right = [0, 1, 2, 3].filter(function(i){ return a[i] === p.y[i][1]; }), wrong = [0, 1, 2, 3].filter(function(i){ return (a[i] === true || a[i] === false) && a[i] !== p.y[i][1]; });
+      if(miss.length === 4) return {err:'empty', text:'Bạn chưa chọn Đúng hoặc Sai cho ý nào.', pts:0, max:4};
+      return {ok:right.length === 4, right:right.length, pts:right.length, max:4, miss:miss, wrongIdx:wrong, partial:miss.length > 0,
+        text:(miss.length ? 'Còn ý ' + miss.map(function(i){ return 'abcd'[i]; }).join(', ') + ' chưa chọn. ' : '') + 'Đúng ' + right.length + '/4 ý.' + (wrong.length ? ' Ý sai: ' + wrong.map(function(i){ return 'abcd'[i]; }).join(', ') + '.' : '')};
+    }
     var x = csNum(input); if(x.err) return {err:x.err, text:x.err === 'empty' ? 'Bạn chưa nhập đáp số.' : 'Đáp số phải là số, ví dụ 3,1416.'};
     var dp = +p.dp || 0, okDp = dp === 0 || x.dec >= dp, ok = okDp && (+x.v).toFixed(dp) === (+p.ans).toFixed(dp);
-    return {ok:ok, text:ok ? 'Đúng rồi!' : (!okDp && (+x.v).toFixed(Math.min(x.dec, dp)) === (+p.ans).toFixed(Math.min(x.dec, dp)) ? 'Chưa đủ: đề yêu cầu làm tròn đến ' + dp + ' chữ số thập phân.' : 'Chưa đúng.')};
+    return {ok:ok, pts:ok ? 1 : 0, max:1, text:ok ? 'Đúng rồi!' : (!okDp && (+x.v).toFixed(Math.min(x.dec, dp)) === (+p.ans).toFixed(Math.min(x.dec, dp)) ? 'Chưa đủ: đề yêu cầu làm tròn đến ' + dp + ' chữ số thập phân.' : 'Chưa đúng.')};
   }
-  function csAnsText(p){ return (+p.ans).toFixed(+p.dp || 0).replace('.', ','); }
+  function csAnsText(p){
+    if(p.kieu === 'tn') return LET[p.dap] + '. ' + p.pa[p.dap];
+    if(p.kieu === 'ds') return p.y.map(function(y, i){ return 'abcd'[i] + ') ' + (y[1] ? 'Đ' : 'S'); }).join('; ');
+    return (+p.ans).toFixed(+p.dp || 0).replace('.', ',');
+  }
+  function csDangName(p){ return ((p.cap === 'THPT' ? CS_DANG_THPT : CS_DANG)[+p.dang]) || ''; }
+  function csDangKey(p){ return p.cap === 'THPT' ? 'T' + p.dang : p.dang; }
+  // Đề Sở Cần Thơ: Phần I 12 câu × 1 điểm, Phần II 4 câu × 4 ý × 1 điểm, Phần III 6 câu theo bảng điểm (mặc định 4-4-4-4-3-3)
+  function csDiem(){ var d = loadJ('mimi_cs_diem', null); return Array.isArray(d) && d.length === 6 ? d.map(Number) : [4, 4, 4, 4, 3, 3]; }
+  function csSaveDiem(d){ return saveJ('mimi_cs_diem', d.map(function(x){ return Math.max(0, +x || 0); })); }
+  function csDeList(){ var o = []; csBank().forEach(function(p){ if(p.cap === 'THPT' && p.deSo && o.indexOf(p.deSo) < 0) o.push(p.deSo); }); return o; }
+  function csPickDe(code){
+    var ds = csDeList(); if(!ds.length) return [];
+    if(!code || code === 'rand') code = ds[Math.floor(Math.random() * ds.length)];
+    return csBank().filter(function(p){ return p.cap === 'THPT' && p.deSo === code; }).sort(function(a, b){ return a.phan - b.phan || a.cau - b.cau; });
+  }
+  function csScoreSo(list, ans){
+    var d = csDiem(), part = {1:0, 2:0, 3:0}, mx = {1:0, 2:0, 3:0}, per = [];
+    list.forEach(function(p, i){
+      var w = p.phan === 3 ? (d[(p.cau || 1) - 1] != null ? d[(p.cau || 1) - 1] : 0) : p.phan === 2 ? 4 : 1, r = csCheck(ans[i], p);
+      var pts = p.kieu === 'ds' ? (r.pts || 0) : (!r.err && r.ok ? w : 0);
+      part[p.phan] += pts; mx[p.phan] += w; per.push({pts:pts, max:w, r:r});
+    });
+    var r2 = function(x){ return Math.round(x * 100) / 100; };
+    return {p1:r2(part[1]), p2:r2(part[2]), p3:r2(part[3]), total:r2(part[1] + part[2] + part[3]), max:r2(mx[1] + mx[2] + mx[3]), m1:mx[1], m2:mx[2], m3:mx[3], per:per};
+  }
   function csRecord(r){ var l = loadJ('mimi_cs_res', []); r.date = dKey(); r.time = hhmm(nowM()); l.push(r); if(l.length > 3000) l = l.slice(-3000); return saveJ('mimi_cs_res', l); }
   function csSummary(){
     var l = loadJ('mimi_cs_res', []), by = {};
     l.forEach(function(r){ var o = by[r.name] = by[r.name] || {name:r.name, exams:0, examScore:0, examBest:0, prac:0, pracOk:0, wrong:{}, last:''};
-      if(r.mode === 'thi'){ o.exams++; o.examScore += r.score; o.examBest = Math.max(o.examBest, r.score); } else { o.prac++; if(r.ok) o.pracOk++; }
+      if(r.mode === 'thi'){ o.exams++; o.examScore += r.score; o.examBest = Math.max(o.examBest, r.score); } else if(r.mode === 'so'){ o.so = (o.so || 0) + 1; o.soT = (o.soT || 0) + r.total; o.soMax = r.max; o.s1 = (o.s1 || 0) + r.p1; o.s2 = (o.s2 || 0) + r.p2; o.s3 = (o.s3 || 0) + r.p3; } else { o.prac++; if(r.ok) o.pracOk++; }
       (r.wrong || []).forEach(function(d){ o.wrong[d] = (o.wrong[d] || 0) + 1; }); o.last = r.date; });
+    var DN = function(d){ var s2 = String(d); return s2.indexOf('T') === 0 ? CS_DANG_THPT[+s2.slice(1)] : CS_DANG[+s2]; };
     return Object.keys(by).map(function(k){ var o = by[k], w = Object.keys(o.wrong).sort(function(a, b){ return o.wrong[b] - o.wrong[a]; });
-      return {name:o.name, exams:o.exams, examAvg:o.exams ? Math.round(o.examScore / o.exams * 10) / 10 : null, examBest:o.exams ? o.examBest : null, prac:o.prac, pracOk:o.pracOk, weak:w.slice(0, 2).map(function(d){ return CS_DANG[+d] || d; }).join(', '), last:o.last ? dShow(o.last) : ''}; });
+      var av = function(x){ return o.so ? Math.round(x / o.so * 100) / 100 : null; };
+      return {so:o.so || 0, soAvg:av(o.soT || 0), soMax:o.soMax || 50, s1:av(o.s1 || 0), s2:av(o.s2 || 0), s3:av(o.s3 || 0), name:o.name, exams:o.exams, examAvg:o.exams ? Math.round(o.examScore / o.exams * 10) / 10 : null, examBest:o.exams ? o.examBest : null, prac:o.prac, pracOk:o.pracOk, weak:w.slice(0, 2).map(function(d){ return DN(d) || d; }).join(', '), last:o.last ? dShow(o.last) : ''}; });
   }
   function csXlsx(){
     var s = csSummary(), l = loadJ('mimi_cs_res', []); if(!l.length) return null;
-    var r1 = [['KẾT QUẢ LUYỆN THI CASIO'], ['Học sinh', 'Số lần thi thử', 'Điểm TB (thang 10)', 'Điểm cao nhất', 'Bài luyện đã làm', 'Bài luyện đúng', 'Dạng hay sai', 'Lần cuối']].concat(s.map(function(o){ return [o.name, o.exams, o.examAvg == null ? '' : o.examAvg, o.examBest == null ? '' : o.examBest, o.prac, o.pracOk, o.weak, o.last]; }));
-    var r2 = [['Ngày', 'Giờ', 'Học sinh', 'Máy', 'Hình thức', 'Kết quả', 'Điểm (thang 10)', 'Thời gian làm (phút)', 'Dạng sai']].concat(l.map(function(r){ return [dShow(r.date), r.time, r.name, CS_MAY[r.may] || '', r.mode === 'thi' ? 'Thi thử' : 'Luyện bài ' + r.id, r.mode === 'thi' ? r.right + '/' + r.total : (r.ok ? 'Đúng' : 'Sai'), r.mode === 'thi' ? r.score : '', r.secs != null ? Math.round(r.secs / 6) / 10 : '', (r.wrong || []).map(function(d){ return CS_DANG[+d]; }).join(', ')]; }));
-    return xlsxBuild([{name:'Tổng hợp', rows:r1, bold:[0, 1], widths:[28, 14, 16, 14, 16, 14, 30, 12]}, {name:'Chi tiết', rows:r2, bold:[0], widths:[12, 8, 28, 22, 16, 10, 14, 18, 30]}]);
+    var DN = function(d){ var s2 = String(d); return s2.indexOf('T') === 0 ? CS_DANG_THPT[+s2.slice(1)] : CS_DANG[+s2]; };
+    var r1 = [['KẾT QUẢ LUYỆN THI CASIO'], ['Học sinh', 'Số lần thi thử', 'Điểm TB (thang 10)', 'Điểm cao nhất', 'Bài luyện đã làm', 'Bài luyện đúng', 'Số lần thi đề Sở', 'Điểm TB đề Sở', 'TB Phần I', 'TB Phần II', 'TB Phần III', 'Dạng hay sai', 'Lần cuối']].concat(s.map(function(o){ var e = function(x){ return x == null ? '' : x; }; return [o.name, o.exams, e(o.examAvg), e(o.examBest), o.prac, o.pracOk, o.so, o.so ? o.soAvg + '/' + o.soMax : '', e(o.s1), e(o.s2), e(o.s3), o.weak, o.last]; }));
+    var r2 = [['Ngày', 'Giờ', 'Học sinh', 'Máy', 'Hình thức', 'Kết quả', 'Điểm', 'Phần I', 'Phần II', 'Phần III', 'Thời gian làm (phút)', 'Dạng sai']].concat(l.map(function(r){ var so = r.mode === 'so';
+      return [dShow(r.date), r.time, r.name, CS_MAY[r.may] || '', so ? 'Đề Sở ' + (r.de || '') : r.mode === 'thi' ? 'Thi thử' : 'Luyện bài ' + r.id, so ? r.total + '/' + r.max : r.mode === 'thi' ? r.right + '/' + r.total : (r.ok ? 'Đúng' : 'Sai'), so ? r.total : r.mode === 'thi' ? r.score : '', so ? r.p1 : '', so ? r.p2 : '', so ? r.p3 : '', r.secs != null ? Math.round(r.secs / 6) / 10 : '', (r.wrong || []).map(DN).join(', ')]; }));
+    return xlsxBuild([{name:'Tổng hợp', rows:r1, bold:[0, 1], widths:[28, 12, 14, 12, 14, 12, 14, 14, 10, 10, 10, 30, 12]}, {name:'Chi tiết', rows:r2, bold:[0], widths:[12, 8, 28, 22, 18, 10, 8, 8, 8, 8, 16, 30]}]);
   }
-  var CS_HEAD = ['Dạng (1-6)', 'Đề bài', 'Đáp số', 'Số chữ số thập phân', 'Lời giải', 'Vinacal 680EX III', 'fx-880BTG', 'fx-880BTG Plus'];
+  // Mẫu nạp đề: dùng chung cho THCS và THPT, đủ 3 kiểu câu
+  var CS_HEAD = ['Cấp (THCS/THPT)', 'Kiểu (TL/TN/DS)', 'Phần', 'Câu', 'Mã đề', 'Dạng (số)', 'Đề bài', 'A', 'B', 'C', 'D', 'Ý a', 'Ý b', 'Ý c', 'Ý d', 'Đáp án', 'Số chữ số thập phân', 'Lời giải', 'Vinacal 680EX III', 'fx-880BTG', 'fx-880BTG Plus'];
   function csTplXlsx(){
-    return xlsxBuild([{name:'De Casio', bold:[0], widths:[10, 50, 14, 12, 40, 40, 40, 40], rows:[CS_HEAD,
-      [1, 'Cho u1 = 2, u2 = 3, u(n+2) = u(n+1) + 2u(n). Tính u8.', 213, 0, 'u3 = 7, u4 = 13, u5 = 27, u6 = 53, u7 = 107, u8 = 213 (ví dụ, thầy thay đề thật).', 'Cách bấm trên Vinacal 680EX III', 'Cách bấm trên fx-880BTG', 'Cách bấm trên fx-880BTG Plus'],
-      ['', 'Dạng: 1 Dãy số truy hồi, 2 Số học, 3 Đa thức, 4 Phương trình, 5 Lãi suất – tăng trưởng, 6 Hình học. Đáp số viết bằng số, dùng dấu phẩy hoặc dấu chấm thập phân.']]}]);
+    var g1 = CS_DANG.map(function(x, i){ return (i + 1) + ' ' + x; }).join('; '), g2 = CS_DANG_THPT.map(function(x, i){ return (i + 1) + ' ' + x; }).join('; ');
+    return xlsxBuild([{name:'De Casio', bold:[0], widths:[10, 10, 7, 7, 13, 9, 50, 14, 14, 14, 14, 30, 30, 30, 30, 10, 10, 40, 36, 36, 36], rows:[CS_HEAD,
+      ['THCS', 'TL', '', '', '', 1, 'Cho u1 = 2, u2 = 3, u(n+2) = u(n+1) + 2u(n). Tính u8.', '', '', '', '', '', '', '', '', 213, 0, 'u3 = 7, u4 = 13, u5 = 27, u6 = 53, u7 = 107, u8 = 213.', 'Cách bấm trên Vinacal', 'Cách bấm trên fx-880BTG', 'Cách bấm trên fx-880BTG Plus'],
+      ['THPT', 'TN', 1, 1, 'THPT-CT-02', 3, 'Cho log₂a = 1,5. Tính log₂(4a) (làm tròn đến hàng phần mười).', '3,0', '3,5', '4,5', '6,0', '', '', '', '', 'B', '', 'log₂(4a) = 2 + 1,5 = 3,5.', '', '', ''],
+      ['THPT', 'DS', 2, 1, 'THPT-CT-02', 7, 'Cho hàm số y = x³ − 3x.', '', '', '', '', 'Đ: Hàm số có 2 điểm cực trị.', 'S: Giá trị cực đại bằng 3.', 'Đ: Đồ thị đi qua gốc tọa độ.', 'S: Hàm số đồng biến trên ℝ.', '', '', 'y′ = 3x² − 3 = 0 khi x = ±1; cực đại y(−1) = 2.', '', '', ''],
+      ['THPT', 'TL', 3, 1, 'THPT-CT-02', 4, 'Gửi 100 triệu đồng, lãi kép 6%/năm. Sau 5 năm được bao nhiêu triệu đồng (làm tròn đến hàng phần trăm)?', '', '', '', '', '', '', '', '', 133.82, 2, '100 × 1,06⁵ ≈ 133,82.', '', '', ''],
+      [],
+      ['Ghi chú:', 'Kiểu TL = trả lời ngắn (ghi Đáp án là số), TN = trắc nghiệm (ghi Đáp án là A, B, C hoặc D), DS = đúng/sai (mỗi ý bắt đầu bằng "Đ:" hoặc "S:").'],
+      ['', 'Đề THPT thi theo đề Sở: ghi Phần (1, 2, 3), Câu (số câu trong phần) và Mã đề giống nhau cho cả 22 câu.'],
+      ['', 'Dạng THCS: ' + g1 + '.'], ['', 'Dạng THPT: ' + g2 + '.']]}]);
+  }
+  function kieuOf(t){ t = norm(t || ''); if(/^(tn|trac nghiem)/.test(t)) return 'tn'; if(/^(ds|dung sai|d s|dung\/sai)/.test(t)) return 'ds'; return 'tl'; }
+  function capOf(t){ return /thpt/i.test(t || '') ? 'THPT' : 'THCS'; }
+  function yOf(t){ var m = /^\s*(Đ|D|S)\s*[:.)\-]\s*(.+)$/i.exec(String(t || '')); if(!m) return null; return [m[2].trim(), /^(Đ|D)$/i.test(m[1])]; }
+  function csFix(p){
+    var nd = (p.cap === 'THPT' ? CS_DANG_THPT : CS_DANG).length;
+    if(!(p.dang >= 0 && p.dang < nd) || !p.de) return null;
+    if(p.kieu === 'tn'){ if(!(p.pa && p.pa.length === 4 && p.pa.every(function(x){ return String(x).trim(); })) || !(p.dap >= 0 && p.dap <= 3)) return null; }
+    else if(p.kieu === 'ds'){ if(!(p.y && p.y.length === 4 && p.y.every(Boolean))) return null; }
+    else { if(p.ans == null || !isFinite(p.ans)) return null; if(p.dp == null || isNaN(p.dp)) p.dp = 0; }
+    if(p.cap === 'THPT' && p.deSo){ p.phan = +p.phan || (p.kieu === 'tn' ? 1 : p.kieu === 'ds' ? 2 : 3); p.cau = +p.cau || 1; } else { delete p.deSo; }
+    p.src = 'nap'; return p;
   }
   function csParse(text){
     var out = [], bad = 0, lines = String(text || '').split(/\r?\n/);
-    var rows = lines.map(function(l){ return l.split(/\t|\s*\|\s*/); }).filter(function(c){ return c.length >= 3 && c.join('').trim(); });
-    if(rows.length){
+    var rows = lines.map(function(l){ return l.indexOf('\t') >= 0 ? l.split('\t') : l.split(/\s*\|\s*/); }).filter(function(c){ return c.length >= 3 && c.join('').trim(); });
+    var isNew = rows.some(function(c){ return /^ki[eể]u/i.test(String(c[1] || '').trim()) || /^c[aấ]p/i.test(String(c[0] || '').trim()); });
+    if(rows.length && isNew){
+      rows.forEach(function(c){
+        var c0 = String(c[0] || '').trim(); if(/^c[aấ]p/i.test(c0) || /^ghi ch/i.test(c0) || (!c0 && !String(c[6] || '').trim())) return;
+        var kieu = kieuOf(c[1]), dap = String(c[15] || '').trim().toUpperCase(), a = csNum(c[15]);
+        var p = {cap:capOf(c0), kieu:kieu, phan:parseInt(c[2], 10), cau:parseInt(c[3], 10), deSo:String(c[4] || '').trim(), dang:parseInt(c[5], 10) - 1, de:String(c[6] || '').trim(),
+          giai:String(c[17] || '').trim(), k:{v:String(c[18] || '').trim(), b:String(c[19] || '').trim(), p:String(c[20] || '').trim()}};
+        if(kieu === 'tn'){ p.pa = [c[7], c[8], c[9], c[10]].map(function(x){ return String(x || '').trim(); }); p.dap = 'ABCD'.indexOf(dap.charAt(0)); }
+        else if(kieu === 'ds'){ p.y = [c[11], c[12], c[13], c[14]].map(yOf); }
+        else { p.ans = a.err ? null : a.v; var dp = String(c[16] || '').trim(); p.dp = dp !== '' ? parseInt(dp, 10) : (a.err ? 0 : a.dec); }
+        var q = csFix(p); if(q) out.push(q); else bad++;
+      });
+    } else if(rows.length){
+      // Mẫu cũ (THCS): Dạng | Đề | Đáp số | Số chữ số | Lời giải | Vinacal | 880BTG | 880BTG Plus
       rows.forEach(function(c){
         var d = parseInt(c[0], 10), de = (c[1] || '').trim(), a = csNum(c[2]); if(/^dạng|^dang/i.test(c[0] || '') || (!de && !c[2])) return;
         if(!(d >= 1 && d <= 6) || !de || a.err){ if(de) bad++; return; }
         var dp = c[3] != null && String(c[3]).trim() !== '' ? parseInt(c[3], 10) : a.dec;
-        out.push({dang:d - 1, de:de, ans:a.v, dp:isNaN(dp) ? a.dec : dp, giai:(c[4] || '').trim(), k:{v:(c[5] || '').trim(), b:(c[6] || '').trim(), p:(c[7] || '').trim()}, src:'nap'});
+        out.push({cap:'THCS', kieu:'tl', dang:d - 1, de:de, ans:a.v, dp:isNaN(dp) ? a.dec : dp, giai:(c[4] || '').trim(), k:{v:(c[5] || '').trim(), b:(c[6] || '').trim(), p:(c[7] || '').trim()}, src:'nap'});
       });
     } else {
-      // Word: các khối "Dạng: … / Đề: … / Đáp số: … / Làm tròn: … / Lời giải: … / Vinacal: … / 880BTG: … / 880BTG Plus: …"
+      // Word: mỗi câu bắt đầu bằng "Cấp:" hoặc "Dạng:", các dòng Kiểu / Phần / Câu / Mã đề / Đề / A. / B. / C. / D. / a) … (Đ) / Đáp án / Làm tròn / Lời giải / Vinacal / 880BTG / 880BTG Plus
       var cur = null, last = null;
-      lines.forEach(function(l){ var t = l.trim(); if(!t) return; var m = /^(Dạng|Dang|Đề|De|Đáp số|Dap so|Làm tròn|Lam tron|Lời giải|Loi giai|Vinacal[^:]*|fx-?880BTG Plus|880BTG Plus|fx-?880BTG|880BTG)\s*:\s*(.*)$/i.exec(t);
-        if(!m){ if(cur && last) cur[last] += ' ' + t; return; }
-        var key = norm(m[1]);
-        if(/^dang/.test(key)){ if(cur) out.push(cur); cur = {dang:parseInt(m[2], 10) - 1, de:'', ans:null, dp:null, giai:'', k:{v:'', b:'', p:''}, src:'nap'}; last = null; return; }
-        if(!cur) return;
-        if(/^de/.test(key)){ cur.de = m[2]; last = 'de'; } else if(/^dap so/.test(key)){ var a2 = csNum(m[2]); cur.ans = a2.err ? null : a2.v; if(cur.dp == null && !a2.err) cur.dp = a2.dec; last = null; }
-        else if(/^lam tron/.test(key)){ cur.dp = parseInt(m[2], 10); last = null; } else if(/^loi giai/.test(key)){ cur.giai = m[2]; last = 'giai'; }
-        else { var mk = /plus/.test(key) ? 'p' : /vinacal/.test(key) ? 'v' : 'b'; cur.k[mk] = m[2]; last = null; }
+      function flush(){ if(cur){ var q = csFix(cur); if(q) out.push(q); else bad++; } cur = null; last = null; }
+      function nw(){ cur = {cap:'THCS', kieu:'tl', dang:-1, de:'', ans:null, dp:null, giai:'', pa:[], y:[], dap:-1, k:{v:'', b:'', p:''}}; }
+      lines.forEach(function(l){
+        var t = l.trim(); if(!t) return;
+        var opt = /^([A-D])[.)]\s*(.+)$/.exec(t), yy = /^([a-d])\)\s*(.+?)\s*\((Đ|S|D)\)\s*$/i.exec(t);
+        var m = /^(Cấp|Cap|Kiểu|Kieu|Phần|Phan|Câu|Cau|Mã đề|Ma de|Dạng|Dang|Đề|De|Đáp án|Dap an|Đáp số|Dap so|Làm tròn|Lam tron|Lời giải|Loi giai|Vinacal[^:]*|fx-?880BTG Plus|880BTG Plus|fx-?880BTG|880BTG)\s*:\s*(.*)$/i.exec(t);
+        if(m){
+          var key = norm(m[1]), v = m[2].trim();
+          if(/^cap/.test(key)){ if(cur && (cur.de || cur.dang >= 0)) flush(); if(!cur) nw(); cur.cap = capOf(v); return; }
+          if(/^dang/.test(key)){ if(!cur || cur.dang >= 0) { flush(); nw(); } cur.dang = parseInt(v, 10) - 1; return; }
+          if(!cur) nw();
+          if(/^kieu/.test(key)) cur.kieu = kieuOf(v); else if(/^phan/.test(key)) cur.phan = parseInt(v, 10); else if(/^cau/.test(key)) cur.cau = parseInt(v, 10); else if(/^ma de/.test(key)) cur.deSo = v;
+          else if(/^de$/.test(key)){ cur.de = v; last = 'de'; return; }
+          else if(/^dap/.test(key)){ var L2 = v.toUpperCase().charAt(0); if('ABCD'.indexOf(L2) >= 0 && !/\d/.test(v)) cur.dap = 'ABCD'.indexOf(L2); var a2 = csNum(v); if(!a2.err){ cur.ans = a2.v; if(cur.dp == null) cur.dp = a2.dec; } }
+          else if(/^lam tron/.test(key)) cur.dp = parseInt(v, 10); else if(/^loi giai/.test(key)){ cur.giai = v; last = 'giai'; return; }
+          else { var mk = /plus/.test(key) ? 'p' : /vinacal/.test(key) ? 'v' : 'b'; cur.k[mk] = v; }
+          last = null; return;
+        }
+        if(cur && opt && !yy){ cur.pa['ABCD'.indexOf(opt[1])] = opt[2]; last = null; return; }
+        if(cur && yy){ cur.y['abcd'.indexOf(yy[1].toLowerCase())] = [yy[2], /^(Đ|D)$/i.test(yy[3])]; last = null; return; }
+        if(cur && last) cur[last] += ' ' + t;
       });
-      if(cur) out.push(cur);
-      out = out.filter(function(p){ var ok = p.dang >= 0 && p.dang <= 5 && p.de && p.ans != null && isFinite(p.ans); if(!ok) bad++; return ok; });
-      out.forEach(function(p){ if(p.dp == null || isNaN(p.dp)) p.dp = 0; });
+      flush();
+      out.forEach(function(p){ if(p.kieu !== 'tn'){ delete p.pa; delete p.dap; } if(p.kieu !== 'ds') delete p.y; });
     }
     return {list:out, bad:bad};
   }
   function csAdd(list){ var add = loadJ('mimi_cs_bank', []), mx = 1000; add.forEach(function(p){ mx = Math.max(mx, p.id); }); list.forEach(function(p){ p.id = ++mx; add.push(p); }); return saveJ('mimi_cs_bank', add) ? list.length : 0; }
-  function csPick(n, dang){ var b = csBank().filter(function(p){ return dang == null || dang < 0 || p.dang === +dang; }).sort(function(){ return Math.random() - 0.5; }); return b.slice(0, Math.max(1, Math.min(n || 10, b.length))); }
+  function csPick(n, dang, cap){ var b = csBank().filter(function(p){ return (!cap || p.cap === cap) && (dang == null || dang < 0 || p.dang === +dang); }).sort(function(){ return Math.random() - 0.5; }); return b.slice(0, Math.max(1, Math.min(n || 10, b.length))); }
 
   /* ======================= 16. NHẮC LỊCH DẠY ======================= */
   function remindText(x, mins){ return 'Còn ' + mins + ' phút nữa thầy dạy ' + tietName(x.p) + ', lớp ' + (classOf(x.txt) || x.txt) + ', môn ' + monOf(x.txt) + '.'; }
@@ -2438,10 +2632,10 @@ body.ovon{overflow:hidden}
     var E = {sets:sets, saveSets:saveSets, hhmm:hhmm, dKey:dKey, parseHolidays:parseHolidays, classOf:classOf, monOf:monOf, isOff:isOff, xlsxBuild:xlsxBuild,
       cardCode:cardCode, attGet:attGet, attSetStart:attSetStart, attAutoClose:attAutoClose, attScan:attScan, attSetRec:attSetRec, attState:attState, attHistory:attHistory, attXlsx:attXlsx, attAbsent:attAbsent,
       CS_DANG:CS_DANG, CS_MAY:CS_MAY, csTeam:csTeam, saveTeam:function(l){ return saveJ('mimi_cs_team', l); }, csBank:csBank, csSetKeys:csSetKeys, csVerify:csVerify, csCheck:csCheck, csAnsText:csAnsText,
-      csRecord:csRecord, csSummary:csSummary, csXlsx:csXlsx, csTplXlsx:csTplXlsx, csParse:csParse, csAdd:csAdd, csPick:csPick,
+      csRecord:csRecord, csSummary:csSummary, CS_DANG_THPT:CS_DANG_THPT, csDangName:csDangName, csDangKey:csDangKey, csDiem:csDiem, csSaveDiem:csSaveDiem, csDeList:csDeList, csPickDe:csPickDe, csScoreSo:csScoreSo, csXlsx:csXlsx, csTplXlsx:csTplXlsx, csParse:csParse, csAdd:csAdd, csPick:csPick,
       remindDue:remindDue, remindPlan:remindPlan, nextLesson:nextLesson, sessionAns:sessionAns};
     for(var k in E) root.MimiClass[k] = E[k];
-    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
+    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
     root.MimiClass.backup = function(){ var o = JSON.parse(b0()); EXTK.forEach(function(k){ o[k] = loadJ(k, null); }); return JSON.stringify(o); };
     root.MimiClass.restore = function(t){ var ok = r0(t), o = JSON.parse(t); EXTK.forEach(function(k){ if(o[k] != null) saveJ(k, o[k]); }); return ok; };
   })();
@@ -14816,14 +15010,24 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#ddxlsx').onclick = function(){ var b = C.attXlsx(); if(!b){ alert('Chưa có buổi điểm danh nào.'); return; } saveBin('Diem-danh-' + C.dKey() + '.xlsx', b); };
     setInterval(function(){ if(C.attAutoClose() && !$$('#p-dd').hidden) ddDraw(); }, 20000);
 
-    /* ---------- Luyện Casio ---------- */
-    var CS = null, DANG = C.CS_DANG, MAY = C.CS_MAY;
-    function csFill(){ var sel = $$('#csname'), v = sel.value; sel.innerHTML = '<option value="">— Chọn tên —</option>'; C.csTeam().forEach(function(n){ var o = document.createElement('option'); o.value = o.textContent = n; sel.append(o); }); sel.value = v; $$('#csteam').value = C.csTeam().join('\n');
-      var d = $$('#csdang'); if(!d.options.length){ d.innerHTML = '<option value="-1">Mọi dạng</option>' + DANG.map(function(x, i){ return '<option value="' + i + '">' + (i + 1) + '. ' + x + '</option>'; }).join(''); }
-      note('#csinfo', 'Có ' + C.csBank().length + ' bài trong ngân hàng.' + (C.csTeam().length ? '' : ' Thầy cô nhập danh sách đội tuyển trong "Phần của thầy" trước.')); }
-    try { $$('#csmachine').value = localStorage.getItem('mimi_cs_may') || 'v'; } catch(e){}
+    /* ---------- Luyện Casio (THCS + THPT, 3 kiểu câu, đề Sở Cần Thơ) ---------- */
+    var CS = null, MAY = C.CS_MAY, LT = ['A', 'B', 'C', 'D'];
+    function capNow(){ return $$('#cscap').value || 'THCS'; }
+    function dangList(){ return capNow() === 'THPT' ? C.CS_DANG_THPT : C.CS_DANG; }
+    function csFill(){
+      var sel = $$('#csname'), v = sel.value; sel.innerHTML = '<option value="">— Chọn tên —</option>'; C.csTeam().forEach(function(n){ var o = document.createElement('option'); o.value = o.textContent = n; sel.append(o); }); sel.value = v; $$('#csteam').value = C.csTeam().join('\n');
+      var d = $$('#csdang'), dv = d.value; d.innerHTML = '<option value="-1">Mọi dạng</option>' + dangList().map(function(x, i){ return '<option value="' + i + '">' + (i + 1) + '. ' + x + '</option>'; }).join(''); d.value = dv && +dv < dangList().length ? dv : '-1';
+      var thpt = capNow() === 'THPT'; $$('#csso-row').hidden = !thpt;
+      var de = $$('#csde'), dl = C.csDeList(); de.innerHTML = '<option value="rand">Ngẫu nhiên</option>' + dl.map(function(x){ return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join('');
+      var dd = C.csDiem(); for(var i=1;i<=6;i++) $$('#csd' + i).value = dd[i - 1];
+      var n = C.csBank().filter(function(p){ return p.cap === capNow(); }).length;
+      note('#csinfo', 'Cấp ' + capNow() + ': có ' + n + ' câu trong ngân hàng' + (thpt ? ', ' + dl.length + ' đề theo cấu trúc đề Sở Cần Thơ.' : '.') + (C.csTeam().length ? '' : ' Thầy cô nhập danh sách đội tuyển trong "Phần của thầy" trước.'));
+    }
+    try { $$('#csmachine').value = localStorage.getItem('mimi_cs_may') || 'v'; $$('#cscap').value = localStorage.getItem('mimi_cs_cap') || 'THCS'; } catch(e){}
     $$('#csmachine').onchange = function(){ try { localStorage.setItem('mimi_cs_may', this.value); } catch(e){} };
+    $$('#cscap').onchange = function(){ try { localStorage.setItem('mimi_cs_cap', this.value); } catch(e){} csFill(); };
     $$('#csteamsave').onclick = function(){ var l = $$('#csteam').value.split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean); C.saveTeam(l); csFill(); note('#csinfo', 'Đã lưu đội tuyển ' + l.length + ' bạn.'); };
+    $$('#csdsave').onclick = function(){ var d = []; for(var i=1;i<=6;i++) d.push(+$$('#csd' + i).value || 0); C.csSaveDiem(d); var t = d.reduce(function(a, b){ return a + b; }, 0); note('#csdinfo', 'Đã lưu điểm Phần III: ' + d.join(' – ') + ' (tổng ' + String(t).replace('.', ',') + ' điểm). Cả đề tối đa ' + String(28 + t).replace('.', ',') + ' điểm.'); };
     function csWho(){ var n = $$('#csname').value; if(!n){ alert('Bạn chọn tên mình trong danh sách trước khi làm bài nhé.'); $$('#csname').focus(); return null; } return n; }
     function keysHtml(p){ var m = $$('#csmachine').value, k = p.k[m] || '', ok = p.ok && p.ok[m];
       return '<div class="cskeys"><div class="cskh"><b>Cách bấm trên ' + esc(MAY[m]) + '</b>' + (ok ? ' <span class="tag ok">đã kiểm tra trên máy</span>' : ' <span class="tag">chưa kiểm tra trên máy</span>') + '</div>' +
@@ -14833,64 +15037,112 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       var ed = $$('#csked'); if(ed) ed.onclick = function(){ var box = $$('#cskt'); box.innerHTML = '<textarea id="csktx" rows="5"></textarea><div class="rowb"><button class="btn" id="csksv" type="button">Lưu cách bấm</button></div>'; $$('#csktx').value = p.k[m] || ''; $$('#csksv').onclick = function(){ C.csSetKeys(p.id, m, $$('#csktx').value.trim()); p.k[m] = $$('#csktx').value.trim(); rerender(); }; };
       var ok = $$('#cskok'); if(ok) ok.onclick = function(){ C.csVerify(p.id, m, true); p.ok[m] = 1; rerender(); };
       var un = $$('#cskun'); if(un) un.onclick = function(){ C.csVerify(p.id, m, false); delete p.ok[m]; rerender(); }; }
-    // Luyện từng bài
+    // Vùng trả lời theo kiểu câu
+    function ansHtml(p, val){
+      if(p.kieu === 'tn') return '<div class="cspa">' + p.pa.map(function(t, i){ return '<button type="button" class="pa' + (val === i ? ' on' : '') + '" data-opt="' + i + '"><b>' + LT[i] + '.</b> ' + esc(t) + '</button>'; }).join('') + '</div>';
+      if(p.kieu === 'ds') return '<div class="csy">' + p.y.map(function(y, i){ var v = val && val[i]; return '<div class="yrow" data-row="' + i + '"><span class="yt"><b>' + 'abcd'[i] + ')</b> ' + esc(y[0]) + '</span><span class="yb"><button type="button" data-y="' + i + '" data-v="1" class="' + (v === true ? 'on' : '') + '">Đ</button><button type="button" data-y="' + i + '" data-v="0" class="' + (v === false ? 'on' : '') + '">S</button></span></div>'; }).join('') + '</div>';
+      return '<div class="rowb csin"><input id="csans" inputmode="decimal" autocomplete="off" placeholder="Nhập đáp số"></div>';
+    }
+    function bindAns(p, get, set){
+      var box = OVE();
+      if(p.kieu === 'tn') box.querySelectorAll('[data-opt]').forEach(function(b){ b.onclick = function(){ set(+b.dataset.opt); box.querySelectorAll('[data-opt]').forEach(function(x){ x.classList.toggle('on', x === b); }); }; });
+      else if(p.kieu === 'ds') box.querySelectorAll('[data-y]').forEach(function(b){ b.onclick = function(){ var a = (get() || [null, null, null, null]).slice(); a[+b.dataset.y] = b.dataset.v === '1'; set(a); box.querySelectorAll('[data-y="' + b.dataset.y + '"]').forEach(function(x){ x.classList.toggle('on', x === b); }); }; });
+      else { var inp = $$('#csans'); inp.value = get() || ''; inp.oninput = function(){ set(inp.value); }; }
+    }
+    function ansShow(p, v){
+      if(p.kieu === 'tn') return v == null || v === '' ? '—' : LT[v];
+      if(p.kieu === 'ds') return v ? v.map(function(x, i){ return 'abcd'[i] + ') ' + (x === true ? 'Đ' : x === false ? 'S' : '—'); }).join('; ') : '—';
+      return v && String(v).trim() ? v : '—';
+    }
+    function markAns(p, val, r){
+      var box = OVE();
+      if(p.kieu === 'tn') box.querySelectorAll('[data-opt]').forEach(function(b){ var i = +b.dataset.opt; b.classList.toggle('good', i === +p.dap); b.classList.toggle('bad', i === val && i !== +p.dap); });
+      if(p.kieu === 'ds') box.querySelectorAll('.yrow').forEach(function(row){ var i = +row.dataset.row; row.classList.toggle('good', val && val[i] === p.y[i][1]); row.classList.toggle('bad', val && (val[i] === true || val[i] === false) && val[i] !== p.y[i][1]); });
+    }
+    function tagOf(p){ return p.cap === 'THPT' && p.phan ? 'Phần ' + ['', 'I', 'II', 'III'][p.phan] + ' · câu ' + p.cau + ' · ' : ''; }
+    // Luyện từng câu
     function pracShow(){
-      var p = CS.list[CS.i], m = $$('#csmachine').value;
-      ovOpen('<div class="ovhead"><b>' + esc(CS.name) + ' · ' + esc(DANG[p.dang]) + ' · bài ' + (CS.i + 1) + '/' + CS.list.length + '</b><button class="btn ghost" id="csx" type="button">Thoát</button></div>' +
-        '<div class="csde">' + esc(p.de) + '</div><div class="rowb"><button class="btn ghost" id="csread" type="button">🔊 Đọc đề</button></div>' +
-        '<div class="rowb csin"><input id="csans" inputmode="decimal" autocomplete="off" placeholder="Nhập đáp số"><button class="btn" id="csok" type="button">Chấm</button></div><div id="csfb" class="csfb"></div>' +
-        '<div class="rowb"><button class="btn ghost" id="cshint" type="button">Gợi ý bấm phím</button><button class="btn ghost" id="cssol" type="button">Lời giải</button><button class="btn ghost" id="csnext" type="button">Bài tiếp</button></div><div id="csmore"></div>');
-      $$('#csx').onclick = ovClose; $$('#csread').onclick = function(){ sayNow(p.de); };
-      var done = false;
-      $$('#csok').onclick = function(){ var r = C.csCheck($$('#csans').value, p), fb = $$('#csfb');
-        if(r.err){ fb.className = 'csfb warn'; fb.textContent = r.text; return; }
-        fb.className = 'csfb ' + (r.ok ? 'good' : 'bad'); fb.textContent = r.text + (r.ok ? '' : ' Bạn thử lại, hoặc xem gợi ý.'); sayNow(r.ok ? 'Đúng rồi!' : 'Chưa đúng.');
-        if(!done){ done = true; C.csRecord({name:CS.name, may:m, mode:'luyen', id:p.id, ok:r.ok, wrong:r.ok ? [] : [p.dang]}); } };
-      $$('#csans').onkeydown = function(e){ if(e.key === 'Enter') $$('#csok').click(); };
+      var p = CS.list[CS.i], m = $$('#csmachine').value, val = null, done = false;
+      ovOpen('<div class="ovhead"><b>' + esc(CS.name) + ' · ' + esc(tagOf(p) + C.csDangName(p)) + ' · ' + (CS.i + 1) + '/' + CS.list.length + '</b><button class="btn ghost" id="csx" type="button">Thoát</button></div>' +
+        '<div class="csde">' + esc(p.de) + '</div><div class="rowb"><button class="btn ghost" id="csread" type="button">🔊 Đọc đề</button></div>' + ansHtml(p, null) +
+        '<div class="rowb"><button class="btn" id="csok" type="button">Chấm</button></div><div id="csfb" class="csfb"></div>' +
+        '<div class="rowb"><button class="btn ghost" id="cshint" type="button">Gợi ý bấm phím</button><button class="btn ghost" id="cssol" type="button">Lời giải</button><button class="btn ghost" id="csnext" type="button">Câu tiếp</button></div><div id="csmore"></div>');
+      $$('#csx').onclick = ovClose; $$('#csread').onclick = function(){ sayNow(p.de + (p.kieu === 'tn' ? '. ' + p.pa.map(function(t, i){ return LT[i] + ': ' + t; }).join('. ') : p.kieu === 'ds' ? '. ' + p.y.map(function(y, i){ return 'Ý ' + 'abcd'[i] + ': ' + y[0]; }).join('. ') : '')); };
+      bindAns(p, function(){ return val; }, function(v){ val = v; });
+      $$('#csok').onclick = function(){ var r = C.csCheck(val, p), fb = $$('#csfb');
+        if(r.err || (p.kieu === 'ds' && r.partial)){ fb.className = 'csfb warn'; fb.textContent = r.err ? r.text : 'Còn ý ' + r.miss.map(function(i){ return 'abcd'[i]; }).join(', ') + ' chưa chọn Đúng hoặc Sai.'; return; }
+        fb.className = 'csfb ' + (r.ok ? 'good' : 'bad'); fb.textContent = r.text + (r.ok || p.kieu !== 'tl' ? '' : ' Bạn thử lại, hoặc xem gợi ý.');
+        markAns(p, val, r); sayNow(r.ok ? 'Đúng rồi!' : p.kieu === 'ds' ? 'Đúng ' + r.right + ' trên 4 ý.' : 'Chưa đúng.');
+        if(!done){ done = true; C.csRecord({name:CS.name, may:m, mode:'luyen', id:p.id, ok:r.ok, wrong:r.ok ? [] : [C.csDangKey(p)]}); } };
+      var ip = $$('#csans'); if(ip) ip.onkeydown = function(e){ if(e.key === 'Enter') $$('#csok').click(); };
       function showKeys(){ $$('#csmore').innerHTML = keysHtml(p); bindKeys(p, showKeys); }
       $$('#cshint').onclick = showKeys;
-      $$('#cssol').onclick = function(){ $$('#csmore').innerHTML = '<div class="cskeys"><b>Lời giải</b><div>' + esc(p.giai || 'Chưa có lời giải.') + '</div><div><b>Đáp số: ' + esc(C.csAnsText(p)) + '</b></div></div>'; };
+      $$('#cssol').onclick = function(){ $$('#csmore').innerHTML = '<div class="cskeys"><b>Lời giải</b><div>' + esc(p.giai || 'Chưa có lời giải.') + '</div><div><b>Đáp án: ' + esc(C.csAnsText(p)) + '</b></div></div>'; };
       $$('#csnext').onclick = function(){ CS.i = (CS.i + 1) % CS.list.length; pracShow(); };
     }
-    $$('#cspractice').onclick = function(){ var n = csWho(); if(!n) return; CS = {mode:'luyen', name:n, list:C.csPick(999, +$$('#csdang').value), i:0}; if(!CS.list.length){ alert('Chưa có bài nào thuộc dạng này.'); return; } pracShow(); };
-    // Thi thử
-    function examTick(){ if(!CS || CS.mode !== 'thi') return; var left = Math.max(0, Math.round((CS.endAt - Date.now()) / 1000)), e = $$('#cstime');
+    $$('#cspractice').onclick = function(){ var n = csWho(); if(!n) return; var l = C.csPick(999, +$$('#csdang').value, capNow()); if(!l.length){ alert('Chưa có câu nào thuộc dạng này.'); return; } CS = {mode:'luyen', name:n, list:l, i:0}; pracShow(); };
+    // Thi thử (tự chọn và theo đề Sở)
+    function examTick(){ if(!CS || CS.mode === 'luyen') return; var left = Math.max(0, Math.round((CS.endAt - Date.now()) / 1000)), e = $$('#cstime');
       if(e){ e.textContent = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2); e.classList.toggle('low', left <= 60); }
       if(left <= 0){ examSubmit(true); return; } CS.tick = setTimeout(examTick, 500); }
+    var PH = ['', 'PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN', 'PHẦN II. TRẮC NGHIỆM ĐÚNG SAI', 'PHẦN III. TRẢ LỜI NGẮN'];
+    function done1(i){ var v = CS.ans[i], p = CS.list[i]; return p.kieu === 'ds' ? !!(v && v.some(function(x){ return x === true || x === false; })) : p.kieu === 'tn' ? v != null && v !== '' : !!(v && String(v).trim()); }
+    function dotsHtml(){
+      if(CS.mode !== 'so') return '<div class="csdots">' + CS.list.map(function(_, i){ return '<button type="button" class="dotq' + (done1(i) ? ' has' : '') + (i === CS.i ? ' cur' : '') + '" data-i="' + i + '">' + (i + 1) + '</button>'; }).join('') + '</div>';
+      var h = ''; [1, 2, 3].forEach(function(ph){ var b = ''; CS.list.forEach(function(p, i){ if(p.phan === ph) b += '<button type="button" class="dotq' + (done1(i) ? ' has' : '') + (i === CS.i ? ' cur' : '') + '" data-i="' + i + '">' + p.cau + '</button>'; }); if(b) h += '<div class="csdg"><span>' + ['', 'I', 'II', 'III'][ph] + '</span>' + b + '</div>'; });
+      return '<div class="csdots">' + h + '</div>';
+    }
     function examShow(){
-      var p = CS.list[CS.i];
-      ovOpen('<div class="ovhead"><b>Thi thử · ' + esc(CS.name) + ' · câu ' + (CS.i + 1) + '/' + CS.list.length + '</b><span id="cstime" class="cstime"></span></div>' +
-        '<div class="csde">' + esc(p.de) + '</div><div class="rowb"><button class="btn ghost" id="csread" type="button">🔊 Đọc đề</button></div>' +
-        '<div class="rowb csin"><input id="csans" inputmode="decimal" autocomplete="off" placeholder="Nhập đáp số"></div>' +
-        '<div class="rowb"><button class="btn ghost" id="csprev" type="button">← Câu trước</button><button class="btn ghost" id="csnx" type="button">Câu sau →</button><button class="btn" id="cssub" type="button">Nộp bài</button></div>' +
-        '<div class="csdots">' + CS.list.map(function(_, i){ return '<button type="button" class="dotq' + (CS.ans[i] ? ' has' : '') + (i === CS.i ? ' cur' : '') + '" data-i="' + i + '">' + (i + 1) + '</button>'; }).join('') + '</div>');
-      var inp = $$('#csans'); inp.value = CS.ans[CS.i] || ''; inp.oninput = function(){ CS.ans[CS.i] = inp.value; }; inp.focus();
+      var p = CS.list[CS.i], so = CS.mode === 'so';
+      ovOpen('<div class="ovhead"><b>' + (so ? 'Đề Sở · ' + esc(CS.de) : 'Thi thử') + ' · ' + esc(CS.name) + '</b><span id="cstime" class="cstime"></span></div>' +
+        (so ? '<div class="csph">' + PH[p.phan] + ' – Câu ' + p.cau + '</div>' : '<div class="csph">Câu ' + (CS.i + 1) + '/' + CS.list.length + '</div>') +
+        '<div class="csde">' + esc(p.de) + '</div><div class="rowb"><button class="btn ghost" id="csread" type="button">🔊 Đọc đề</button></div>' + ansHtml(p, CS.ans[CS.i]) +
+        '<div class="rowb"><button class="btn ghost" id="csprev" type="button">← Câu trước</button><button class="btn ghost" id="csnx" type="button">Câu sau →</button><button class="btn" id="cssub" type="button">Nộp bài</button></div>' + dotsHtml());
+      bindAns(p, function(){ return CS.ans[CS.i]; }, function(v){ CS.ans[CS.i] = v; var d = OVE().querySelector('.dotq.cur'); if(d) d.classList.toggle('has', done1(CS.i)); });
+      var ip = $$('#csans'); if(ip) ip.focus();
       $$('#csread').onclick = function(){ sayNow(p.de); };
       $$('#csprev').onclick = function(){ if(CS.i > 0){ CS.i--; examShow(); } }; $$('#csnx').onclick = function(){ if(CS.i < CS.list.length - 1){ CS.i++; examShow(); } };
       OVE().querySelectorAll('.dotq').forEach(function(b){ b.onclick = function(){ CS.i = +b.dataset.i; examShow(); }; });
-      $$('#cssub').onclick = function(){ var blank = CS.list.length - CS.ans.filter(function(x){ return x && String(x).trim(); }).length; if(confirm(blank ? 'Còn ' + blank + ' câu chưa làm. Nộp bài?' : 'Nộp bài?')) examSubmit(false); };
-      examTick();
+      $$('#cssub').onclick = function(){ var blank = CS.list.filter(function(_, i){ return !done1(i); }).length; if(confirm(blank ? 'Còn ' + blank + ' câu chưa làm. Nộp bài?' : 'Nộp bài?')) examSubmit(false); };
+      clearTimeout(CS.tick); examTick();
     }
     function examSubmit(auto){
-      if(!CS || CS.mode !== 'thi') return; clearTimeout(CS.tick); var m = $$('#csmachine').value, right = 0, wrong = [], rows = '';
-      CS.list.forEach(function(p, i){ var r = C.csCheck(CS.ans[i], p), ok = !r.err && r.ok; if(ok) right++; else wrong.push(p.dang);
-        rows += '<tr><td>' + (i + 1) + '</td><td>' + esc(CS.ans[i] || '—') + '</td><td>' + esc(C.csAnsText(p)) + '</td><td>' + (ok ? '✓' : '✗') + '</td></tr>'; });
-      var score = Math.round(right / CS.list.length * 100) / 10, secs = Math.round((Date.now() - CS.startAt) / 1000);
-      C.csRecord({name:CS.name, may:m, mode:'thi', total:CS.list.length, right:right, score:score, secs:secs, wrong:wrong});
-      var name = CS.name; CS = null;
-      ovOpen('<div class="ovhead"><b>' + (auto ? 'Hết giờ! Bài đã tự nộp.' : 'Đã nộp bài.') + '</b><button class="btn ghost" id="csx" type="button">Đóng</button></div><div class="csde"></div>');
-      $$('.csde').textContent = name + ': đúng ' + right + ' trên ' + (right + wrong.length) + ' câu, điểm ' + String(score).replace('.', ',') + '/10.';
-      $$('.ovin').insertAdjacentHTML('beforeend', '<table class="cstbl"><tr><th>Câu</th><th>Bài làm</th><th>Đáp số</th><th></th></tr>' + rows + '</table>');
-      $$('#csx').onclick = ovClose; sayNow((auto ? 'Hết giờ. ' : '') + name + ' đúng ' + right + ' câu, được ' + String(score).replace('.', ',') + ' điểm.');
+      if(!CS || CS.mode === 'luyen') return; clearTimeout(CS.tick); var m = $$('#csmachine').value, secs = Math.round((Date.now() - CS.startAt) / 1000), rows = '', name = CS.name, head, speak;
+      if(CS.mode === 'so'){
+        var sc = C.csScoreSo(CS.list, CS.ans), wrong = [];
+        CS.list.forEach(function(p, i){ var q = sc.per[i]; if(q.pts < q.max) wrong.push(C.csDangKey(p)); rows += '<tr><td>' + ['', 'I', 'II', 'III'][p.phan] + '.' + p.cau + '</td><td>' + esc(ansShow(p, CS.ans[i])) + '</td><td>' + esc(C.csAnsText(p)) + '</td><td>' + String(q.pts).replace('.', ',') + '/' + String(q.max).replace('.', ',') + '</td></tr>'; });
+        C.csRecord({name:name, may:m, mode:'so', de:CS.de, total:sc.total, max:sc.max, p1:sc.p1, p2:sc.p2, p3:sc.p3, secs:secs, wrong:wrong});
+        var f = function(x){ return String(x).replace('.', ','); };
+        head = name + ': ' + f(sc.total) + '/' + f(sc.max) + ' điểm. Phần I: ' + f(sc.p1) + '/' + f(sc.m1) + ' · Phần II: ' + f(sc.p2) + '/' + f(sc.m2) + ' · Phần III: ' + f(sc.p3) + '/' + f(sc.m3) + '.';
+        speak = (auto ? 'Hết giờ. ' : '') + name + ' được ' + f(sc.total) + ' trên ' + f(sc.max) + ' điểm.';
+        rows = '<table class="cstbl"><tr><th>Câu</th><th>Bài làm</th><th>Đáp án</th><th>Điểm</th></tr>' + rows + '</table>';
+      } else {
+        var right = 0, wr = [];
+        CS.list.forEach(function(p, i){ var r = C.csCheck(CS.ans[i], p), ok = !r.err && r.ok; if(ok) right++; else wr.push(C.csDangKey(p));
+          rows += '<tr><td>' + (i + 1) + '</td><td>' + esc(ansShow(p, CS.ans[i])) + '</td><td>' + esc(C.csAnsText(p)) + '</td><td>' + (ok ? '✓' : '✗') + '</td></tr>'; });
+        var score = Math.round(right / CS.list.length * 100) / 10;
+        C.csRecord({name:name, may:m, mode:'thi', total:CS.list.length, right:right, score:score, secs:secs, wrong:wr});
+        head = name + ': đúng ' + right + ' trên ' + CS.list.length + ' câu, điểm ' + String(score).replace('.', ',') + '/10.';
+        speak = (auto ? 'Hết giờ. ' : '') + name + ' đúng ' + right + ' câu, được ' + String(score).replace('.', ',') + ' điểm.';
+        rows = '<table class="cstbl"><tr><th>Câu</th><th>Bài làm</th><th>Đáp án</th><th></th></tr>' + rows + '</table>';
+      }
+      CS = null;
+      ovOpen('<div class="ovhead"><b>' + (auto ? 'Hết giờ! Bài đã tự nộp.' : 'Đã nộp bài.') + '</b><button class="btn ghost" id="csx" type="button">Đóng</button></div><div class="csde"></div>' + rows);
+      $$('.csde').textContent = head; $$('#csx').onclick = ovClose; sayNow(speak);
     }
-    $$('#csexam').onclick = function(){ var n = csWho(); if(!n) return; var q = Math.max(1, Math.min(+$$('#csn').value || 10, C.csBank().length)), mi = Math.max(1, +$$('#csmin').value || 60);
-      CS = {mode:'thi', name:n, list:C.csPick(q, +$$('#csdang').value), i:0, ans:[], startAt:Date.now(), endAt:Date.now() + mi * 60000}; examShow(); };
+    $$('#csexam').onclick = function(){ var n = csWho(); if(!n) return; var nb = C.csBank().filter(function(p){ return p.cap === capNow(); }).length, q = Math.max(1, Math.min(+$$('#csn').value || 10, nb)), mi = Math.max(1, +$$('#csmin').value || 60);
+      var l = C.csPick(q, +$$('#csdang').value, capNow()); if(!l.length){ alert('Chưa có câu nào thuộc dạng này.'); return; }
+      CS = {mode:'thi', name:n, list:l, i:0, ans:[], startAt:Date.now(), endAt:Date.now() + mi * 60000}; examShow(); };
+    $$('#csso').onclick = function(){ var n = csWho(); if(!n) return; var code = $$('#csde').value, l = C.csPickDe(code); if(!l.length){ alert('Chưa có đề THPT nào.'); return; }
+      CS = {mode:'so', name:n, list:l, de:l[0].deSo, i:0, ans:[], startAt:Date.now(), endAt:Date.now() + 90 * 60000}; examShow(); };
     $$('#csres').onclick = function(){ var box = $$('#csrestbl'), s = C.csSummary(); if(!s.length){ box.innerHTML = '<p class="live">Chưa có kết quả nào.</p>'; return; }
-      box.innerHTML = '<table class="cstbl"><tr><th>Học sinh</th><th>Thi thử</th><th>Điểm TB</th><th>Cao nhất</th><th>Luyện đúng</th><th>Dạng hay sai</th></tr>' + s.map(function(o){ return '<tr><td>' + esc(o.name) + '</td><td>' + o.exams + '</td><td>' + (o.examAvg == null ? '—' : String(o.examAvg).replace('.', ',')) + '</td><td>' + (o.examBest == null ? '—' : String(o.examBest).replace('.', ',')) + '</td><td>' + o.pracOk + '/' + o.prac + '</td><td>' + esc(o.weak || '—') + '</td></tr>'; }).join('') + '</table>'; };
+      var f = function(x){ return x == null ? '—' : String(x).replace('.', ','); };
+      box.innerHTML = '<table class="cstbl"><tr><th>Học sinh</th><th>Thi thử (TB/10)</th><th>Đề Sở (TB)</th><th>P.I</th><th>P.II</th><th>P.III</th><th>Luyện đúng</th><th>Dạng hay sai</th></tr>' + s.map(function(o){ return '<tr><td>' + esc(o.name) + '</td><td>' + o.exams + (o.exams ? ' (' + f(o.examAvg) + ')' : '') + '</td><td>' + (o.so ? o.so + ' lần · ' + f(o.soAvg) + '/' + f(o.soMax) : '—') + '</td><td>' + f(o.s1) + '</td><td>' + f(o.s2) + '</td><td>' + f(o.s3) + '</td><td>' + o.pracOk + '/' + o.prac + '</td><td>' + esc(o.weak || '—') + '</td></tr>'; }).join('') + '</table>'; };
     $$('#csresx').onclick = function(){ var b = C.csXlsx(); if(!b){ alert('Chưa có kết quả nào.'); return; } saveBin('Ket-qua-Casio-' + C.dKey() + '.xlsx', b); };
     $$('#cstpl').onclick = function(){ saveBin('Mau-De-Casio.xlsx', C.csTplXlsx()); };
-    onFile('#csfile', function(t, f){ var r = C.csParse(t); if(!r.list.length){ alert('Không thấy bài nào đúng mẫu trong file ' + f.name + '. Ngân hàng cũ vẫn giữ nguyên. Thầy cô bấm "Tải file mẫu" để xem cách ghi.'); return; }
-      var n = C.csAdd(r.list); csFill(); alert('Đã nạp ' + n + ' bài vào ngân hàng Casio' + (r.bad ? '. Có ' + r.bad + ' dòng sai mẫu (thiếu dạng, đề hoặc đáp số) đã bỏ qua.' : '.')); });
+    onFile('#csfile', function(t, f){ var r = C.csParse(t); if(!r.list.length){ alert('Không thấy câu nào đúng mẫu trong file ' + f.name + '. Ngân hàng cũ vẫn giữ nguyên. Thầy cô bấm "Tải file mẫu" để xem cách ghi.'); return; }
+      var n = C.csAdd(r.list); csFill(); var k = {tl:0, tn:0, ds:0}; r.list.forEach(function(p){ k[p.kieu]++; });
+      alert('Đã nạp ' + n + ' câu (trả lời ngắn ' + k.tl + ', trắc nghiệm ' + k.tn + ', đúng/sai ' + k.ds + ')' + (r.bad ? '. Có ' + r.bad + ' câu sai mẫu (thiếu dạng, đề, phương án hoặc đáp án) đã bỏ qua.' : '.')); });
 
     /* ---------- Tùy chọn: giờ tiết học, nhắc lịch, đi muộn, ngày nghỉ ---------- */
     function bellRows(){ var b = C.bells(), h = ''; for(var p=1;p<=10;p++){ var x = b[p]; h += '<tr><td>' + (p <= 5 ? 'Sáng – tiết ' + p : 'Chiều – tiết ' + (p - 5)) + '</td><td><input type="time" id="bs' + p + '" value="' + (x ? C.hhmm(x.s) : '') + '"></td><td><input type="time" id="be' + p + '" value="' + (x ? C.hhmm(x.e) : '') + '"></td></tr>'; } $$('#belltbl').innerHTML = '<tr><th>Tiết</th><th>Vào</th><th>Ra</th></tr>' + h; }
