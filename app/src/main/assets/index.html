@@ -185,13 +185,13 @@ body.ovon{overflow:hidden}
 .csph{font-weight:800;color:var(--a);font-size:1.05rem}.csdg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}.csdg span{min-width:30px;font-weight:700;color:var(--muted)}
 .csdiem label{display:flex;flex-direction:column;align-items:center;font-size:.85rem}.csdiem input{width:4.2em}
 .umbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.umbtns input,#p-um input[type=text],#p-um input[type=password]{font:inherit;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:4px 10px;min-width:0;width:100%}
-#p-um .rowb input[type=password]{flex:1;width:auto}#umlist li .ub{display:flex;gap:6px;flex:none}#umlist li button{border:0;background:var(--st1);border-radius:999px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer;min-height:36px}
+#p-um .rowb input[type=password]{flex:1;width:auto}#umlist li .ub,#cholist li .ub{display:flex;gap:6px;flex:none}#umlist li button,#cholist li button{border:0;background:var(--st1);border-radius:999px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer;min-height:36px}
 </style>
 </head>
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.12</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.13</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -236,6 +236,11 @@ body.ovon{overflow:hidden}
           <div class="rowb"><button class="btn ghost" id="kbtpl" type="button">Tải file mẫu</button><button class="btn ghost" id="kbexp" type="button">Xuất ra file</button></div>
           <p class="live">File: mỗi dòng "câu hỏi | trả lời", hoặc Excel 2 cột Câu hỏi – Trả lời, hoặc Word theo cặp "Hỏi: …" / "Đáp: …".</p>
           <ul class="mini" id="kblist"></ul>
+          <p class="live">Nhiều cách hỏi cho một câu: ngăn bằng dấu ";", VD: Hiệu trưởng là ai; ai làm hiệu trưởng.</p>
+          <b>Chờ duyệt (học sinh sửa Mimi)</b>
+          <div class="rowb" id="chopin"><input type="password" inputmode="numeric" maxlength="4" id="chop" placeholder="PIN của thầy"><button class="btn ghost" id="choopen" type="button">Mở khóa</button></div>
+          <p class="live" id="choinfo"></p>
+          <ul class="mini" id="cholist"></ul>
         </section>
         <section class="pane" id="p-bank" hidden>
           <p class="live">Nạp file Word theo mẫu nhập kho: "Bài N.", "Câu k (NB).", "A. … B. … C. … D.", "Đáp án: …". Mimi đố trắc nghiệm, Đúng/Sai và tự luận, rồi chấm điểm.</p>
@@ -327,6 +332,10 @@ body.ovon{overflow:hidden}
     <details class="opt" id="optbox">
       <summary>Tùy chọn</summary>
       <div class="inner">
+        <b>Cách nói địa phương, viết tắt</b>
+        <textarea id="dialtxt" rows="3" placeholder="Mỗi dòng một cặp, VD: bik = biết"></textarea>
+        <div class="rowb"><button class="btn ghost" id="dialsave" type="button">Lưu cách nói</button></div>
+        <p class="live" id="dialinfo">Mimi đã hiểu sẵn khoảng 60 cách viết như: ko, hông, dc, bít, mún, nhiu, j, z, pt, hs, gv…</p>
         <b>Giờ học và nhắc lịch dạy</b>
         <table class="cstbl" id="belltbl"></table>
         <label class="chk"><input type="checkbox" id="remon"> Nhắc trước giờ vào tiết có dạy</label>
@@ -1368,7 +1377,7 @@ body.ovon{overflow:hidden}
   var CN = COUNTRIES.map(function(c){ return {c:c, keys:c[1].split('|')}; });
   // Tên nước một âm tiết (Mỹ, Nga, Đức, Pháp, Lào, Úc) dễ trùng từ thường (mỹ thuật, giáo dục, phương pháp, lao động...):
   // chỉ nhận khi đứng đầu câu hoặc sau "ở, của, tại, về, đến, sang, nước, bên, với, người, từ" và không ghép thành từ khác.
-  var PREV_OK = {'':1, o:1, cua:1, tai:1, ve:1, den:1, sang:1, nuoc:1, ben:1, voi:1, nguoi:1, tu:1, va:1, thu:1};
+  var PREV_OK = {'':1, o:1, cua:1, tai:1, ve:1, den:1, sang:1, nuoc:1, ben:1, voi:1, nguoi:1, tu:1, va:1, thu:1, do:1};
   var NEXT_BAD = {my:'thuat pham nhan le man tho kim y danh tuc quan', nga:'ba tu re nam xuong ngua giu', duc:'tinh hanh me cha', phap:'luat ly che su nhan danh', lao:'dong cong xao dao luc tam ra vao', uc:'che hiep'};
   function findCountry(n){
     var tok = n.replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim().split(' '), pad = ' ' + tok.join(' ') + ' ', best = null, bl = 0;
@@ -1492,7 +1501,7 @@ body.ovon{overflow:hidden}
     var MM = allMenus();
     if(h(/^(menu|danh muc|muc luc)( kien thuc)?$|\b(menu kien thuc|he thong menu|mo menu|xem menu)\b/))
       return say('Mimi có ' + MM.length + ' nhóm kiến thức: ' + MM.map(function(m){ return m[0]; }).join(', ') + '. Bạn chọn một nhóm nhé.', null, 'wave', MM.map(function(m){ return m[0]; }));
-    for(var i=0;i<MM.length;i++){ if(n === norm(MM[i][0])) return say(MM[i][1] + ' Thử hỏi: ' + MM[i][2].join(', ') + '.', null, 'explain', MM[i][2].concat(['Menu kiến thức'])); }
+    for(var i=0;i<MM.length;i++){ if(n === norm(MM[i][0]) || n === dialect(norm(MM[i][0]), MM[i][0])) return say(MM[i][1] + ' Thử hỏi: ' + MM[i][2].join(', ') + '.', null, 'explain', MM[i][2].concat(['Menu kiến thức'])); }
     return null;
   }
   function system(n, h){
@@ -1909,8 +1918,8 @@ body.ovon{overflow:hidden}
     var kw = kbTokens(n), kn = kbNorm(n), keys = kw.filter(function(w){ return /\d/.test(w); }), best = null, bs = 0, bh = 0;
     if(!kw.length) return null;
     var I = kbIdf(l), wk = kw.reduce(function(a, w){ return a + kbW(I, w); }, 0);
-    l.forEach(function(x){
-      var qn = kbNorm(x.q), qk = kbTokens(x.q); if(!qk.length) return;
+    l.forEach(function(x){ String(x.q).split(/\s*;\s*/).filter(Boolean).forEach(function(qv){
+      var qn = kbNorm(qv), qk = kbTokens(qv); if(!qk.length) return;
       var hit = 0, wh = 0;
       kw.forEach(function(w){
         var m = qk.indexOf(w) >= 0 ? 1 : qk.reduce(function(a, x){ return Math.max(a, kbNear(w, x)); }, 0);
@@ -1921,7 +1930,7 @@ body.ovon{overflow:hidden}
       if(qn !== kn && !(keys.length && hit === kw.length) && (cq < 0.4 || (kw.length === 1 && cq < 0.6))) sc *= 0.5; // câu ngắn chỉ trùng 1 chữ (như "chơi", "màu") thì chưa chắc là câu này
       if(keys.some(function(k){ return qk.indexOf(k) < 0; })) sc *= 0.2; // khác lớp, khác thứ → không phải câu này
       if(sc > bs || (sc === bs && hit > bh)){ bs = sc; best = x; bh = hit; }
-    });
+    }); });
     return best ? {item:best, sc:bs} : null;
   }
   function kbTeachVoice(t){
@@ -2697,10 +2706,11 @@ body.ovon{overflow:hidden}
       cardCode:cardCode, attGet:attGet, attSetStart:attSetStart, attAutoClose:attAutoClose, attScan:attScan, attSetRec:attSetRec, attState:attState, attHistory:attHistory, attXlsx:attXlsx, attAbsent:attAbsent,
       CS_DANG:CS_DANG, CS_MAY:CS_MAY, csTeam:csTeam, saveTeam:function(l){ return saveJ('mimi_cs_team', l); }, csBank:csBank, csSetKeys:csSetKeys, csVerify:csVerify, csCheck:csCheck, csAnsText:csAnsText,
       csRecord:csRecord, csSummary:csSummary, CS_DANG_THPT:CS_DANG_THPT, csDangName:csDangName, csDangKey:csDangKey, csDiem:csDiem, csSaveDiem:csSaveDiem, csDeList:csDeList, csPickDe:csPickDe, csScoreSo:csScoreSo, csXlsx:csXlsx, csTplXlsx:csTplXlsx, csParse:csParse, csAdd:csAdd, csPick:csPick,
+      choList:choList, choApprove:function(i){ var l = choList(), x = l[i]; if(!x) return false; kbAdd(x.q, x.a); l.splice(i, 1); return saveJ('mimi_kb_cho', l); }, choDel:function(i){ var l = choList(); l.splice(i, 1); return saveJ('mimi_kb_cho', l); }, dialectUser:dialectUser, dialect:dialect,
       umAll:umAll, umPut:umPut, umDel:umDel, umExport:umExport, umImport:umImport, pinHas:pinHas, pinSet:pinSet, pinCheck:pinCheck,
       remindDue:remindDue, remindPlan:remindPlan, nextLesson:nextLesson, sessionAns:sessionAns};
     for(var k in E) root.MimiClass[k] = E[k];
-    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
+    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin', 'mimi_kb_cho', 'mimi_dialect'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
     root.MimiClass.backup = function(){ var o = JSON.parse(b0()); EXTK.forEach(function(k){ o[k] = loadJ(k, null); }); return JSON.stringify(o); };
     root.MimiClass.restore = function(t){ var ok = r0(t), o = JSON.parse(t); EXTK.forEach(function(k){ if(o[k] != null) saveJ(k, o[k]); }); return ok; };
   })();
@@ -2879,7 +2889,7 @@ body.ovon{overflow:hidden}
       T2('crisis', 'An toàn', function(c){ return (c.acc ? c.r(/tự tử|tự sát|muốn chết|không muốn sống|tự làm hại|tự hại bản thân|kết thúc cuộc đời/) : c.h(/\b(tu sat|muon chet|khong muon song|muon tu tu|dinh tu tu|nghi den tu tu|tu lam hai)\b/)) ? 100 : 0; },
         function(){ return say(CRISIS, null, 'empathy'); }),
       T2('hotline', 'Số khẩn cấp', function(c){ return c.h(/\b(so khan cap|so cap cuu|goi cap cuu|hotline|so dien thoai khan cap|bao chay|goi cong an|so cuu hoa)\b/) ? 40 : 0; }, function(){ return say(HOTLINE, null, 'explain'); }),
-      T2('menu', 'Menu', function(c){ return menu(c.n, c.h) ? (allMenus().some(function(m){ return norm(m[0]) === c.n; }) ? 50 : 35) : 0; }, function(c){ return menu(c.n, c.h); }),
+      T2('menu', 'Menu', function(c){ return menu(c.n, c.h) ? (allMenus().some(function(m){ return norm(m[0]) === c.n || dialect(norm(m[0]), m[0]) === c.n; }) ? 50 : 35) : 0; }, function(c){ return menu(c.n, c.h); }),
       T2('help', 'Hướng dẫn', function(c){ return c.h(/\b(ban lam duoc gi|ban biet lam gi|ban giup duoc gi|chuc nang|huong dan su dung|mimi biet gi)\b/) ? 30 : 0; }, function(){ return say(HELP); }, 'wave', MENUS.map(function(m){ return m[0]; })),
       T2('system', 'Hệ thống', function(c){ return c.h(/\b(ghi am|luu giong|luu du lieu|thu am|bao mat|quyen rieng tu|biet het|biet moi thu|tin duoc khong)\b/) ? 30 : 0; }, function(c){ return system(c.n, c.h); })
     ]),
@@ -2890,7 +2900,7 @@ body.ovon{overflow:hidden}
     group('Toán học', [
       T2('system2', 'Hệ phương trình', function(c){ return c.h(/^(giai he|giai he phuong trinh)\b/) ? 42 : 0; }, function(c){ return system2(c.t); }, 'explain'),
       T2('ineq', 'Bất phương trình', function(c){ return c.h(/^(giai bat phuong trinh|giai bpt)\b/) ? 42 : 0; }, function(c){ return inequality(c.t); }, 'explain'),
-      T2('solve', 'Phương trình', function(c){ return c.h(/^(giai phuong trinh|giai pt|tim x)\b/) ? 40 : 0; }, function(c){ return solve(c.t); }, 'explain', ['Công thức nghiệm bậc hai', 'Định lý Vi-ét']),
+      T2('solve', 'Phương trình', function(c){ return c.h(/^(?:mimi (?:co )?(?:biet |oi )?|ban (?:co )?biet )?(giai phuong trinh|giai pt|tim x)\b/) ? 40 : 0; }, function(c){ return solve(eqClean(c.t)); }, 'explain', ['Công thức nghiệm bậc hai', 'Định lý Vi-ét']),
       T2('deriv', 'Đạo hàm', function(c){ return c.h(/\bdao ham\b/) && (X.test(c.n) || /\d/.test(c.n)) ? 39 : 0; }, function(c){ return derivative(c.t); }, 'explain', ['Công thức đạo hàm']),
       T2('antider', 'Nguyên hàm', function(c){ return c.h(/\bnguyen ham\b/) && X.test(c.n) ? 39 : 0; }, function(c){ return antiderivative(c.t); }, 'explain', ['Công thức nguyên hàm']),
       T2('integral', 'Tích phân', function(c){ return c.h(/\btich phan tu\b/) ? 40 : 0; }, function(c){ return integral(c.t); }, 'explain'),
@@ -2999,9 +3009,43 @@ body.ovon{overflow:hidden}
     return r;
   }
   function tag(pr, tp, c){ return pr.then(function(r){ r = friendly(r, tp); if(!r){ var bb = root.MimiBrain && root.MimiBrain.respond(c.t); r = bb && !UNKNOWN_RE.test(bb.show) ? bb : say(UNSURE, null, 'shrug', ['Menu kiến thức']); }
-    if(r){ r.topic = r.topic || label(tp); if(!r.act) r.act = tp.act || null; if(!r.follow) r.follow = tp.follow || null; remember(tp.id, c, r); } return r; }); }
+    if(r){ r.topic = r.topic || label(tp); if(!r.act) r.act = tp.act || null; if(!r.follow) r.follow = tp.follow || null; remember(tp.id, c, r);
+      if(choFor(c.n)){ r.show = (r.show || '') + '\n(Câu này đang chờ thầy cô kiểm tra lại.)'; if(r.parts) r.parts = r.parts.concat([{text:'Câu này đang chờ thầy cô kiểm tra lại.', lang:'vi'}]); } } return r; }); }
+  // Từ địa phương, viết tắt → từ chuẩn (trên chuỗi đã bỏ dấu). Các từ dễ nhầm chỉ đổi đúng vị trí.
+  var DIALECT = [
+    [/\b(hk)\s*(1|2|i|ii)\b/g, 'hoc ki $2'],
+    [/\b(ko|kh|hok|hk|khum|k0)\b/g, 'khong'],
+    [/\b(dc|dk)\b/g, 'duoc'], [/\b(bit|bjt)\b/g, 'biet'], [/\bmun\b/g, 'muon'], [/\bhum (nay|qua|truoc|kia)\b/g, 'hom $1'],
+    [/\bbao nhiu\b/g, 'bao nhieu'], [/\bnhiu\b/g, 'bao nhieu'], [/\b(gia|tien|tuoi|cao|nang|lau|xa|ty gia|so)\s+nhieu$/g, '$1 bao nhieu'],
+    [/\b(j|ji|zi)\b/g, 'gi'], [/\b(dzay|zay|dzi)\b/g, 'vay'], [/\b(sao|gi|nao|the|roi|dau|ai)\s+z$/g, '$1 vay'],
+    [/\bntn\b/g, 'nhu the nao'], [/\bhpt\b/g, 'he phuong trinh'], [/\bbpt\b/g, 'bat phuong trinh'], [/\bptb2\b/g, 'phuong trinh bac 2'], [/\bpt\b/g, 'phuong trinh'],
+    [/\bgvcn\b/g, 'giao vien chu nhiem'], [/\bgv\b/g, 'giao vien'], [/\bhs\b/g, 'hoc sinh'], [/\btc\b/g, 'thay co'], [/\bng\b/g, 'nguoi'],
+    [/\bwa\b/g, 'qua'], [/\bvs\b/g, 'voi'], [/\btrc\b/g, 'truoc'], [/\b(mk|mik|mjk)\b/g, 'minh'], [/\btui\b/g, 'toi'], [/\biu\b/g, 'yeu'],
+    [/\bthik\b/g, 'thich'], [/\bui\b/g, 'oi'], [/\b(dzo|zo)\b/g, 'vo'], [/\blam chi\b/g, 'lam gi'], [/\b(o|di) mo$/g, '$1 dau'],
+    [/\b(ruj|rui)\b/g, 'roi'], [/\b(oke|oki|okie|okela)\b/g, 'ok'], [/\bhnay\b/g, 'hom nay'], [/\b(ngmai|nmai)\b/g, 'ngay mai'],
+    [/\bsn\b/g, 'sinh nhat'], [/\btl\b/g, 'tra loi'], [/\bck\b/g, 'cuoi ki'], [/\bgk\b/g, 'giua ki'], [/\bdthoai\b/g, 'dien thoai'],
+    [/\btp\b/g, 'thanh pho'], [/\bvn\b/g, 'viet nam'], [/\bnc\b/g, 'nuoc'], [/\bthui\b/g, 'thoi'], [/\bchiu\b/g, 'chieu'], [/\bseo\b/g, 'sao'], [/\bcj\b/g, 'chi'],
+    [/\b(hok|ko|khong) bik\b/g, 'khong biet']
+  ];
+  // "hông/hổng/hem" = "không": nếu câu gốc có chữ "hồng", "hỏng" thì không đổi (hoa hồng, hỏng xe)
+  var HONG = [[/\b(hong|hem|hong ta|hem ta)$/g, 'khong'], [/\b(hong|hem)\s+(biet|co|phai|duoc|hieu|nho|thich|muon|can|sao)\b/g, 'khong $2']];
+  function dialect(n, raw){
+    var x = String(n || '').trim(), rw = String(raw || '').toLowerCase();
+    DIALECT.forEach(function(d){ x = x.replace(d[0], d[1]); });
+    if(!/hồng|hỏng|hống|hòng/.test(rw)) HONG.forEach(function(d){ if(/hông|hổng|hem/.test(rw) || d === HONG[0]) x = x.replace(d[0], d[1]); });
+    loadJ('mimi_dialect', []).forEach(function(d){ if(d && d[0]) x = (' ' + x + ' ').split(' ' + d[0] + ' ').join(' ' + d[1] + ' ').trim(); });
+    return x.replace(/\s+/g, ' ').trim();
+  }
+  function dialectUser(t){
+    if(t == null) return loadJ('mimi_dialect', []).map(function(d){ return d[2] || (d[0] + ' = ' + d[1]); }).join('\n');
+    var l = []; String(t).split(/\r?\n/).forEach(function(line){ var m = /^\s*(.+?)\s*=\s*(.+?)\s*$/.exec(line); if(m){ var a = norm(m[1]), b = norm(m[2]); if(a && b && a !== b) l.push([a, b, m[1] + ' = ' + m[2]]); } });
+    saveJ('mimi_dialect', l); return l.length;
+  }
+  function eqClean(t){
+    return String(t).replace(/^\s*(?:mimi\s+(?:có\s+)?(?:bít|biết|bik|ơi)?\s*|bạn\s+(?:có\s+)?biết\s+)/i, '').replace(/\bpt\b/i, 'phương trình').replace(/^(tìm\s+x)\s+(?:biết|sao cho|để)\s+/i, '$1 ').replace(/\s+(?:được|đc|dc)?\s*(?:không|ko|k|hông|hok|hem)\s*\??\s*$/i, '').trim();
+  }
   function classify(raw){
-    var t = String(raw || '').trim(), n = norm(t).replace(/^(mimi oi|oi mimi|ne mimi)\s+/, '') || norm(t), R = lower(t);
+    var t = String(raw || '').trim(), n = dialect(norm(t).replace(/^(mimi oi|oi mimi|ne mimi|mimi ui)\s+/, '') || norm(t), t), R = lower(t);
     var c = {t:t, n:n, R:R, acc:VI_MARK.test(t), h:function(re){ return re.test(n); }, r:function(re){ return re.test(R); }};
     var list = [];
     TOPICS.forEach(function(tp, i){ var sc = 0; try { sc = tp.score(c) || 0; } catch(e){} if(sc > 0) list.push({tp:tp, sc:sc, i:i}); });
@@ -3010,9 +3054,95 @@ body.ovon{overflow:hidden}
   }
   var UNKNOWN_RE = /^(Xin lỗi, Mimi chưa nghe rõ|Mình nghe chưa rõ|I did not get|我没听懂|よくわかりません|잘 이해하지|Je n'ai pas compris|No lo entendí|Das habe ich nicht|Aku belum paham|Я не понял|لم أفهم|मैं समझ नहीं|Não entendi|ฉันยังไม่เข้าใจ)/;
   function conv(r, name){ r.topic = r.topic || 'Trò chuyện' + (name ? ' › ' + name : ''); return r; }
+  /* ---- Đối đáp: câu nối tiếp, hỏi lại khi chưa chắc, học khi bị sửa, câu hỏi kép ---- */
+  var FU_RE = /^(?:mimi )?(?:cho (?:minh |em |toi |con )?(?:xin )?(?:mot |them )?vi du(?: di| khac| nua)?|(?:lay |neu )?vi du(?: di| khac| nua| nao)?|giai thich (?:them|ro hon|lai|ki hon|ky hon|chi tiet)(?: di)?|noi ro hon|chi tiet hon|noi them(?: di)?|giang lai(?: di)?|tai sao(?: vay| the| lai the| lai vay)?|vi sao(?: vay| the)?|sao vay|sao the|noi lai(?: di)?|nhac lai(?: di)?|lap lai(?: di)?|doc lai(?: di)?)$/;
+  var FIX_RE = /^(?:mimi |oi )?(?:sai roi|tra loi sai(?: roi)?|noi sai(?: roi)?|sai bet|chua dung(?: roi)?|khong dung(?: roi)?|sai mat roi|mimi sai roi)(?: nha| nhe| mimi| oi)?$/;
+  function fresh(){ return CTX.hist && Date.now() - CTX.hist.at < 5 * 60000; }
+  function topicOf(t){
+    return String(t || '').replace(/^\s*(mimi ơi|ơi mimi|cho (mình|em|tôi|con) hỏi|bạn ơi|cho hỏi)[,\s]*/i, '').replace(/\s*(là gì|là sao|nghĩa là gì|có nghĩa là gì|như thế nào|thế nào|ra sao|là như thế nào|được không|vậy|nhỉ|ạ|à)\s*\??\s*$/i, '').replace(/\?+$/, '').trim();
+  }
+  function choList(){ return loadJ('mimi_kb_cho', []); }
+  function choFor(n){ var k = kbNorm(n); return choList().some(function(x){ return kbNorm(x.q) === k; }); }
+  function addCho(q, a){ var l = choList().filter(function(x){ return kbNorm(x.q) !== kbNorm(q); }); l.push({q:q, a:a, at:Date.now()}); return saveJ('mimi_kb_cho', l); }
+  function followAsk(c){
+    var kind = /vi du/.test(c.n) ? 'ex' : /tai sao|vi sao|sao vay|sao the/.test(c.n) ? 'why' : /noi lai|nhac lai|lap lai|doc lai/.test(c.n) ? 'rep' : 'more';
+    if(!fresh()) return say(kind === 'ex' ? 'Bạn muốn Mimi cho ví dụ về gì? Bạn nói rõ chủ đề nhé, ví dụ: ví dụ về định luật Ôm.' : kind === 'rep' ? 'Mimi chưa nói gì gần đây để nhắc lại. Bạn hỏi lại câu của mình nhé.' : 'Bạn muốn Mimi giải thích thêm về gì? Bạn nói rõ chủ đề nhé.', null, 'think');
+    var H = CTX.hist, tp = topicOf(H.t) || H.t;
+    if(kind === 'rep') return say(CTX.lastAnswer || 'Mimi chưa nói gì gần đây.', null, 'explain');
+    var pre = {ex:'ví dụ ', why:'tại sao ', more:'giải thích '}[kind], q = pre + tp, f = kbFind(norm(q));
+    if(f && f.sc >= 0.75) return say(f.item.a, null, 'explain');
+    var kf = knowFind(norm(tp)), e = kf && kf.sc >= 0.6 ? kf.item : null;
+    if(kind === 'ex'){
+      var ex = e && /(Ví dụ[^.]*(?:\.\d[^.]*)*\.)/.exec(e.a);
+      if(ex) return say(ex[1], null, 'explain', ['Giải thích thêm', 'Menu kiến thức']);
+      return say('Mimi chưa có ví dụ cho phần "' + tp + '". Thầy cô có thể dạy thêm: Dạy Mimi, câu hỏi ví dụ ' + tp + ', trả lời …', null, 'shrug');
+    }
+    if(kind === 'more' && e){
+      var rel = KNOW.filter(function(o){ return o.m === e.m && o !== e; }).slice(0, 40).sort(function(){ return Math.random() - 0.5; }).slice(0, 2).map(function(o){ return o.qs[0].raw; });
+      return say('Nhắc lại ý chính: ' + e.a + (rel.length ? ' Bạn có thể hỏi thêm các mục cùng môn ' + e.m + ': ' + rel.join('; ') + '.' : ''), null, 'explain', rel.concat(['Cho ví dụ']));
+    }
+    return say('Mimi chưa có lời giải thích ' + (kind === 'why' ? 'vì sao ' : 'thêm ') + 'cho phần "' + tp + '". Thầy cô có thể dạy thêm cho Mimi nhé.', null, 'shrug');
+  }
+  var CL_SKIP = {wiki:1, menu:1, help:1, system:1, crisis:1, hotline:1, chat:1};
+  function knowTop(n){
+    var kn = kbNorm(n), kw = kbTokens(n), sc = [];
+    if(!kw.length) return sc;
+    KNOW.forEach(function(e){ var b = 0; e.qs.forEach(function(q){ if(!q.tk.length) return; var v;
+      if(kn === q.n) v = 1; else if((' ' + kn + ' ').indexOf(' ' + q.n + ' ') >= 0) v = 0.9 + Math.min(0.09, q.tk.length * 0.02);
+      else { var hit = q.tk.filter(function(w){ return kw.indexOf(w) >= 0; }).length; v = hit === q.tk.length ? 0.6 + 0.3 * hit / kw.length : 0.5 * hit / q.tk.length * hit / kw.length; }
+      if(v > b) b = v; }); if(b > 0) sc.push({e:e, sc:b}); });
+    return sc.sort(function(a, b){ return b.sc - a.sc; });
+  }
+  function knowOpt(e){ var nm = e.qs[0].raw; nm = nm.charAt(0).toUpperCase() + nm.slice(1); return {id:'know', name:nm, act:'explain', run:function(){ var r = say(e.a, null, 'explain', ['Hỏi thêm môn ' + e.m, 'Menu kiến thức']); r.topic = 'Kiến thức › ' + e.m; return r; }}; }
+  function clarifyOpts(k, c){
+    var L = k.list; if(!L.length || L[0].sc >= 30) return null;
+    var out = [], seen = {};
+    function add(o){ if(out.length >= 3 || seen[norm(o.name)]) return; seen[norm(o.name)] = 1; out.push(o); }
+    L.filter(function(x){ return x.sc >= 15 && x.sc >= L[0].sc - 6 && !CL_SKIP[x.tp.id]; }).forEach(function(x){
+      if(x.tp.id === 'know'){ var kt = knowTop(c.n); if(kt[0] && kt[0].sc < 0.9){ add(knowOpt(kt[0].e)); if(kt[1] && kt[1].sc >= kt[0].sc - 0.1 && kt[1].sc >= 0.5) add(knowOpt(kt[1].e)); } return; }
+      var r = null; try { r = x.tp.run(c); } catch(e){ r = null; } if(r) add(x.tp);
+    });
+    return out.length >= 2 ? out : null;
+  }
+  function splitQ(t, k){
+    var top = k.list[0]; if(top && top.sc >= 40) return null;
+    var m = /^(.{6,}?)(?:\s+(?:và|với lại|còn)\s+|\?\s+)(.{6,})$/i.exec(t); if(!m) return null;
+    var a = m[1].replace(/[?,]+$/, '').trim(), b = m[2].replace(/\?+$/, '').trim();
+    if(a.split(/\s+/).length < 2 || b.split(/\s+/).length < 2) return null;
+    var ka = classify(a).list[0]; if(!ka || ka.sc < 18) return null;
+    var kb2 = classify(b).list[0], b2 = b;
+    if(!kb2 || kb2.sc < 18){ var nouns = a.split(/\s+/).slice(1).filter(function(w){ return /^[A-ZÀ-Ỵ]/.test(w); }); if(nouns.length){ b2 = b + ' ' + nouns.join(' '); kb2 = classify(b2).list[0]; } }
+    if((!kb2 || kb2.sc < 18) && !(ka.sc >= 25 && /\b(gi|bao nhieu|nao|sao|may|ai|dau|khong|la)\b/.test(norm(b)))) return null;
+    function one(x){ var r = match(x, 1); return Promise.resolve(r).then(function(v){ if(v) return v; var B = root.MimiBrain; return B ? B.respond(x) : say(UNSURE); }); }
+    return Promise.all([one(a), one(b2)]).then(function(rs){
+      var parts = [], shows = [];
+      rs.forEach(function(r, i){ shows.push('Ý ' + (i + 1) + ': ' + (r.show || '')); parts.push({text:'Ý ' + (i + 1) + '.', lang:'vi'}); (r.parts || [{text:r.show, lang:'vi'}]).forEach(function(p2){ parts.push(p2); }); });
+      return {lang:'vi', parts:parts, show:shows.join('\n'), act:'explain', topic:'Trò chuyện › Câu hỏi kép'};
+    });
+  }
   function match(raw, depth){
     var t = String(raw || '').trim(); if(!t) return null;
     var k = classify(t), c = k.c, top = k.list[0];
+    if(!depth && !QZ){
+      // Đang chờ chọn ý (hỏi lại khi chưa chắc)
+      if(CTX.pending && CTX.pending.type === 'clarify'){
+        var pc = CTX.pending, idx = {'1':0, 'mot':0, 'so 1':0, 'y 1':0, '2':1, 'hai':1, 'so 2':1, 'y 2':1, '3':2, 'ba':2, 'so 3':2, 'y 3':2}[c.n];
+        if(idx == null) pc.opts.forEach(function(o, i){ if(norm(o.name) === c.n) idx = i; });
+        CTX.pending = null;
+        if(idx != null && pc.opts[idx]) return tag(P(pc.opts[idx].run(pc.c)), pc.opts[idx], pc.c);
+      }
+      // Đang chờ câu trả lời đúng (học khi bị sửa)
+      if(CTX.pending && CTX.pending.type === 'fix'){
+        var pf = CTX.pending; CTX.pending = null;
+        if(/^(thoi|bo qua|thoi bo qua|khong biet|huy|thoi khoi)$/.test(c.n)) return P(say('Vâng, Mimi bỏ qua nhé.', null, 'nod'));
+        if(!FU_RE.test(c.n) && !FIX_RE.test(c.n)){ addCho(pf.q, t); return P(say('Cảm ơn bạn! Mimi đã ghi lại câu trả lời này, chờ thầy cô kiểm tra rồi Mimi mới dùng.', null, 'nod')); }
+      }
+      if(FIX_RE.test(c.n) && fresh() && !(CTX.pending && CTX.pending.type === 'offer')){
+        CTX.pending = {type:'fix', q:CTX.hist.t, at:Date.now()};
+        return P(say('Xin lỗi bạn! Câu trả lời đúng cho câu "' + CTX.hist.t + '" là gì? Bạn nói giúp Mimi nhé, thầy cô sẽ kiểm tra trước khi Mimi dùng.', null, 'empathy', ['Thôi bỏ qua']));
+      }
+      if(FU_RE.test(c.n)) return P(followAsk(c));
+    }
     // 1) An toàn luôn ưu tiên
     if(top && top.sc >= 100) return tag(P(top.tp.run(c)), top.tp, c);
     // 1b) Đang đố bài: nhận câu trả lời A/B/C/D, Đúng/Sai, Bỏ qua…
@@ -3028,6 +3158,13 @@ body.ovon{overflow:hidden}
     }
     // 3) Trò chuyện thường ngày
     if(!top || top.sc < 30){ var ch = chat(c); if(ch){ CTX.last = {id:'chat', t:t}; CTX.lastAnswer = ch.show; return P(conv(ch)); } }
+    // 3b) Câu hỏi kép, hỏi lại khi chưa chắc
+    if(!depth){
+      var sq = splitQ(t, k); if(sq){ CTX.hist = {t:t, at:Date.now()}; return sq; }
+      var co = clarifyOpts(k, c);
+      if(co){ CTX.pending = {type:'clarify', c:c, opts:co, at:Date.now()}; return P(say('Mimi chưa chắc ý bạn. Ý bạn là: ' + co.map(function(o, i){ return (i + 1) + ') ' + o.name; }).join(', ') + '?', null, 'think', co.map(function(o){ return o.name; }))); }
+      if((top && top.sc >= 15) || t.split(/\s+/).length >= 3) CTX.hist = {t:t, at:Date.now()};
+    }
     // 4) Chủ đề kiến thức: thử lần lượt theo điểm
     for(var j=0;j<k.list.length;j++){
       var tp = k.list[j].tp, out = null;
@@ -3041,7 +3178,7 @@ body.ovon{overflow:hidden}
       if(br && !unknown){ CTX.last = {id:'brain', t:t}; CTX.lastAnswer = br.parts && br.parts[0] ? br.parts[0].text : br.show; return null; }
       if(B.detect(t) === 'vi' || c.acc){
         var au = autoAnswer(t);
-        if(au) return au.then(function(r){ if(r){ r.topic = r.act === 'shrug' ? 'Chưa rõ' : 'Kiến thức & Tra cứu › Tự tra cứu'; CTX.last = {id:'auto', t:t}; CTX.lastAnswer = r.show; return r; } var u = br || say('Xin lỗi, Mimi chưa biết câu trả lời này.'); u.act = 'shrug'; u.topic = 'Chưa rõ'; return u; });
+        if(au) return au.then(function(r){ if(!depth && (!r || r.act === 'shrug') && t.split(/\s+/).length >= 2) CTX.hist = {t:t, at:Date.now()}; if(r){ r.topic = r.act === 'shrug' ? 'Chưa rõ' : 'Kiến thức & Tra cứu › Tự tra cứu'; CTX.last = {id:'auto', t:t}; CTX.lastAnswer = r.show; return r; } var u = br || say('Xin lỗi, Mimi chưa biết câu trả lời này.'); u.act = 'shrug'; u.topic = 'Chưa rõ'; return u; });
       }
     }
     return null;
@@ -15267,6 +15404,24 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     setInterval(function(){ if(UM.open && Date.now() - UM.t > 10 * 60000){ UM.open = false; umClear(); note('#uminfo', 'Đã tự khóa sau 10 phút không thao tác.'); umDraw(); } }, 15000);
     document.querySelectorAll('#mycls .tab').forEach(function(t){ t.addEventListener('click', function(){ if(t.dataset.p === 'p-um') umDraw(); }); });
     umDraw();
+
+
+    /* ---------- Chờ duyệt, cách nói địa phương ---------- */
+    var CHO = {open:false};
+    function choDraw(){
+      var l = C.choList(), ul = $$('#cholist'); ul.innerHTML = '';
+      $$('#chopin').hidden = CHO.open || !l.length;
+      note('#choinfo', !l.length ? 'Không có câu nào chờ duyệt.' : !C.pinHas() ? 'Có ' + l.length + ' câu chờ duyệt. Thầy tạo PIN trong "Menu của thầy" trước để duyệt.' : CHO.open ? 'Bấm Duyệt để Mimi dùng câu trả lời mới, Bỏ để xóa.' : 'Có ' + l.length + ' câu chờ duyệt. Nhập PIN để duyệt.');
+      l.forEach(function(x, i){ var e = document.createElement('li'), sp = document.createElement('span'); sp.textContent = x.q + ' → ' + x.a; e.append(sp);
+        if(CHO.open){ var bx = document.createElement('span'); bx.className = 'ub'; var ok = document.createElement('button'), no = document.createElement('button'); ok.type = no.type = 'button'; ok.textContent = 'Duyệt'; no.textContent = 'Bỏ';
+          ok.onclick = function(){ C.choApprove(i); choDraw(); if(typeof drawKb === 'function') drawKb(); }; no.onclick = function(){ C.choDel(i); choDraw(); }; bx.append(ok, no); e.append(bx); }
+        ul.append(e); });
+    }
+    $$('#choopen').onclick = function(){ var p = $$('#chop').value.trim(); $$('#chop').value = ''; if(!C.pinCheck(p)){ note('#choinfo', 'PIN không đúng.'); return; } CHO.open = true; choDraw(); };
+    $$('#dialtxt').value = C.dialectUser();
+    $$('#dialsave').onclick = function(){ var n = C.dialectUser($$('#dialtxt').value); note('#dialinfo', 'Đã lưu ' + n + ' cách nói của thầy.'); };
+    document.querySelectorAll('#mycls .tab').forEach(function(t){ t.addEventListener('click', function(){ if(t.dataset.p === 'p-kb') choDraw(); }); });
+    choDraw(); setInterval(function(){ if(!$$('#p-kb').hidden && !CHO.open) choDraw(); }, 20000);
 
     // Sao lưu
     $$('#bkout').onclick = function(){ var data = C.backup(), name = 'Mimi-sao-luu-' + new Date().toISOString().slice(0, 10) + '.json';
