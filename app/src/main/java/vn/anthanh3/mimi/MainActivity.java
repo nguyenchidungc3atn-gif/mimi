@@ -6,6 +6,10 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
+import android.provider.Settings;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -44,6 +48,11 @@ import java.util.Locale;
 /** Mimi: mở index.html trong WebView, dùng nhận giọng nói và giọng đọc của Android. */
 public class MainActivity extends Activity {
     private static final int REQ_MIC = 7;
+    private static final int REQ_CAM = 9;
+    private static final int REQ_NOTI = 10;
+    static volatile boolean visible = false;
+    private PermissionRequest camReq;
+    private WebView printView;
     private static final int REQ_FILE = 8;
     private ValueCallback<Uri[]> fileCb;
     private WebView web;
@@ -67,7 +76,17 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(final PermissionRequest req) {
-                runOnUiThread(() -> req.grant(req.getResources()));
+                runOnUiThread(() -> {
+                    boolean cam = false;
+                    for (String r : req.getResources()) if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) cam = true;
+                    if (cam && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                        if (camReq != null) camReq.deny();
+                        camReq = req;
+                        requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAM);
+                        return;
+                    }
+                    req.grant(req.getResources());
+                });
             }
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
@@ -118,6 +137,10 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
         if (code == REQ_MIC && hasMic() && web != null) web.reload();
+        if (code == REQ_CAM && camReq != null) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) camReq.grant(camReq.getResources()); else camReq.deny();
+            camReq = null;
+        }
     }
 
     private void js(final String code) {
@@ -266,13 +289,52 @@ public class MainActivity extends Activity {
             } catch (Exception ex) { return "{}"; }
             return out.toString();
         }
+        @JavascriptInterface public String saveBase64(String name, String b64) {
+            try { return saveBytes(name, Base64.decode(b64, Base64.DEFAULT), name.endsWith(".xlsx") ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/octet-stream"); }
+            catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface public void printHtml(final String html, final String title) {
+            runOnUiThread(() -> {
+                final WebView pv = new WebView(MainActivity.this);
+                printView = pv;
+                pv.setWebViewClient(new WebViewClient() {
+                    @Override public void onPageFinished(WebView v, String url) {
+                        PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+                        if (pm == null) return;
+                        PrintDocumentAdapter ad = v.createPrintDocumentAdapter(title == null ? "Mimi" : title);
+                        pm.print(title == null ? "Mimi" : title, ad, new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
+                    }
+                });
+                pv.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+            });
+        }
+        @JavascriptInterface public void setReminders(String json) { Rem.setAll(MainActivity.this, json); }
+        @JavascriptInterface public boolean exactOk() { return Rem.exactOk(MainActivity.this); }
+        @JavascriptInterface public void openExact() {
+            runOnUiThread(() -> {
+                try {
+                    if (Build.VERSION.SDK_INT >= 31) startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName())));
+                } catch (Exception e) {
+                    try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) {}
+                }
+            });
+        }
+        @JavascriptInterface public void askNotify() {
+            runOnUiThread(() -> {
+                Rem.channel(MainActivity.this);
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTI);
+            });
+        }
         @JavascriptInterface public String saveText(String name, String text) {
+            return saveBytes(name, text.getBytes(StandardCharsets.UTF_8), name.endsWith(".csv") ? "text/csv" : name.endsWith(".json") ? "application/json" : name.endsWith(".html") ? "text/html" : "text/plain");
+        }
+        private String saveBytes(String name, byte[] bytes, String mime) {
             try {
-                byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
                 if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues cv = new ContentValues();
                     cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-                    cv.put(MediaStore.MediaColumns.MIME_TYPE, name.endsWith(".csv") ? "text/csv" : name.endsWith(".json") ? "application/json" : "text/plain");
+                    cv.put(MediaStore.MediaColumns.MIME_TYPE, mime);
                     cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
                     Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
                     if (u == null) return "";
@@ -292,6 +354,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        visible = false;
         super.onPause();
         if (sr != null) sr.cancel();
         endSession();
@@ -304,6 +367,9 @@ public class MainActivity extends Activity {
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }
+
+    @Override
+    protected void onResume() { super.onResume(); visible = true; js("window.__mimiSyncRem&&window.__mimiSyncRem()"); }
 
     @Override
     public void onBackPressed() {
