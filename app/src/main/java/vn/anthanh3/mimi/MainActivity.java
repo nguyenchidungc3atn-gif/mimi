@@ -6,6 +6,13 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.content.ComponentName;
+import android.content.SharedPreferences;
+import android.content.pm.ResolveInfo;
+import android.speech.RecognitionService;
+import java.util.List;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
@@ -60,6 +67,15 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private volatile boolean ttsReady = false;
     private boolean session = false; // đang có một lượt nghe
+    private static final int REQ_SR = 11;
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private ComponentName srComp = null;   // dịch vụ nhận giọng đang dùng
+    private String srName = "";            // tên hiển thị để chẩn đoán
+    private String lastLang = "vi-VN";
+    private int retries = 0;               // số lần tạo lại bộ nghe trong một lượt
+    private int lastCode = 0;              // mã lỗi Android gần nhất
+    private boolean dialogMode = false;    // dùng hộp thoại nghe của Google thay cho nghe ngầm
+    private boolean dialogOpen = false;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -114,6 +130,8 @@ public class MainActivity extends Activity {
             }
         });
 
+        dialogMode = getSharedPreferences("mimi_sr", MODE_PRIVATE).getBoolean("dialog", false);
+        pickService();
         web.loadUrl("file:///android_asset/index.html");
         if (!hasMic()) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
     }
@@ -125,6 +143,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_SR) {
+            dialogOpen = false;
+            if (!session) return;
+            ArrayList<String> r = (res == RESULT_OK && data != null) ? data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) : null;
+            if (r != null && !r.isEmpty() && r.get(0) != null && !r.get(0).isEmpty()) srEv("result", r.get(0));
+            else srEv("error", "no-speech");
+            endSession();
+            return;
+        }
         if (req == REQ_FILE && fileCb != null) {
             Uri[] r = null;
             if (res == RESULT_OK && data != null && data.getData() != null) r = new Uri[]{data.getData()};
@@ -179,6 +206,21 @@ public class MainActivity extends Activity {
         }
         @Override public void onError(int e) {
             if (!session) return;
+            lastCode = e;
+            // 5 = CLIENT, 8 = BUSY, 11 = SERVER_DISCONNECTED: máy Xiaomi hay gặp, tạo lại bộ nghe rồi thử lại
+            if ((e == 5 || e == 8 || e == 11) && retries < 2) {
+                retries++;
+                killSr();
+                h.postDelayed(() -> { if (session) listenNow(lastLang); }, 350);
+                return;
+            }
+            // 12/13 = dịch vụ không có tiếng Việt, hoặc bộ nghe ngầm hỏng mãi: chuyển sang hộp thoại nghe nếu có
+            if ((e == 12 || e == 13 || e == 5 || e == 8 || e == 11) && hasDialog()) {
+                dialogMode = true; savePrefs();
+                killSr();
+                openDialog(lastLang);
+                return;
+            }
             String c;
             switch (e) {
                 case SpeechRecognizer.ERROR_NO_MATCH:
@@ -186,12 +228,98 @@ public class MainActivity extends Activity {
                 case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: c = "not-allowed"; break;
                 case SpeechRecognizer.ERROR_NETWORK:
                 case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: c = "network"; break;
+                case 12: case 13: c = "language-not-supported"; break;
+                case SpeechRecognizer.ERROR_SERVER:
+                case SpeechRecognizer.ERROR_CLIENT:
+                case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: c = "service-error"; break;
                 default: c = "aborted";
             }
+            if (e == SpeechRecognizer.ERROR_SERVER || e == SpeechRecognizer.ERROR_CLIENT || e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || e == 11) killSr();
             srEv("error", c);
             endSession();
         }
     };
+
+    /** Chọn dịch vụ nhận giọng: ưu tiên Google, vì trên máy Xiaomi dịch vụ mặc định thường không có tiếng Việt. */
+    private void pickService() {
+        srComp = null; srName = "";
+        try {
+            List<ResolveInfo> l = getPackageManager().queryIntentServices(new Intent(RecognitionService.SERVICE_INTERFACE), 0);
+            String[] pref = {"com.google.android.googlequicksearchbox", "com.google.android.tts", "com.google.android.as"};
+            ResolveInfo best = null; int bestRank = 99;
+            if (l != null) for (ResolveInfo ri : l) {
+                if (ri.serviceInfo == null) continue;
+                int rank = 50;
+                for (int k = 0; k < pref.length; k++) if (pref[k].equals(ri.serviceInfo.packageName)) rank = k;
+                if (rank < bestRank) { bestRank = rank; best = ri; }
+            }
+            if (best != null && bestRank < pref.length) {
+                srComp = new ComponentName(best.serviceInfo.packageName, best.serviceInfo.name);
+                srName = "Google (" + best.serviceInfo.packageName + ")";
+            } else if (best != null) {
+                srName = "mặc định của máy (" + best.serviceInfo.packageName + ")";
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private boolean hasDialog() {
+        try {
+            List<ResolveInfo> a = getPackageManager().queryIntentActivities(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH), 0);
+            return a != null && !a.isEmpty();
+        } catch (Exception e) { return false; }
+    }
+
+    private void killSr() {
+        if (sr != null) { try { sr.cancel(); } catch (Exception ignored) {} try { sr.destroy(); } catch (Exception ignored) {} sr = null; }
+    }
+
+    private void savePrefs() {
+        getSharedPreferences("mimi_sr", MODE_PRIVATE).edit().putBoolean("dialog", dialogMode).apply();
+    }
+
+    private Intent srIntent(String lang) {
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
+        i.putExtra("android.speech.extra.EXTRA_ADDITIONAL_LANGUAGES", new String[]{lang});
+        i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+        // Cho người nói ngừng nghỉ lâu hơn một chút trước khi máy cắt
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1800L);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1500L);
+        return i;
+    }
+
+    private void openDialog(String lang) {
+        if (dialogOpen) return;
+        try {
+            Intent i = srIntent(lang);
+            i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Mimi đang nghe…");
+            dialogOpen = true;
+            startActivityForResult(i, REQ_SR);
+            srEv("start", "");
+        } catch (Exception ex) {
+            dialogOpen = false;
+            srEv("error", "service-not-allowed"); endSession();
+        }
+    }
+
+    private void listenNow(String lang) {
+        try {
+            if (sr == null) {
+                sr = srComp != null ? SpeechRecognizer.createSpeechRecognizer(this, srComp) : SpeechRecognizer.createSpeechRecognizer(this);
+                sr.setRecognitionListener(listener);
+            }
+            sr.startListening(srIntent(lang));
+        } catch (Exception ex) {
+            killSr();
+            if (hasDialog()) { dialogMode = true; savePrefs(); openDialog(lang); }
+            else { srEv("error", "service-error"); endSession(); }
+        }
+    }
 
     private void startListen(String lang) {
         if (!hasMic()) {
@@ -199,30 +327,30 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
             return;
         }
-        try {
-            if (sr == null) {
-                sr = SpeechRecognizer.createSpeechRecognizer(this);
-                sr.setRecognitionListener(listener);
-            } else if (session) {
-                sr.cancel(); endSession();
-            }
-            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
-            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-            i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
-            session = true;
-            sr.startListening(i);
-        } catch (Exception ex) {
-            session = true; srEv("error", "aborted"); endSession();
-        }
+        if (dialogOpen) return;
+        lastLang = lang; retries = 0;
+        boolean wasBusy = session;
+        if (session) { if (sr != null) sr.cancel(); endSession(); }
+        session = true;
+        if (dialogMode) { openDialog(lang); return; }
+        // Máy Xiaomi cần nghỉ một chút sau khi hủy lượt trước
+        if (wasBusy) h.postDelayed(() -> { if (session) listenNow(lang); }, 200);
+        else listenNow(lang);
     }
 
     /** Các hàm trang web gọi được qua window.MimiAndroid */
     private class Bridge {
         @JavascriptInterface public boolean hasSR() {
-            return SpeechRecognizer.isRecognitionAvailable(MainActivity.this);
+            return SpeechRecognizer.isRecognitionAvailable(MainActivity.this) || srComp != null || hasDialog();
+        }
+        @JavascriptInterface public String srInfo() {
+            String m = dialogMode ? "hộp thoại Google" : "nghe ngầm";
+            String n = srName.isEmpty() ? (hasDialog() ? "chỉ có hộp thoại" : "KHÔNG có dịch vụ nhận giọng") : srName;
+            return "Android: " + n + " | cách nghe: " + m + (lastCode != 0 ? " | mã lỗi " + lastCode : "");
+        }
+        @JavascriptInterface public boolean getDialogMode() { return dialogMode; }
+        @JavascriptInterface public void setDialogMode(final boolean on) {
+            runOnUiThread(() -> { dialogMode = on; savePrefs(); killSr(); });
         }
         @JavascriptInterface public void startListen(final String lang) {
             runOnUiThread(() -> MainActivity.this.startListen(lang == null || lang.isEmpty() ? "vi-VN" : lang));
@@ -231,7 +359,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> { if (sr != null) sr.stopListening(); });
         }
         @JavascriptInterface public void abortListen() {
-            runOnUiThread(() -> { if (sr != null) sr.cancel(); endSession(); });
+            runOnUiThread(() -> { if (dialogOpen) return; if (sr != null) sr.cancel(); endSession(); });
         }
         @JavascriptInterface public void speak(String id, String text, String lang) {
             if (!ttsReady) { ttsEv("error", id); return; }
@@ -356,6 +484,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         visible = false;
         super.onPause();
+        if (dialogOpen) return; // hộp thoại nghe của Google đang mở
         if (sr != null) sr.cancel();
         endSession();
     }

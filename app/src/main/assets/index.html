@@ -381,6 +381,7 @@ body.ovon{overflow:hidden}
         <p class="live">Muốn nghe giọng thật: tăng âm lượng phương tiện. Vào Cài đặt, mục Chuyển văn bản thành giọng nói, chọn "Dịch vụ giọng nói của Google" (cài từ Google Play nếu chưa có), rồi tải dữ liệu giọng tiếng Việt. Sau đó mở lại trang.</p>
         <p class="live" id="diag" style="display:block;color:var(--err)"></p>
         <label class="chk"><input type="checkbox" id="proactive" checked> Mimi chủ động chào và bắt chuyện</label>
+        <label class="chk" id="srdlgw" hidden><input type="checkbox" id="srdlg"> Nghe bằng hộp thoại Google (bật nếu micro hay tự tắt, nhất là máy Xiaomi)</label>
         <label class="chk"><input type="checkbox" id="handsfree"> Tự nghe liên tục (không cần bấm micro)</label>
         <label class="chk"><input type="checkbox" id="wakeword"> Chỉ trả lời khi gọi "Mimi" (VD: "Mimi ơi, mấy giờ rồi?")</label>
         <label class="chk" id="autosendw" hidden><input type="checkbox" id="autosend"> Tự gửi khi ngừng nói hoặc nhập 2 giây (dùng micro bàn phím)</label>
@@ -14895,7 +14896,8 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     var e = $('#diag'); if(!e) return;
     var proto = location.protocol, secure = window.isSecureContext;
     var ua = navigator.userAgent, br = /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Zalo/i.test(ua) ? 'Zalo' : /EdgA|Edg\//.test(ua) ? 'Edge' : /Firefox/.test(ua) ? 'Firefox' : /Chrome/.test(ua) ? 'Chrome' : 'khác';
-    e.textContent = 'Chẩn đoán micro: trình duyệt ' + br + ' | địa chỉ ' + proto + ' | an toàn (https): ' + (secure ? 'có' : 'KHÔNG') + ' | nhận giọng nói: ' + (SR ? 'có' : 'KHÔNG') + (lastErr ? ' | lỗi: ' + lastErr : '');
+    var nat = ''; try { if(window.MimiAndroid && MimiAndroid.srInfo) nat = ' | ' + MimiAndroid.srInfo(); } catch(_){}
+    e.textContent = 'Chẩn đoán micro: trình duyệt ' + br + ' | địa chỉ ' + proto + ' | an toàn (https): ' + (secure ? 'có' : 'KHÔNG') + ' | nhận giọng nói: ' + (SR ? 'có' : 'KHÔNG') + (lastErr ? ' | lỗi: ' + lastErr : '') + nat;
   }
   function keyboardHint(msg){
     if(msg && !/Hãy bấm/.test(msg)) lastErr = lastErr || msg; diag();
@@ -14942,6 +14944,8 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
         var c = e && e.error; gotErr = true; lastErr = c || 'không rõ'; diag();
         if(c === 'not-allowed' || c === 'service-not-allowed') keyboardHint('Micro đang bị chặn cho trang này (thường gặp khi mở file trực tiếp).');
         else if(c === 'network') keyboardHint('Nhận giọng nói của trình duyệt cần mạng trên máy này.');
+        else if(c === 'language-not-supported') keyboardHint('Dịch vụ nhận giọng trên máy chưa có tiếng Việt. Cài ứng dụng Google và tải gói giọng nói tiếng Việt.');
+        else if(c === 'service-error'){ $('#live').textContent = 'Bộ nghe của máy vừa bị kẹt, Mimi đã khởi động lại. Bạn nói lại nhé.'; }
         else if(c === 'no-speech'){ if(!handsFree()){ $('#live').textContent = 'Xin lỗi, Mimi chưa nghe thấy tiếng. Bấm micro và nói lại nhé.'; if(window.__mimiBot) setTimeout(function(){ window.__mimiBot({show:'Xin lỗi, Mimi chưa nghe rõ. Bạn bấm micro và nói lại giúp Mimi nhé.', parts:[{text:'Xin lỗi, Mimi chưa nghe rõ. Bạn nói lại giúp Mimi nhé.', lang:'vi'}], act:'shrug', topic:'Chưa nghe rõ'}); }, 300); } }
         else if(c !== 'aborted') keyboardHint('Micro gặp lỗi.');
       };
@@ -14982,6 +14986,16 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     else { clearTimeout(autoTimer); if(listening){ try { rec.abort(); } catch(e){} } $('#live').textContent = ''; }
   };
   $('#wakeword').onchange = savePref;
+  (function(){
+    var A = window.MimiAndroid; if(!A || !A.setDialogMode) return;
+    var w = $('#srdlgw'), c = $('#srdlg'); if(!w || !c) return;
+    w.hidden = false; try { c.checked = !!A.getDialogMode(); } catch(e){}
+    c.onchange = function(){
+      try { A.setDialogMode(c.checked); } catch(e){}
+      kbMode = false; quickEnds = 0; lastErr = ''; $('#txt').placeholder = 'Hoặc gõ ở đây rồi bấm Gửi'; diag();
+      $('#live').textContent = c.checked ? 'Mimi sẽ nghe bằng hộp thoại Google.' : 'Mimi sẽ nghe ngầm.';
+    };
+  })();
   document.addEventListener('visibilitychange', function(){
     if(document.hidden){ clearTimeout(autoTimer); if(listening){ try { rec.abort(); } catch(e){} } }
     else if(st === 'idle') window.__mimiAuto();
