@@ -186,12 +186,16 @@ body.ovon{overflow:hidden}
 .csdiem label{display:flex;flex-direction:column;align-items:center;font-size:.85rem}.csdiem input{width:4.2em}
 .umbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.umbtns input,#p-um input[type=text],#p-um input[type=password]{font:inherit;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:4px 10px;min-width:0;width:100%}
 #p-um .rowb input[type=password]{flex:1;width:auto}#umlist li .ub,#cholist li .ub{display:flex;gap:6px;flex:none}#umlist li button,#cholist li button{border:0;background:var(--st1);border-radius:999px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer;min-height:36px}
+#p-sl input[type=password],#p-sl input[type=text],#p-sl textarea,#p-sl select{font:inherit;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:4px 10px;min-width:0;width:100%;box-sizing:border-box}
+#p-sl .rowb input[type=password]{flex:1;width:auto}#p-sl b{display:block;margin:12px 0 4px}
+.sll{max-height:60vh}.sll li{display:flex;flex-direction:column;align-items:stretch;gap:6px}.sll li .sq{font-weight:600;overflow-wrap:anywhere}.sll li .sa{overflow-wrap:anywhere}.sll li .src{font-size:.78rem;opacity:.75}
+.sll li .ub{display:flex;flex-wrap:wrap;gap:6px}.sll li button{border:0;background:var(--st1);border-radius:999px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer;min-height:36px}
 </style>
 </head>
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.13</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.14</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -225,6 +229,7 @@ body.ovon{overflow:hidden}
           <button type="button" class="tab" data-p="p-dd">Điểm danh</button>
           <button type="button" class="tab" data-p="p-cs">Luyện Casio</button>
           <button type="button" class="tab" data-p="p-um">Menu của thầy</button>
+          <button type="button" class="tab" data-p="p-sl">Mimi tự học</button>
           <button type="button" class="tab" data-p="p-bk">Sao lưu</button>
         </div>
         <section class="pane" id="p-kb">
@@ -303,6 +308,27 @@ body.ovon{overflow:hidden}
             <div class="rowb"><label class="btn ghost file">Nạp đề<input type="file" id="csfile" accept="*/*"></label><button class="btn ghost" id="cstpl" type="button">Tải file mẫu</button></div>
             <p class="live">Sửa cách bấm phím, xác nhận đã bấm thử trên máy: mở một bài, bấm "Gợi ý bấm phím".</p>
           </details>
+        </section>
+        <section class="pane" id="p-sl" hidden>
+          <p class="live">Mimi tự ghi lại câu chưa biết, cách hỏi mới, câu tra được trên mạng và câu tách từ tài liệu. Thầy duyệt thì Mimi mới dùng.</p>
+          <div id="slpin"><div class="rowb"><input type="password" inputmode="numeric" maxlength="4" id="slp" placeholder="PIN của thầy"><button class="btn" id="slopen" type="button">Mở khóa</button></div></div>
+          <p class="live" id="slinfo"></p>
+          <div id="slbody" hidden>
+            <b>1. Mimi chưa biết</b>
+            <ul class="mini sll" id="slunk"></ul>
+            <b>2. Chờ duyệt</b>
+            <div class="rowb"><button class="btn ghost" id="slall" type="button">Duyệt tất cả</button></div>
+            <ul class="mini sll" id="slq"></ul>
+            <b>3. Đọc tài liệu bài học</b>
+            <textarea id="sltxt" rows="4" placeholder="Dán nội dung bài học (định nghĩa, tính chất, công thức...)"></textarea>
+            <div class="rowb"><label class="btn ghost file">Chọn file Word<input type="file" id="slfile" accept="*/*"></label><button class="btn" id="slext" type="button">Tách câu hỏi</button></div>
+            <p class="live" id="slextinfo"></p>
+            <b>4. Theo lớp</b>
+            <div class="rowb"><select id="slcls"></select></div>
+            <p class="live" id="slclsinfo"></p>
+            <ul class="mini" id="slstat"></ul>
+            <div class="rowb"><button class="btn ghost" id="slterm" type="button">Bắt đầu học kì mới</button><button class="btn ghost" id="sllock" type="button">Khóa lại</button></div>
+          </div>
         </section>
         <section class="pane" id="p-um" hidden>
           <p class="live">Tạo nhóm menu riêng: mỗi nhóm có lời giới thiệu và tối đa 8 nút gợi ý (câu Mimi hiểu được, ví dụ "KTCK1", "Đố bài 3", câu thầy đã dạy). Nhóm hiện trong "Menu kiến thức".</p>
@@ -2696,7 +2722,7 @@ body.ovon{overflow:hidden}
     return say(lbl + ' thầy có ' + l.length + ' tiết: ' + l.map(function(x){ return tietName(x.p) + ' lớp ' + classOf(x.txt); }).join('; ') + '.', null, 'explain', ['Tiết sau dạy gì?']);
   }
 
-  root.MimiClass = {readFile:readFile, kbAll:kbAll, kbAdd:kbAdd, kbSave:kbSave, kbParse:kbParse, bankAll:bankAll, bankParse:bankParse, saveBank:function(l){ return saveJ('mimi_bank', l); },
+  root.MimiClass = {slUnkList:slUnkList, slUnkDel:slUnkDel, slUnkTeach:slUnkTeach, slPending:slPending, slApprove:slApprove, slDrop:slDrop, slApproveAll:slApproveAll, slExtract:slExtract, slExtractQueue:slExtractQueue, slClassList:slClassList, slCurGet:slCurGet, slCurSet:slCurSet, slClass:slClass, slNowClass:slNowClass, slStats:slStats, slTop:slTop, slTopQ:slTopQ, slNewTerm:slNewTerm, slQAdd:slQAdd, slQ:slQ, readFile:readFile, kbAll:kbAll, kbAdd:kbAdd, kbSave:kbSave, kbParse:kbParse, bankAll:bankAll, bankParse:bankParse, saveBank:function(l){ return saveJ('mimi_bank', l); },
     classes:classes, saveClasses:function(o){ return saveJ('mimi_classes', o); }, parseNames:parseNames, setCur:function(k){ store('mimi_curclass', k); }, curClass:curClass,
     tkbAll:tkbAll, parseTkb:parseTkb, saveTkb:function(l){ return saveJ('mimi_tkb', l); }, parseBells:parseBells, saveBells:function(b){ return saveJ('mimi_bells', b); }, bells:bells, bellAlert:bellAlert,
     backup:function(){ return JSON.stringify({kb:kbAll(), bank:bankAll(), classes:classes(), tkb:tkbAll(), bells:bells(), name:store('mimi_user') || ''}); },
@@ -2710,7 +2736,7 @@ body.ovon{overflow:hidden}
       umAll:umAll, umPut:umPut, umDel:umDel, umExport:umExport, umImport:umImport, pinHas:pinHas, pinSet:pinSet, pinCheck:pinCheck,
       remindDue:remindDue, remindPlan:remindPlan, nextLesson:nextLesson, sessionAns:sessionAns};
     for(var k in E) root.MimiClass[k] = E[k];
-    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin', 'mimi_kb_cho', 'mimi_dialect'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
+    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin', 'mimi_kb_cho', 'mimi_dialect', 'mimi_sl_unknown', 'mimi_sl_queue', 'mimi_sl_class', 'mimi_sl_cur', 'mimi_sl_alias'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
     root.MimiClass.backup = function(){ var o = JSON.parse(b0()); EXTK.forEach(function(k){ o[k] = loadJ(k, null); }); return JSON.stringify(o); };
     root.MimiClass.restore = function(t){ var ok = r0(t), o = JSON.parse(t); EXTK.forEach(function(k){ if(o[k] != null) saveJ(k, o[k]); }); return ok; };
   })();
@@ -2995,6 +3021,7 @@ body.ovon{overflow:hidden}
           var e = rnd(l), r = say(e.a, null, 'explain', ['Hỏi thêm môn ' + e.m, 'Menu kiến thức']); r.topic = 'Kiến thức › ' + e.m; return r; }),
       T2('know', 'Sổ tay', function(c){ var f = knowFind(c.n); if(!f) return 0; return f.sc >= 0.9 ? 33 : f.sc >= 0.75 ? 28 : f.sc >= 0.6 ? 18 : 0; },
         function(c){ var f = knowFind(c.n); if(!f) return null; var r = say(f.item.a, null, 'explain', ['Hỏi thêm môn ' + f.item.m, 'Điều thú vị', 'Menu kiến thức']); r.topic = 'Kiến thức › ' + f.item.m; return r; }),
+      T2('slon', 'Gợi ý ôn tập theo lớp', function(c){ return /\blop\s*\d{1,2}\s?[a-z]\s?\d{0,2}\s+(nen on|can on|hay hoi|hoi nhieu|yeu phan)/.test(c.n) ? 46 : 0; }, function(c){ return slOnGi(c); }, 'explain'),
       T2('wiki', 'Wikipedia', function(c){ var w = wikiTopic(c.t, c.n); return w && w.length >= 2 ? 12 : 0; }, function(c){ return wiki(wikiTopic(c.t, c.n)); }, 'explain')
     ])
   );
@@ -3063,7 +3090,7 @@ body.ovon{overflow:hidden}
   }
   function choList(){ return loadJ('mimi_kb_cho', []); }
   function choFor(n){ var k = kbNorm(n); return choList().some(function(x){ return kbNorm(x.q) === k; }); }
-  function addCho(q, a){ var l = choList().filter(function(x){ return kbNorm(x.q) !== kbNorm(q); }); l.push({q:q, a:a, at:Date.now()}); return saveJ('mimi_kb_cho', l); }
+  function addCho(q, a){ try { slUnkDel(q); } catch(e){} var l = choList().filter(function(x){ return kbNorm(x.q) !== kbNorm(q); }); l.push({q:q, a:a, at:Date.now()}); return saveJ('mimi_kb_cho', l); }
   function followAsk(c){
     var kind = /vi du/.test(c.n) ? 'ex' : /tai sao|vi sao|sao vay|sao the/.test(c.n) ? 'why' : /noi lai|nhac lai|lap lai|doc lai/.test(c.n) ? 'rep' : 'more';
     if(!fresh()) return say(kind === 'ex' ? 'Bạn muốn Mimi cho ví dụ về gì? Bạn nói rõ chủ đề nhé, ví dụ: ví dụ về định luật Ôm.' : kind === 'rep' ? 'Mimi chưa nói gì gần đây để nhắc lại. Bạn hỏi lại câu của mình nhé.' : 'Bạn muốn Mimi giải thích thêm về gì? Bạn nói rõ chủ đề nhé.', null, 'think');
@@ -3120,7 +3147,128 @@ body.ovon{overflow:hidden}
       return {lang:'vi', parts:parts, show:shows.join('\n'), act:'explain', topic:'Trò chuyện › Câu hỏi kép'};
     });
   }
+
+  /* ---- Mimi tự học: sổ chưa biết, cách hỏi mới, câu tra mạng, đọc tài liệu, theo lớp (đều chờ thầy duyệt) ---- */
+  var SLS = {last:null};
+  var UNK_TXT = /Mimi chưa biết|Mimi chưa có thông tin|chưa tìm thấy/;
+  function slKey(t){ return kbNorm(dialect(norm(t), t)).replace(/[?!.,]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function slUnk(){ var l = loadJ('mimi_sl_unknown', []); return Array.isArray(l) ? l : []; }
+  function slUnkList(){ return slUnk().slice().sort(function(a, b){ return b.c - a.c || b.at - a.at; }); }
+  function slUnkAdd(t){
+    var k = slKey(t); if(!k) return; var l = slUnk(), x = l.filter(function(e){ return e.n === k; })[0];
+    if(x){ x.c++; x.at = Date.now(); } else l.push({q:String(t).trim(), n:k, c:1, at:Date.now()});
+    while(l.length > 200){ var mi = 0; l.forEach(function(e, i){ if(e.c < l[mi].c || (e.c === l[mi].c && e.at < l[mi].at)) mi = i; }); l.splice(mi, 1); }
+    saveJ('mimi_sl_unknown', l);
+  }
+  function slUnkDel(t){ var k = slKey(t), l = slUnk(), m = l.filter(function(e){ return e.n !== k; }); if(m.length !== l.length) saveJ('mimi_sl_unknown', m); return m.length !== l.length; }
+  function slUnkTeach(q, a){ a = String(a || '').trim(); if(!a) return false; kbAdd(q, a); slUnkDel(q); return true; }
+  function slQ(){ var l = loadJ('mimi_sl_queue', []); return Array.isArray(l) ? l : []; }
+  function slQAdd(it){
+    it.q = String(it.q || '').trim(); it.a = String(it.a || '').trim(); if(!it.q || !it.a) return false;
+    var k = slKey(it.q), l = slQ(); if(l.some(function(e){ return slKey(e.q) === k && e.src === it.src; })) return false;
+    if(it.src !== 'alias' && kbAll().some(function(e){ return slKey(e.q) === k; })) return false;
+    it.at = Date.now(); l.push(it); saveJ('mimi_sl_queue', l); return true;
+  }
+  // Danh sách chờ duyệt gộp: câu học sinh sửa sai (bản 2.13) + hàng chờ tự học
+  function slPending(){
+    return choList().map(function(x, i){ return {q:x.q, a:x.a, src:'fix', i:i}; }).concat(slQ().map(function(x, i){ return {q:x.q, a:x.a, src:x.src, i:i}; }));
+  }
+  function slAliasMap(){ return loadJ('mimi_sl_alias', {}) || {}; }
+  function slApprove(src, i, q2, a2){
+    if(src === 'fix'){ var cl = choList(), cx = cl[i]; if(!cx) return false; kbAdd(q2 != null ? q2 : cx.q, a2 != null ? a2 : cx.a); cl.splice(i, 1); saveJ('mimi_kb_cho', cl); slUnkDel(cx.q); return true; }
+    var l = slQ(), x = l[i]; if(!x) return false; var q = q2 != null ? String(q2).trim() : x.q, a = a2 != null ? String(a2).trim() : x.a; if(!q || !a) return false;
+    if(x.src === 'alias'){ var m = slAliasMap(); m[slKey(q)] = a; saveJ('mimi_sl_alias', m); } else kbAdd(q, a);
+    slUnkDel(q); l.splice(i, 1); saveJ('mimi_sl_queue', l); return true;
+  }
+  function slDrop(src, i){ if(src === 'fix'){ var cl = choList(); if(!cl[i]) return false; cl.splice(i, 1); return saveJ('mimi_kb_cho', cl); } var l = slQ(); if(!l[i]) return false; l.splice(i, 1); return saveJ('mimi_sl_queue', l); }
+  function slApproveAll(){ var n = 0; while(choList().length && slApprove('fix', 0)) n++; while(slQ().length){ if(slApprove(slQ()[0].src, 0)) n++; else slDrop(slQ()[0].src, 0); } return n; }
+  function slCut3(show){
+    var m = /\s*\(Theo Wikipedia[^)]*\)\s*$/.exec(show), src = m ? m[0].trim() : '(Theo Wikipedia)', body = m ? show.slice(0, m.index) : show;
+    body = body.split('\n')[0]; var ss = body.match(/[^.!?]+[.!?]+/g) || [body];
+    return ss.slice(0, 3).map(function(x){ return x.trim(); }).join(' ') + ' ' + src;
+  }
+  // Tách câu hỏi – đáp từ văn bản bài học
+  var SL_LAB = /^(tính chất|công thức|định lí|định lý|quy tắc|hệ quả|chú ý)\s*([^:]{0,50}?)\s*:\s*(.*)$/i;
+  function slHead(l){ var x = l.replace(/^(?:bài|chương|mục|phần)?\s*[\dIVX]+[.)]\s*/i, '').replace(/^[a-zđ]\)\s*/i, '').trim(); return x.length >= 3 && x.length <= 60 && !/[.:;?]$/.test(x) && x.split(/\s+/).length <= 9 && !SL_LAB.test(x) ? x : null; }
+  function slLow(x){ x = String(x); return /^.[a-zà-ỹđ]/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x; }
+  function slCap(x){ x = String(x).trim(); return x.charAt(0).toUpperCase() + x.slice(1); }
+  function slExtract(text){
+    var lines = String(text || '').split(/\r?\n/).map(function(l){ return l.replace(/\s+/g, ' ').trim(); }), out = [], seen = {}, head = null, last = null;
+    function add(q, a){ q = slCap(q).replace(/\s+/g, ' ').trim(); a = String(a || '').replace(/\s+/g, ' ').trim(); if(q.length < 6 || a.length < 4) return; var k = slKey(q) + '|' + kbNorm(a); if(seen[k]) return; seen[k] = 1; out.push({q:q, a:a}); }
+    for(var i=0;i<lines.length;i++){
+      var l = lines[i]; if(!l) continue;
+      var lm = SL_LAB.exec(l);
+      if(lm){
+        var lab = lm[1].toLowerCase().replace('định lý', 'định lí'), name = lm[2].trim(), body = lm[3].trim();
+        if(!body){ var acc = []; for(var j=i+1;j<lines.length && acc.length < 5;j++){ if(!lines[j] || SL_LAB.test(lines[j]) || (slHead(lines[j]) && acc.length)) break; acc.push(lines[j]); } body = acc.join(' '); }
+        var subj = name || head || last; if(!subj || !body) continue;
+        add(name ? slCap(lab) + ' ' + name + ' là gì?' : (lab === 'tính chất' || lab === 'hệ quả' || lab === 'chú ý' ? slCap(lab) + ' của ' + slLow(subj) : slCap(lab) + ' ' + slLow(subj)) + ' là gì?', body);
+        continue;
+      }
+      var h = slHead(l); if(h && !/\s(là|được gọi là)\s/i.test(' ' + l + ' ')){ head = h; continue; }
+      (l.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || []).forEach(function(se){
+        se = se.trim(); var m;
+        if((m = /^(.{4,120}?)\s+(?:được gọi là|gọi là)\s+(.{2,60}?)[.!?]?$/i.exec(se))){ add(m[2].replace(/^(một|các|những)\s+/i, '') + ' là gì?', se); last = m[2].replace(/^(một|các|những)\s+/i, ''); }
+        else if((m = /^([^,;:]{2,50}?)\s+là\s+(.{4,})$/i.exec(se)) && m[1].split(/\s+/).length <= 7 && !/^(đây|đó|nó|ví dụ|vd|nếu|khi|ta|em|bạn|kết quả|đáp án|vậy|do đó|suy ra|điều đó|cách|bước)(\s|$)/i.test(m[1]) && !/[=<>]/.test(m[1])){ add(m[1] + ' là gì?', se); last = m[1]; }
+      });
+    }
+    return out;
+  }
+  function slExtractQueue(text){ var ps = slExtract(text), n = 0; ps.forEach(function(x){ if(slQAdd({q:x.q, a:x.a, src:'doc'})) n++; }); return {found:ps.length, added:n}; }
+  // Theo lớp
+  function slClassList(){ var o = {}; tkbAll().forEach(function(x){ var c = classOf(x.txt); if(c) o[c] = 1; }); Object.keys(classes()).forEach(function(k){ var c = k.replace(/\s+/g, '').toUpperCase(); if(c) o[c] = 1; }); return Object.keys(o).sort(); }
+  function slCurGet(){ return loadJ('mimi_sl_cur', 'auto') || 'auto'; }
+  function slCurSet(v){ return saveJ('mimi_sl_cur', String(v || 'auto').replace(/\s+/g, '').toUpperCase() === 'AUTO' ? 'auto' : String(v).replace(/\s+/g, '').toUpperCase()); }
+  function slNowClass(d){
+    d = d || new Date(); var b = bells(), m = nowM(d), ls = lessonsOn(d);
+    for(var i=0;i<ls.length;i++){ var bb = b[ls[i].p]; if(bb && m >= bb.s && m < (bb.e || bb.s + 45)){ var c = classOf(ls[i].txt); if(c) return c; } }
+    return null;
+  }
+  function slClass(){ var c = slCurGet(); return c === 'auto' ? slNowClass() : c; }
+  function slStats(){ var o = loadJ('mimi_sl_class', null); return o && o.cls ? o : {term:Date.now(), cls:{}}; }
+  function slStat(cls, topic, q){
+    if(!cls || !topic) return; var o = slStats(), C = o.cls[cls] || (o.cls[cls] = {t:{}, q:{}, n:0});
+    C.n++; C.t[topic] = (C.t[topic] || 0) + 1; var qk = String(q).trim().slice(0, 120); C.q[qk] = (C.q[qk] || 0) + 1;
+    var ks = Object.keys(C.q); if(ks.length > 60){ ks.sort(function(a, b){ return C.q[a] - C.q[b]; }); delete C.q[ks[0]]; }
+    saveJ('mimi_sl_class', o);
+  }
+  function slTop(cls, n){ var C = slStats().cls[String(cls).replace(/\s+/g, '').toUpperCase()]; if(!C) return []; return Object.keys(C.t).map(function(k){ return [k, C.t[k]]; }).sort(function(a, b){ return b[1] - a[1]; }).slice(0, n || 3); }
+  function slTopQ(cls, n){ var C = slStats().cls[String(cls).replace(/\s+/g, '').toUpperCase()]; if(!C) return []; return Object.keys(C.q).map(function(k){ return [k, C.q[k]]; }).sort(function(a, b){ return b[1] - a[1]; }).slice(0, n || 5); }
+  function slNewTerm(){ return saveJ('mimi_sl_class', {term:Date.now(), cls:{}}); }
+  function slOnGi(c){
+    var m = /\blop\s*(\d{1,2}\s?[a-z]\s?\d{0,2})\b/.exec(c.n); if(!m) return null; var cls = m[1].replace(/\s+/g, '').toUpperCase(), tp = slTop(cls, 3);
+    if(!tp.length) return say('Mimi chưa có số liệu câu hỏi của lớp ' + cls + ', nên chưa gợi ý được. Khi học sinh lớp ' + cls + ' hỏi Mimi nhiều hơn, Mimi sẽ biết lớp hay hỏi phần nào.', null, 'think');
+    return say('Lớp ' + cls + ' hỏi Mimi nhiều nhất về: ' + tp.map(function(x){ return x[0] + ' (' + x[1] + ' lần)'; }).join(', ') + '. Lớp nên ôn kĩ ' + (tp.length > 1 ? 'các phần này' : 'phần này') + '.', null, 'explain');
+  }
+  var SL_NOSTAT = /^(Trò chuyện|Chưa rõ|Menu|Hướng dẫn|Lớp học › Mimi tự học)/;
+  function slAfter(t, r){
+    if(!r || QZ) return;
+    var tp = String(r.topic || ''), unk = r.act === 'shrug' && UNK_TXT.test(r.show || '') && !/\(Theo Wikipedia/.test(r.show || '');
+    if(unk){ if(t.split(/\s+/).length >= 3 && !/^Trò chuyện/.test(tp)){ slUnkAdd(t); SLS.last = {t:t, at:Date.now()}; } return; }
+    if(r.act === 'shrug' || r.act === 'think') return;
+    slUnkDel(t);
+    if(/\(Theo Wikipedia/.test(r.show || '')) slQAdd({q:t, a:slCut3(r.show), src:'web'});
+    if(!SL_NOSTAT.test(tp)) slStat(slClass(), (tp.split(' › ').pop() || '').trim(), t);
+    var L = SLS.last;
+    if(L && slKey(L.t) !== slKey(t) && Date.now() - L.at <= 120000 && !CTX.pending && r.act === 'explain' && !/^Trò chuyện/.test(tp)){
+      SLS.last = null; CTX.pending = {type:'alias', q:L.t, target:t, at:Date.now()};
+      var ask = 'Câu lúc nãy "' + L.t + '" cũng là câu này phải không?';
+      r.show = (r.show || '') + '\n' + ask; if(r.parts) r.parts = r.parts.concat([{text:ask, lang:'vi'}]); r.follow = ['Đúng', 'Không'];
+    }
+  }
   function match(raw, depth){
+    if(depth) return match0(raw, depth);
+    var t = String(raw || '').trim(); if(!t) return match0(raw, depth);
+    if(CTX.pending && CTX.pending.type === 'alias'){
+      var pa = CTX.pending, nn = dialect(norm(t), t).replace(/[!.?]+/g, '').trim(); CTX.pending = null;
+      if(/^(dung|dung roi|dung vay|dung a|phai|phai roi|phai a|co|vang|uh|u|ok)$/.test(nn)){ slQAdd({q:pa.q, a:pa.target, src:'alias'}); slUnkDel(pa.q); return P(say('Cảm ơn bạn! Mimi đã ghi lại, chờ thầy cô duyệt rồi lần sau Mimi sẽ hiểu câu "' + pa.q + '".', null, 'nod')); }
+      if(/^(khong|khong phai|khong phai dau|khong dung|sai|khong a)$/.test(nn)) return P(say('Vâng, Mimi hiểu rồi. Bạn hỏi tiếp nhé.', null, 'nod'));
+    }
+    var al = QZ ? null : slAliasMap()[slKey(t)], res = match0(al || t, depth);
+    if(!res) return res;
+    return Promise.resolve(res).then(function(r){ try { slAfter(t, r); } catch(e){} return r; });
+  }
+  function match0(raw, depth){
     var t = String(raw || '').trim(); if(!t) return null;
     var k = classify(t), c = k.c, top = k.list[0];
     if(!depth && !QZ){
@@ -15414,7 +15562,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       note('#choinfo', !l.length ? 'Không có câu nào chờ duyệt.' : !C.pinHas() ? 'Có ' + l.length + ' câu chờ duyệt. Thầy tạo PIN trong "Menu của thầy" trước để duyệt.' : CHO.open ? 'Bấm Duyệt để Mimi dùng câu trả lời mới, Bỏ để xóa.' : 'Có ' + l.length + ' câu chờ duyệt. Nhập PIN để duyệt.');
       l.forEach(function(x, i){ var e = document.createElement('li'), sp = document.createElement('span'); sp.textContent = x.q + ' → ' + x.a; e.append(sp);
         if(CHO.open){ var bx = document.createElement('span'); bx.className = 'ub'; var ok = document.createElement('button'), no = document.createElement('button'); ok.type = no.type = 'button'; ok.textContent = 'Duyệt'; no.textContent = 'Bỏ';
-          ok.onclick = function(){ C.choApprove(i); choDraw(); if(typeof drawKb === 'function') drawKb(); }; no.onclick = function(){ C.choDel(i); choDraw(); }; bx.append(ok, no); e.append(bx); }
+          ok.onclick = function(){ C.choApprove(i); choDraw(); if(typeof drawKb === 'function') drawKb(); if(typeof slDraw === 'function') slDraw(); }; no.onclick = function(){ C.choDel(i); choDraw(); }; bx.append(ok, no); e.append(bx); }
         ul.append(e); });
     }
     $$('#choopen').onclick = function(){ var p = $$('#chop').value.trim(); $$('#chop').value = ''; if(!C.pinCheck(p)){ note('#choinfo', 'PIN không đúng.'); return; } CHO.open = true; choDraw(); };
@@ -15422,6 +15570,55 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#dialsave').onclick = function(){ var n = C.dialectUser($$('#dialtxt').value); note('#dialinfo', 'Đã lưu ' + n + ' cách nói của thầy.'); };
     document.querySelectorAll('#mycls .tab').forEach(function(t){ t.addEventListener('click', function(){ if(t.dataset.p === 'p-kb') choDraw(); }); });
     choDraw(); setInterval(function(){ if(!$$('#p-kb').hidden && !CHO.open) choDraw(); }, 20000);
+
+
+    /* ---------- Mimi tự học ---------- */
+    var SLU = {open:false, t:0};
+    function slTouch(){ SLU.t = Date.now(); }
+    var SRCN = {fix:'Học sinh sửa sai', alias:'Cách hỏi mới', web:'Tra trên mạng', doc:'Từ tài liệu'};
+    function slBtn(t, f){ var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function(){ slTouch(); f(); }; return b; }
+    function slDraw(){
+      var has = C.pinHas(); $$('#slpin').hidden = SLU.open || !has; $$('#slbody').hidden = !SLU.open;
+      if(!has && !SLU.open){ note('#slinfo', 'Thầy tạo PIN trong "Menu của thầy" trước, rồi quay lại đây.'); return; }
+      if(!SLU.open){ var nu = C.slUnkList().length, np = C.slPending().length; note('#slinfo', 'Có ' + nu + ' câu Mimi chưa biết, ' + np + ' câu chờ duyệt. Nhập PIN để xem.'); return; }
+      var uu = $$('#slunk'), ul = C.slUnkList(); uu.innerHTML = '';
+      if(!ul.length) uu.append(li('Chưa có câu nào.'));
+      ul.forEach(function(x){ var e = document.createElement('li'), q = document.createElement('span'), s2 = document.createElement('span'), inp = document.createElement('input');
+        q.className = 'sq'; q.textContent = x.q; s2.className = 'src'; s2.textContent = 'Hỏi ' + x.c + ' lần, gần nhất ' + new Date(x.at).toLocaleString('vi-VN');
+        inp.type = 'text'; inp.placeholder = 'Câu trả lời của thầy'; var bx = document.createElement('span'); bx.className = 'ub';
+        bx.append(slBtn('Dạy', function(){ if(!C.slUnkTeach(x.q, inp.value)){ note('#slinfo', 'Thầy gõ câu trả lời trước khi bấm Dạy.'); return; } note('#slinfo', 'Mimi đã học câu "' + x.q + '".'); slDraw(); }),
+          slBtn('Bỏ', function(){ C.slUnkDel(x.q); slDraw(); }));
+        e.append(q, s2, inp, bx); uu.append(e); });
+      var qu = $$('#slq'), pl = C.slPending(); qu.innerHTML = '';
+      if(!pl.length) qu.append(li('Không có câu nào chờ duyệt.'));
+      pl.forEach(function(x){ var e = document.createElement('li'), q = document.createElement('span'), a = document.createElement('span'), s2 = document.createElement('span'), ed = null;
+        q.className = 'sq'; a.className = 'sa'; s2.className = 'src'; q.textContent = x.q; a.textContent = (x.src === 'alias' ? 'Hiểu như câu: ' : '→ ') + x.a; s2.textContent = SRCN[x.src] || x.src;
+        var bx = document.createElement('span'); bx.className = 'ub';
+        bx.append(slBtn('Sửa', function(){ if(ed) return; ed = [document.createElement('input'), document.createElement('input')]; ed[0].type = ed[1].type = 'text'; ed[0].value = x.q; ed[1].value = x.a; q.replaceWith(ed[0]); a.replaceWith(ed[1]); }),
+          slBtn('Duyệt', function(){ if(!C.slApprove(x.src, x.i, ed ? ed[0].value : null, ed ? ed[1].value : null)){ note('#slinfo', 'Câu hỏi và câu trả lời không được để trống.'); return; } note('#slinfo', 'Đã duyệt: "' + (ed ? ed[0].value : x.q) + '".'); slDraw(); if(typeof drawKb === 'function') drawKb(); if(typeof choDraw === 'function') choDraw(); }),
+          slBtn('Bỏ', function(){ C.slDrop(x.src, x.i); slDraw(); if(typeof choDraw === 'function') choDraw(); }));
+        e.append(q, a, s2, bx); qu.append(e); });
+      var sel = $$('#slcls'), cur = C.slCurGet(), cl = C.slClassList(); sel.innerHTML = '';
+      [['auto', 'Tự chọn theo thời khóa biểu']].concat(cl.map(function(c){ return [c, 'Lớp ' + c]; })).forEach(function(o){ var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if(o[0] === cur) op.selected = true; sel.append(op); });
+      if(cur !== 'auto' && cl.indexOf(cur) < 0){ var op2 = document.createElement('option'); op2.value = cur; op2.textContent = 'Lớp ' + cur; op2.selected = true; sel.append(op2); }
+      var now = C.slClass(); note('#slclsinfo', now ? 'Đang ghi câu hỏi cho lớp ' + now + '.' : 'Bây giờ không trong giờ dạy theo thời khóa biểu, Mimi chưa ghi theo lớp.');
+      var st = $$('#slstat'), S = C.slStats(), ks = Object.keys(S.cls).sort(); st.innerHTML = '';
+      if(!ks.length) st.append(li('Chưa có số liệu.'));
+      ks.forEach(function(k){ st.append(li('Lớp ' + k + ': ' + C.slTop(k, 5).map(function(x){ return x[0] + ' ' + x[1]; }).join(', ') + '. Câu hay hỏi: ' + C.slTopQ(k, 3).map(function(x){ return '"' + x[0] + '" (' + x[1] + ')'; }).join('; '))); });
+    }
+    $$('#slopen').onclick = function(){ var p = $$('#slp').value.trim(); $$('#slp').value = ''; if(!C.pinCheck(p)){ note('#slinfo', 'PIN không đúng.'); return; } SLU.open = true; slTouch(); note('#slinfo', 'Đã mở khóa. Mimi tự khóa lại sau 10 phút không thao tác.'); slDraw(); };
+    $$('#slp').onkeydown = function(e){ if(e.key === 'Enter') $$('#slopen').click(); };
+    $$('#sllock').onclick = function(){ SLU.open = false; slDraw(); note('#slinfo', 'Đã khóa.'); };
+    $$('#slall').onclick = function(){ slTouch(); var n = C.slApproveAll(); note('#slinfo', 'Đã duyệt ' + n + ' câu.'); slDraw(); if(typeof drawKb === 'function') drawKb(); if(typeof choDraw === 'function') choDraw(); };
+    function slRunExt(t){ var r = C.slExtractQueue(t); note('#slextinfo', !r.found ? 'Không tìm thấy câu nào để tách. Mimi tìm các câu dạng "… là …", "… được gọi là …", "Tính chất:", "Công thức:", "Định lí:", "Quy tắc:".' : 'Tìm thấy ' + r.found + ' cặp hỏi – đáp, thêm ' + r.added + ' cặp vào Chờ duyệt' + (r.found > r.added ? ' (' + (r.found - r.added) + ' cặp đã có sẵn)' : '') + '. Câu có công thức thầy nên bấm Sửa xem lại.'); slDraw(); }
+    $$('#slext').onclick = function(){ slTouch(); var t = $$('#sltxt').value; if(!t.trim()){ note('#slextinfo', 'Thầy dán nội dung hoặc chọn file Word trước.'); return; } slRunExt(t); };
+    onFile('#slfile', function(t){ if(!SLU.open) return; slTouch(); $$('#sltxt').value = t; slRunExt(t); });
+    $$('#slcls').onchange = function(){ slTouch(); C.slCurSet($$('#slcls').value); slDraw(); };
+    $$('#slterm').onclick = function(){ slTouch(); var p = prompt('Nhập PIN để xóa số liệu theo lớp của học kì cũ:'); if(p == null) return; if(!C.pinCheck(String(p).trim())){ note('#slinfo', 'PIN không đúng.'); return; } C.slNewTerm(); note('#slinfo', 'Đã bắt đầu học kì mới, số liệu cũ đã xóa.'); slDraw(); };
+    document.addEventListener('input', function(e){ if(e.target && e.target.closest && e.target.closest('#p-sl')) slTouch(); });
+    setInterval(function(){ if(SLU.open && Date.now() - SLU.t > 10 * 60000){ SLU.open = false; slDraw(); note('#slinfo', 'Đã tự khóa sau 10 phút không thao tác.'); } }, 15000);
+    document.querySelectorAll('#mycls .tab').forEach(function(t){ t.addEventListener('click', function(){ if(t.dataset.p === 'p-sl') slDraw(); }); });
+    slDraw();
 
     // Sao lưu
     $$('#bkout').onclick = function(){ var data = C.backup(), name = 'Mimi-sao-luu-' + new Date().toISOString().slice(0, 10) + '.json';
