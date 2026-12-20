@@ -195,7 +195,7 @@ body.ovon{overflow:hidden}
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.14</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.14.1</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -1900,7 +1900,7 @@ body.ovon{overflow:hidden}
   /* 11.2 Dạy Mimi: câu hỏi – câu trả lời do thầy cô nhập */
   function kbAll(){ return loadJ('mimi_kb', []); }
   function kbSave(list){ return saveJ('mimi_kb', list); }
-  function kbAdd(q, a){ q = String(q || '').trim(); a = String(a || '').trim(); if(!q || !a) return false; var l = kbAll(), k = norm(q), i = l.findIndex(function(x){ return norm(x.q) === k; }); if(i >= 0) l[i].a = a; else l.push({q:q, a:a}); return kbSave(l); }
+  function kbAdd(q, a){ q = String(q || '').trim(); a = String(a || '').trim(); if(!q || !a) return false; try { slAliasDrop(q); } catch(e){} var l = kbAll(), k = norm(q), i = l.findIndex(function(x){ return norm(x.q) === k; }); if(i >= 0) l[i].a = a; else l.push({q:q, a:a}); return kbSave(l); }
   function kbParse(text){
     var out = [], lines = String(text).split(/\r?\n/), pendQ = null;
     lines.forEach(function(l){
@@ -2722,7 +2722,7 @@ body.ovon{overflow:hidden}
     return say(lbl + ' thầy có ' + l.length + ' tiết: ' + l.map(function(x){ return tietName(x.p) + ' lớp ' + classOf(x.txt); }).join('; ') + '.', null, 'explain', ['Tiết sau dạy gì?']);
   }
 
-  root.MimiClass = {slUnkList:slUnkList, slUnkDel:slUnkDel, slUnkTeach:slUnkTeach, slPending:slPending, slApprove:slApprove, slDrop:slDrop, slApproveAll:slApproveAll, slExtract:slExtract, slExtractQueue:slExtractQueue, slClassList:slClassList, slCurGet:slCurGet, slCurSet:slCurSet, slClass:slClass, slNowClass:slNowClass, slStats:slStats, slTop:slTop, slTopQ:slTopQ, slNewTerm:slNewTerm, slQAdd:slQAdd, slQ:slQ, readFile:readFile, kbAll:kbAll, kbAdd:kbAdd, kbSave:kbSave, kbParse:kbParse, bankAll:bankAll, bankParse:bankParse, saveBank:function(l){ return saveJ('mimi_bank', l); },
+  root.MimiClass = {slQFull:slQFull, slAliasMap:slAliasMap, slUnkList:slUnkList, slUnkDel:slUnkDel, slUnkTeach:slUnkTeach, slPending:slPending, slApprove:slApprove, slDrop:slDrop, slApproveAll:slApproveAll, slExtract:slExtract, slExtractQueue:slExtractQueue, slClassList:slClassList, slCurGet:slCurGet, slCurSet:slCurSet, slClass:slClass, slNowClass:slNowClass, slStats:slStats, slTop:slTop, slTopQ:slTopQ, slNewTerm:slNewTerm, slQAdd:slQAdd, slQ:slQ, readFile:readFile, kbAll:kbAll, kbAdd:kbAdd, kbSave:kbSave, kbParse:kbParse, bankAll:bankAll, bankParse:bankParse, saveBank:function(l){ return saveJ('mimi_bank', l); },
     classes:classes, saveClasses:function(o){ return saveJ('mimi_classes', o); }, parseNames:parseNames, setCur:function(k){ store('mimi_curclass', k); }, curClass:curClass,
     tkbAll:tkbAll, parseTkb:parseTkb, saveTkb:function(l){ return saveJ('mimi_tkb', l); }, parseBells:parseBells, saveBells:function(b){ return saveJ('mimi_bells', b); }, bells:bells, bellAlert:bellAlert,
     backup:function(){ return JSON.stringify({kb:kbAll(), bank:bankAll(), classes:classes(), tkb:tkbAll(), bells:bells(), name:store('mimi_user') || ''}); },
@@ -2732,11 +2732,11 @@ body.ovon{overflow:hidden}
       cardCode:cardCode, attGet:attGet, attSetStart:attSetStart, attAutoClose:attAutoClose, attScan:attScan, attSetRec:attSetRec, attState:attState, attHistory:attHistory, attXlsx:attXlsx, attAbsent:attAbsent,
       CS_DANG:CS_DANG, CS_MAY:CS_MAY, csTeam:csTeam, saveTeam:function(l){ return saveJ('mimi_cs_team', l); }, csBank:csBank, csSetKeys:csSetKeys, csVerify:csVerify, csCheck:csCheck, csAnsText:csAnsText,
       csRecord:csRecord, csSummary:csSummary, CS_DANG_THPT:CS_DANG_THPT, csDangName:csDangName, csDangKey:csDangKey, csDiem:csDiem, csSaveDiem:csSaveDiem, csDeList:csDeList, csPickDe:csPickDe, csScoreSo:csScoreSo, csXlsx:csXlsx, csTplXlsx:csTplXlsx, csParse:csParse, csAdd:csAdd, csPick:csPick,
-      choList:choList, choApprove:function(i){ var l = choList(), x = l[i]; if(!x) return false; kbAdd(x.q, x.a); l.splice(i, 1); return saveJ('mimi_kb_cho', l); }, choDel:function(i){ var l = choList(); l.splice(i, 1); return saveJ('mimi_kb_cho', l); }, dialectUser:dialectUser, dialect:dialect,
+      choList:choList, choApprove:function(i){ return slApprove('fix', i); }, choDel:function(i){ var l = choList(); l.splice(i, 1); return saveJ('mimi_kb_cho', l); }, dialectUser:dialectUser, dialect:dialect,
       umAll:umAll, umPut:umPut, umDel:umDel, umExport:umExport, umImport:umImport, pinHas:pinHas, pinSet:pinSet, pinCheck:pinCheck,
       remindDue:remindDue, remindPlan:remindPlan, nextLesson:nextLesson, sessionAns:sessionAns};
     for(var k in E) root.MimiClass[k] = E[k];
-    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin', 'mimi_kb_cho', 'mimi_dialect', 'mimi_sl_unknown', 'mimi_sl_queue', 'mimi_sl_class', 'mimi_sl_cur', 'mimi_sl_alias'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
+    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin', 'mimi_kb_cho', 'mimi_dialect', 'mimi_sl_unknown', 'mimi_sl_queue', 'mimi_sl_class', 'mimi_sl_cur', 'mimi_sl_alias', 'mimi_sl_web'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
     root.MimiClass.backup = function(){ var o = JSON.parse(b0()); EXTK.forEach(function(k){ o[k] = loadJ(k, null); }); return JSON.stringify(o); };
     root.MimiClass.restore = function(t){ var ok = r0(t), o = JSON.parse(t); EXTK.forEach(function(k){ if(o[k] != null) saveJ(k, o[k]); }); return ok; };
   })();
@@ -3149,15 +3149,17 @@ body.ovon{overflow:hidden}
   }
 
   /* ---- Mimi tự học: sổ chưa biết, cách hỏi mới, câu tra mạng, đọc tài liệu, theo lớp (đều chờ thầy duyệt) ---- */
-  var SLS = {last:null};
+  var SLS = {last:null}, SL_QMAX = 300;
+  function slQFull(){ return slQ().length >= SL_QMAX; }
+  function slWebSeen(t){ var m = loadJ('mimi_sl_web', {}) || {}, k = slKey(t); m[k] = (m[k] || 0) + 1; var ks = Object.keys(m); if(ks.length > 300) delete m[ks[0]]; saveJ('mimi_sl_web', m); return m[k]; }
   var UNK_TXT = /Mimi chưa biết|Mimi chưa có thông tin|chưa tìm thấy/;
   function slKey(t){ return kbNorm(dialect(norm(t), t)).replace(/[?!.,]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   function slUnk(){ var l = loadJ('mimi_sl_unknown', []); return Array.isArray(l) ? l : []; }
   function slUnkList(){ return slUnk().slice().sort(function(a, b){ return b.c - a.c || b.at - a.at; }); }
   function slUnkAdd(t){
     var k = slKey(t); if(!k) return; var l = slUnk(), x = l.filter(function(e){ return e.n === k; })[0];
-    if(x){ x.c++; x.at = Date.now(); } else l.push({q:String(t).trim(), n:k, c:1, at:Date.now()});
-    while(l.length > 200){ var mi = 0; l.forEach(function(e, i){ if(e.c < l[mi].c || (e.c === l[mi].c && e.at < l[mi].at)) mi = i; }); l.splice(mi, 1); }
+    if(x){ x.c++; x.at = Date.now(); } else { x = {q:String(t).trim(), n:k, c:1, at:Date.now()}; l.push(x); }
+    while(l.length > 200){ var mi = -1; l.forEach(function(e, i){ if(e === x) return; if(mi < 0 || e.c < l[mi].c || (e.c === l[mi].c && e.at < l[mi].at)) mi = i; }); l.splice(mi, 1); }
     saveJ('mimi_sl_unknown', l);
   }
   function slUnkDel(t){ var k = slKey(t), l = slUnk(), m = l.filter(function(e){ return e.n !== k; }); if(m.length !== l.length) saveJ('mimi_sl_unknown', m); return m.length !== l.length; }
@@ -3165,7 +3167,7 @@ body.ovon{overflow:hidden}
   function slQ(){ var l = loadJ('mimi_sl_queue', []); return Array.isArray(l) ? l : []; }
   function slQAdd(it){
     it.q = String(it.q || '').trim(); it.a = String(it.a || '').trim(); if(!it.q || !it.a) return false;
-    var k = slKey(it.q), l = slQ(); if(l.some(function(e){ return slKey(e.q) === k && e.src === it.src; })) return false;
+    var k = slKey(it.q), l = slQ(); if(l.length >= SL_QMAX) return false; if(l.some(function(e){ return slKey(e.q) === k && e.src === it.src; })) return false;
     if(it.src !== 'alias' && kbAll().some(function(e){ return slKey(e.q) === k; })) return false;
     it.at = Date.now(); l.push(it); saveJ('mimi_sl_queue', l); return true;
   }
@@ -3174,8 +3176,9 @@ body.ovon{overflow:hidden}
     return choList().map(function(x, i){ return {q:x.q, a:x.a, src:'fix', i:i}; }).concat(slQ().map(function(x, i){ return {q:x.q, a:x.a, src:x.src, i:i}; }));
   }
   function slAliasMap(){ return loadJ('mimi_sl_alias', {}) || {}; }
+  function slAliasDrop(q){ var m = slAliasMap(), k = slKey(q); if(m[k] != null){ delete m[k]; saveJ('mimi_sl_alias', m); } }
   function slApprove(src, i, q2, a2){
-    if(src === 'fix'){ var cl = choList(), cx = cl[i]; if(!cx) return false; kbAdd(q2 != null ? q2 : cx.q, a2 != null ? a2 : cx.a); cl.splice(i, 1); saveJ('mimi_kb_cho', cl); slUnkDel(cx.q); return true; }
+    if(src === 'fix'){ var cl = choList(), cx = cl[i]; if(!cx) return false; if(!kbAdd(q2 != null ? q2 : cx.q, a2 != null ? a2 : cx.a)) return false; cl.splice(i, 1); saveJ('mimi_kb_cho', cl); slUnkDel(cx.q); return true; }
     var l = slQ(), x = l[i]; if(!x) return false; var q = q2 != null ? String(q2).trim() : x.q, a = a2 != null ? String(a2).trim() : x.a; if(!q || !a) return false;
     if(x.src === 'alias'){ var m = slAliasMap(); m[slKey(q)] = a; saveJ('mimi_sl_alias', m); } else kbAdd(q, a);
     slUnkDel(q); l.splice(i, 1); saveJ('mimi_sl_queue', l); return true;
@@ -3208,13 +3211,15 @@ body.ovon{overflow:hidden}
       var h = slHead(l); if(h && !/\s(là|được gọi là)\s/i.test(' ' + l + ' ')){ head = h; continue; }
       (l.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || []).forEach(function(se){
         se = se.trim(); var m;
+        if(/(^|\s)[A-Z]{2,4}('|\d)?(\s|,|$)|(^|\s)[A-Z](\s|$)/.test(se.replace(/^[A-ZÀ-Ỹ]\S*/, ''))) return;
+        if(/^(cho|gọi|xét|biết|giả sử|giải|tìm|tính|chứng minh|vẽ)\s/i.test(se) || /(đường thẳng|điểm|tam giác|góc|đoạn thẳng|mặt phẳng|hàm số|đường tròn)\s+\(?[a-zA-Z]\d?\)?(\s|,|$)/i.test(se)) return;
         if((m = /^(.{4,120}?)\s+(?:được gọi là|gọi là)\s+(.{2,60}?)[.!?]?$/i.exec(se))){ add(m[2].replace(/^(một|các|những)\s+/i, '') + ' là gì?', se); last = m[2].replace(/^(một|các|những)\s+/i, ''); }
         else if((m = /^([^,;:]{2,50}?)\s+là\s+(.{4,})$/i.exec(se)) && m[1].split(/\s+/).length <= 7 && !/^(đây|đó|nó|ví dụ|vd|nếu|khi|ta|em|bạn|kết quả|đáp án|vậy|do đó|suy ra|điều đó|cách|bước)(\s|$)/i.test(m[1]) && !/[=<>]/.test(m[1])){ add(m[1] + ' là gì?', se); last = m[1]; }
       });
     }
     return out;
   }
-  function slExtractQueue(text){ var ps = slExtract(text), n = 0; ps.forEach(function(x){ if(slQAdd({q:x.q, a:x.a, src:'doc'})) n++; }); return {found:ps.length, added:n}; }
+  function slExtractQueue(text){ var ps = slExtract(text), n = 0; ps.forEach(function(x){ if(slQAdd({q:x.q, a:x.a, src:'doc'})) n++; }); return {found:ps.length, added:n, full:slQFull()}; }
   // Theo lớp
   function slClassList(){ var o = {}; tkbAll().forEach(function(x){ var c = classOf(x.txt); if(c) o[c] = 1; }); Object.keys(classes()).forEach(function(k){ var c = k.replace(/\s+/g, '').toUpperCase(); if(c) o[c] = 1; }); return Object.keys(o).sort(); }
   function slCurGet(){ return loadJ('mimi_sl_cur', 'auto') || 'auto'; }
@@ -3247,7 +3252,7 @@ body.ovon{overflow:hidden}
     if(unk){ if(t.split(/\s+/).length >= 3 && !/^Trò chuyện/.test(tp)){ slUnkAdd(t); SLS.last = {t:t, at:Date.now()}; } return; }
     if(r.act === 'shrug' || r.act === 'think') return;
     slUnkDel(t);
-    if(/\(Theo Wikipedia/.test(r.show || '')) slQAdd({q:t, a:slCut3(r.show), src:'web'});
+    if(/\(Theo Wikipedia/.test(r.show || '') && slWebSeen(t) >= 2) slQAdd({q:t, a:slCut3(r.show), src:'web'});
     if(!SL_NOSTAT.test(tp)) slStat(slClass(), (tp.split(' › ').pop() || '').trim(), t);
     var L = SLS.last;
     if(L && slKey(L.t) !== slKey(t) && Date.now() - L.at <= 120000 && !CTX.pending && r.act === 'explain' && !/^Trò chuyện/.test(tp)){
@@ -15591,6 +15596,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
         e.append(q, s2, inp, bx); uu.append(e); });
       var qu = $$('#slq'), pl = C.slPending(); qu.innerHTML = '';
       if(!pl.length) qu.append(li('Không có câu nào chờ duyệt.'));
+      if(C.slQFull()) qu.append(li('Hàng chờ đã đủ 300 câu. Mimi tạm ngừng ghi câu mới cho đến khi thầy duyệt hoặc bỏ bớt.'));
       pl.forEach(function(x){ var e = document.createElement('li'), q = document.createElement('span'), a = document.createElement('span'), s2 = document.createElement('span'), ed = null;
         q.className = 'sq'; a.className = 'sa'; s2.className = 'src'; q.textContent = x.q; a.textContent = (x.src === 'alias' ? 'Hiểu như câu: ' : '→ ') + x.a; s2.textContent = SRCN[x.src] || x.src;
         var bx = document.createElement('span'); bx.className = 'ub';
@@ -15610,7 +15616,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#slp').onkeydown = function(e){ if(e.key === 'Enter') $$('#slopen').click(); };
     $$('#sllock').onclick = function(){ SLU.open = false; slDraw(); note('#slinfo', 'Đã khóa.'); };
     $$('#slall').onclick = function(){ slTouch(); var n = C.slApproveAll(); note('#slinfo', 'Đã duyệt ' + n + ' câu.'); slDraw(); if(typeof drawKb === 'function') drawKb(); if(typeof choDraw === 'function') choDraw(); };
-    function slRunExt(t){ var r = C.slExtractQueue(t); note('#slextinfo', !r.found ? 'Không tìm thấy câu nào để tách. Mimi tìm các câu dạng "… là …", "… được gọi là …", "Tính chất:", "Công thức:", "Định lí:", "Quy tắc:".' : 'Tìm thấy ' + r.found + ' cặp hỏi – đáp, thêm ' + r.added + ' cặp vào Chờ duyệt' + (r.found > r.added ? ' (' + (r.found - r.added) + ' cặp đã có sẵn)' : '') + '. Câu có công thức thầy nên bấm Sửa xem lại.'); slDraw(); }
+    function slRunExt(t){ var r = C.slExtractQueue(t); if(r.full && r.added < r.found){ note('#slextinfo', 'Hàng chờ đã đủ 300 câu nên Mimi chỉ thêm được ' + r.added + ' cặp. Thầy duyệt hoặc bỏ bớt rồi tách lại nhé.'); slDraw(); return; } note('#slextinfo', !r.found ? 'Không tìm thấy câu nào để tách. Mimi tìm các câu dạng "… là …", "… được gọi là …", "Tính chất:", "Công thức:", "Định lí:", "Quy tắc:".' : 'Tìm thấy ' + r.found + ' cặp hỏi – đáp, thêm ' + r.added + ' cặp vào Chờ duyệt' + (r.found > r.added ? ' (' + (r.found - r.added) + ' cặp đã có sẵn)' : '') + '. Câu có công thức thầy nên bấm Sửa xem lại.'); slDraw(); }
     $$('#slext').onclick = function(){ slTouch(); var t = $$('#sltxt').value; if(!t.trim()){ note('#slextinfo', 'Thầy dán nội dung hoặc chọn file Word trước.'); return; } slRunExt(t); };
     onFile('#slfile', function(t){ if(!SLU.open) return; slTouch(); $$('#sltxt').value = t; slRunExt(t); });
     $$('#slcls').onchange = function(){ slTouch(); C.slCurSet($$('#slcls').value); slDraw(); };
