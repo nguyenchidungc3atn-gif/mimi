@@ -81,16 +81,23 @@ public final class Rem {
     /** Sau khi nhắc xong, đặt lại lời nhắc đó cho tuần sau (Mimi sẽ cập nhật lại khi được mở). */
     static void fired(Context c, String id) {
         try {
-            JSONArray a = new JSONArray(prefs(c).getString("list", "[]"));
+            JSONArray a = new JSONArray(prefs(c).getString("list", "[]")), out = new JSONArray();
             for (int i = 0; i < a.length(); i++) {
                 JSONObject o = a.getJSONObject(i);
                 if (id.equals(o.optString("id"))) {
                     long t = o.optLong("t") + WEEK;
+                    boolean dup = false; // tuần sau đã có lời nhắc này (Mimi đặt sẵn 3 tuần) thì không đặt thêm, tránh nhắc 2–3 lần
+                    for (int j = 0; j < a.length(); j++) {
+                        JSONObject x = a.getJSONObject(j);
+                        if (j != i && Math.abs(x.optLong("t") - t) < 60000 && x.optString("text").equals(o.optString("text"))) dup = true;
+                    }
+                    if (dup) continue;
                     o.put("t", t);
                     at(c, t, o.optString("text"), id);
                 }
+                out.put(o);
             }
-            prefs(c).edit().putString("list", a.toString()).apply();
+            prefs(c).edit().putString("list", out.toString()).apply();
         } catch (Exception ignored) {}
     }
 
