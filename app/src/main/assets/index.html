@@ -92,8 +92,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   background:radial-gradient(120% 90% at 50% 15%,var(--st1),var(--st2)); border:1px solid var(--line);
 }
 .stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y}
-.stage{background:radial-gradient(90% 70% at 50% 38%,#1f4a55 0%,#0f2a33 45%,#07161c 100%);border-color:#0b222a}
-.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 35% at 50% 92%,rgba(79,243,224,.16),transparent 70%)}
+.stage{background:radial-gradient(70% 55% at 22% 25%,rgba(110,60,210,.35),transparent 70%),radial-gradient(60% 50% at 80% 30%,rgba(30,150,220,.28),transparent 70%),radial-gradient(80% 60% at 55% 95%,rgba(46,230,210,.14),transparent 70%),linear-gradient(180deg,#050816 0%,#070d24 55%,#03050f 100%);border-color:#0d1430}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(55% 30% at 50% 93%,rgba(79,243,224,.14),transparent 70%)}
 .stage .chip{z-index:2}
 .chip{
   position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;
@@ -198,7 +198,7 @@ body.ovon{overflow:hidden}
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.15</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.15.1</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -15097,7 +15097,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     var seg = low ? [32, 22] : [64, 44];
     var scene = new THREE.Scene();
-    var cam = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
+    var cam = new THREE.PerspectiveCamera(30, 1, 0.1, 400);
     cam.position.set(0, -0.35, 10); cam.lookAt(0, -0.55, 0);
     // Môi trường phản chiếu tự tạo (không tải ảnh): phòng tối có vài tấm đèn
     try {
@@ -15155,7 +15155,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     var armR = ball(0.22, phys(0xE3EDF0)); armR.position.set(1.2, -1.7, 0.1); body.add(armL, armR);
     // Đế: vòng năng lượng + bóng mềm
     var stex = (function(){ var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-      g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(0.55, 'rgba(0,0,0,0.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+      g.addColorStop(0, 'rgba(0,0,0,0.25)'); g.addColorStop(0.55, 'rgba(0,0,0,0.1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
     var shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), new THREE.MeshBasicMaterial({map:stex, transparent:true, depthWrite:false}));
     shadow.rotation.x = -Math.PI/2; shadow.position.y = -2.78; scene.add(shadow);
     var ringMat = new THREE.MeshBasicMaterial({color:EYE, transparent:true, opacity:0.75, blending:THREE.AdditiveBlending, depthWrite:false});
@@ -15171,10 +15171,65 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     var pmat = new THREE.PointsMaterial({map:gtex, color:0x9ff8ee, size:0.16, transparent:true, opacity:0.0, blending:THREE.AdditiveBlending, depthWrite:false, sizeAttenuation:true});
     var dust = new THREE.Points(pg, pmat); scene.add(dust);
 
+
+    /* ---- Không gian vũ trụ: sao sắc nét nhấp nháy, hành tinh có vành đai, sao băng ---- */
+    var SPACE = new THREE.Group(); scene.add(SPACE);
+    var starMat = new THREE.ShaderMaterial({
+      uniforms:{uT:{value:0}, uDpr:{value:1}, uFade:{value:0}},
+      vertexShader:'attribute float aSize; attribute float aPh; attribute vec3 aCol; uniform float uT; uniform float uDpr; varying float vTw; varying vec3 vCol;' +
+        'void main(){ vCol = aCol; vTw = 0.6 + 0.4 * sin(uT * (0.7 + fract(aPh * 7.13) * 2.3) + aPh * 6.2831); vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = aSize * uDpr * (0.8 + 0.35 * vTw); }',
+      fragmentShader:'uniform float uFade; varying float vTw; varying vec3 vCol;' +
+        'void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d) * 2.0; if(r > 1.0) discard; float core = smoothstep(0.55, 0.0, r); float glow = pow(1.0 - r, 3.0) * 0.6;' +
+        ' float spike = (max(0.0, 1.0 - abs(d.x) * 14.0) * max(0.0, 1.0 - abs(d.y) * 2.2) + max(0.0, 1.0 - abs(d.y) * 14.0) * max(0.0, 1.0 - abs(d.x) * 2.2)) * 0.35;' +
+        ' float a = (core + glow + spike) * vTw * uFade; gl_FragColor = vec4(vCol * (core * 1.2 + glow + spike), a); }',
+      transparent:true, depthWrite:false, blending:THREE.AdditiveBlending});
+    starMat.toneMapped = false;
+    var NS = low ? 380 : 900, sg = new THREE.BufferGeometry(), spos = new Float32Array(NS * 3), ssz = new Float32Array(NS), sph = new Float32Array(NS), scol = new Float32Array(NS * 3);
+    var SC = [[1, 1, 1], [0.75, 0.88, 1], [1, 0.92, 0.78], [0.7, 1, 0.97], [1, 0.8, 0.9]];
+    for(var q=0;q<NS;q++){
+      var u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, rr = 60 + Math.random() * 60, sq = Math.sqrt(1 - u*u);
+      spos[q*3] = rr * sq * Math.cos(th); spos[q*3+1] = rr * u * 0.75; spos[q*3+2] = -Math.abs(rr * sq * Math.sin(th)) - 15;
+      var big = Math.random(); ssz[q] = big > 0.97 ? 6 + Math.random() * 3 : big > 0.85 ? 3 + Math.random() * 1.6 : 1.4 + Math.random() * 1.2;
+      sph[q] = Math.random(); var cc = SC[Math.floor(Math.random() * SC.length)]; scol[q*3] = cc[0]; scol[q*3+1] = cc[1]; scol[q*3+2] = cc[2];
+    }
+    sg.setAttribute('position', new THREE.BufferAttribute(spos, 3)); sg.setAttribute('aSize', new THREE.BufferAttribute(ssz, 1)); sg.setAttribute('aPh', new THREE.BufferAttribute(sph, 1)); sg.setAttribute('aCol', new THREE.BufferAttribute(scol, 3));
+    var stars = new THREE.Points(sg, starMat); stars.frustumCulled = false; SPACE.add(stars);
+    // Tinh vân (vẽ một lần lên canvas, đặt xa phía sau)
+    var neb = (function(){ var c = document.createElement('canvas'); c.width = 1024; c.height = 512; var x = c.getContext('2d');
+      var blob = function(cx, cy, rad, col){ var g = x.createRadialGradient(cx, cy, 0, cx, cy, rad); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 1024, 512); };
+      x.globalCompositeOperation = 'lighter';
+      blob(250, 180, 260, 'rgba(120,70,220,0.55)'); blob(420, 260, 200, 'rgba(40,120,230,0.45)'); blob(760, 150, 240, 'rgba(30,200,200,0.35)');
+      blob(640, 360, 220, 'rgba(220,80,170,0.30)'); blob(130, 380, 160, 'rgba(60,90,220,0.35)'); blob(900, 330, 150, 'rgba(110,60,200,0.35)');
+      var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
+    var nebula = new THREE.Mesh(new THREE.PlaneGeometry(220, 110), new THREE.MeshBasicMaterial({map:neb, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending}));
+    nebula.material.toneMapped = false; nebula.position.set(0, 4, -130); SPACE.add(nebula);
+    // Hành tinh có vành đai
+    var ptex = (function(){ var c = document.createElement('canvas'); c.width = 512; c.height = 256; var x = c.getContext('2d');
+      var bands = ['#f3c58f', '#e3a26b', '#f7dcb4', '#c98657', '#f0c08a', '#e8b27c', '#fbe6c6', '#d08f5e', '#eab585'];
+      for(var y=0;y<256;y+=2){ var b = bands[Math.floor((y / 256) * bands.length + Math.sin(y * 0.11) * 0.6) % bands.length] || bands[0]; x.fillStyle = b; x.fillRect(0, y, 512, 2); }
+      x.globalAlpha = 0.18; for(var k=0;k<40;k++){ x.fillStyle = k % 2 ? '#8a4f2c' : '#fff1d8'; x.beginPath(); x.ellipse(Math.random() * 512, Math.random() * 256, 20 + Math.random() * 60, 2 + Math.random() * 4, 0, 0, Math.PI * 2); x.fill(); }
+      var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; })();
+    var planet = new THREE.Group(); planet.position.set(17, 11.5, -70); planet.scale.setScalar(0.9); SPACE.add(planet);
+    var pball = new THREE.Mesh(new THREE.SphereGeometry(3.4, 64, 48), new THREE.MeshStandardMaterial({map:ptex, roughness:0.9, metalness:0, envMapIntensity:0.15}));
+    pball.rotation.z = 0.35; planet.add(pball);
+    var rtex = (function(){ var c = document.createElement('canvas'); c.width = 512; c.height = 8; var x = c.getContext('2d');
+      for(var i2=0;i2<512;i2++){ var v = i2 / 512, a = (0.25 + 0.75 * Math.abs(Math.sin(v * 37))) * (v < 0.08 || v > 0.96 ? 0 : 1) * (Math.abs(v - 0.55) < 0.03 ? 0.15 : 1); x.fillStyle = 'rgba(240,215,180,' + (a * 0.85).toFixed(3) + ')'; x.fillRect(i2, 0, 1, 8); }
+      var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
+    var rgeo = new THREE.RingGeometry(4.3, 7.6, 128, 1), ruv = rgeo.attributes.uv, rps = rgeo.attributes.position, vv = new THREE.Vector3();
+    for(var i3=0;i3<ruv.count;i3++){ vv.fromBufferAttribute(rps, i3); ruv.setXY(i3, (vv.length() - 4.3) / 3.3, 0.5); }
+    var pring = new THREE.Mesh(rgeo, new THREE.MeshStandardMaterial({map:rtex, transparent:true, side:THREE.DoubleSide, roughness:1, depthWrite:false}));
+    pring.rotation.x = Math.PI / 2 - 0.42; pring.rotation.y = 0.2; planet.add(pring);
+    var plight = new THREE.PointLight(0xfff0dd, 2.2, 120); plight.position.set(-6, 16, -45); SPACE.add(plight);
+    var moon = new THREE.Mesh(new THREE.SphereGeometry(0.7, 40, 28), new THREE.MeshStandardMaterial({color:0x8d98ab, roughness:1, envMapIntensity:0.1})); moon.position.set(-20, 9, -75); SPACE.add(moon);
+    // Sao băng
+    var stex2 = (function(){ var c = document.createElement('canvas'); c.width = 256; c.height = 8; var x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 0);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.85, 'rgba(190,240,255,0.7)'); g.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = g; x.fillRect(0, 3, 256, 2); return new THREE.CanvasTexture(c); })();
+    var meteor = new THREE.Mesh(new THREE.PlaneGeometry(9, 0.12), new THREE.MeshBasicMaterial({map:stex2, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending}));
+    meteor.material.toneMapped = false; SPACE.add(meteor); var MET = {next:3.2, t0:-1, x:0, y:0};
     var resize = function(){
       var w = stage.clientWidth, hh = stage.clientHeight; if(!w || !hh) return;
       renderer.setPixelRatio(saver ? 1 : Math.min(window.devicePixelRatio || 1, 2.5));
-      renderer.setSize(w, hh, false); cam.aspect = w/hh;
+      renderer.setSize(w, hh, false); cam.aspect = w/hh; starMat.uniforms.uDpr.value = renderer.getPixelRatio();
       var fit = Math.max(0, 0.62 - cam.aspect) * 9; cam.position.z = 10 + fit; cam.updateProjectionMatrix();
     };
     if(window.ResizeObserver){ new ResizeObserver(resize).observe(stage); } else { window.addEventListener('resize', resize); }
@@ -15237,6 +15292,14 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       for(var q=0;q<NP;q++){ pa[q*3+1] += pv[q] * sp * rm * (t < 1.6 ? 3 : 1); if(pa[q*3+1] > 2.9){ pa[q*3+1] = -2.8; pa[q*3] = (Math.random() - 0.5) * 7; } }
       pg.attributes.position.needsUpdate = true; pmat.opacity = 0.75 * clamp01((t - 0.9) / 0.6); pmat.size = 0.14 + Math.sin(t*2)*0.02;
       if(!waved && t > INTRO - 0.9 && rm === 1){ waved = true; if(!G) window.__mimiAct('wave'); }
+      // Vũ trụ chuyển động chậm
+      starMat.uniforms.uT.value = t; starMat.uniforms.uFade.value = clamp01(t / 0.9);
+      nebula.material.opacity = 0.9 * clamp01(t / 1.2);
+      SPACE.rotation.y = Math.sin(t * 0.05) * 0.06 + K.lookX * 0.025; SPACE.rotation.x = K.lookY * 0.015;
+      pball.rotation.y = t * 0.06; planet.position.y = 11.5 + Math.sin(t * 0.2) * 0.3; moon.position.x = -20 + Math.sin(t * 0.07) * 1.5;
+      if(t > MET.next && MET.t0 < 0 && rm === 1){ MET.t0 = t; MET.x = 4 + Math.random() * 14; MET.y = 6 + Math.random() * 8; meteor.rotation.z = -0.55 - Math.random() * 0.25; }
+      if(MET.t0 >= 0){ var mt = (t - MET.t0) / 0.9; if(mt > 1){ MET.t0 = -1; MET.next = t + 6 + Math.random() * 9; meteor.material.opacity = 0; }
+        else { meteor.position.set(MET.x - mt * 26 * Math.cos(-meteor.rotation.z), MET.y - mt * 26 * Math.sin(-meteor.rotation.z), -35); meteor.material.opacity = Math.sin(mt * Math.PI); } }
       renderer.render(scene, cam);
     };
     var loop3 = function(ts){
