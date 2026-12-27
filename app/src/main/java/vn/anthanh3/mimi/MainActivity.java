@@ -51,6 +51,31 @@ public class MainActivity extends Activity {
     private static final int REQ_CAM = 9;
     private static final int REQ_NOTI = 10;
     static volatile boolean visible = false;
+    static volatile MainActivity me = null;
+    private static String pendingNhac = null;
+    private boolean pageReady = false;
+
+    /** Mimi đang mở thì báo cho trang hiện màn hình nhắc ngay (dự phòng khi trang không tự thấy). */
+    static void nhacNow(String text, String id, boolean quiet) {
+        MainActivity a = me; if (a == null) return;
+        try { pendingNhac = new JSONObject().put("text", text).put("id", id == null ? "" : id).put("quiet", quiet).toString(); } catch (Exception e) { return; }
+        a.runOnUiThread(() -> a.js("window.__mimiNhacAndroid&&window.__mimiNhacAndroid()"));
+    }
+
+    private void handleNhac(Intent i) {
+        if (i == null || i.getStringExtra("nhac") == null) return;
+        String text = i.getStringExtra("nhac"), id = i.getStringExtra("nid");
+        try { pendingNhac = new JSONObject().put("text", text).put("id", id == null ? "" : id).put("quiet", i.getBooleanExtra("quiet", false)).toString(); } catch (Exception ignored) {}
+        i.removeExtra("nhac");
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
+        else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null && id != null) nm.cancel(id.hashCode());
+        if (pageReady) js("window.__mimiNhacAndroid&&window.__mimiNhacAndroid()");
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleNhac(i); }
     private PermissionRequest camReq;
     private WebView printView;
     private static final int REQ_FILE = 8;
@@ -72,7 +97,10 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(true);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView v, String url) { pageReady = true; }
+        });
+        me = this;
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(final PermissionRequest req) {
@@ -115,6 +143,7 @@ public class MainActivity extends Activity {
         });
 
         web.loadUrl("file:///android_asset/index.html");
+        handleNhac(getIntent());
         if (!hasMic()) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
     }
 
@@ -309,6 +338,29 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void setReminders(String json) { Rem.setAll(MainActivity.this, json); }
+        @JavascriptInterface public String takeNhac() { String s = pendingNhac; pendingNhac = null; return s == null ? "" : s; }
+        @JavascriptInterface public void ackNhac(String id) {
+            runOnUiThread(() -> {
+                android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                if (nm != null && id != null) nm.cancel(id.hashCode());
+                if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(false); setTurnScreenOn(false); }
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+            });
+        }
+        @JavascriptInterface public boolean overlayOk() { return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(MainActivity.this); }
+        @JavascriptInterface public void openOverlay() { openSet(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, true); }
+        @JavascriptInterface public boolean fsOk() {
+            if (Build.VERSION.SDK_INT < 34) return true;
+            android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            return nm != null && nm.canUseFullScreenIntent();
+        }
+        @JavascriptInterface public void openFs() { if (Build.VERSION.SDK_INT >= 34) openSet(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, true); else openSet(Settings.ACTION_APP_NOTIFICATION_SETTINGS, false); }
+        @JavascriptInterface public boolean batteryOk() {
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            return Build.VERSION.SDK_INT < 23 || (pm != null && pm.isIgnoringBatteryOptimizations(getPackageName()));
+        }
+        @JavascriptInterface public void openBattery() { openSet(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, true); }
+        @JavascriptInterface public void openAppInfo() { openSet(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, true); }
         @JavascriptInterface public boolean exactOk() { return Rem.exactOk(MainActivity.this); }
         @JavascriptInterface public void openExact() {
             runOnUiThread(() -> {
@@ -347,6 +399,18 @@ public class MainActivity extends Activity {
                 return f.getAbsolutePath();
             } catch (Exception e) { return ""; }
         }
+        private void openSet(String action, boolean pkg) {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(action);
+                    if (pkg) i.setData(Uri.parse("package:" + getPackageName()));
+                    else i.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    startActivity(i);
+                } catch (Exception e) {
+                    try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) {}
+                }
+            });
+        }
         @JavascriptInterface public void stopSpeak() {
             if (tts != null) tts.stop();
         }
@@ -362,6 +426,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (me == this) me = null;
         if (sr != null) { sr.destroy(); sr = null; }
         if (tts != null) { tts.shutdown(); tts = null; }
         if (web != null) { web.destroy(); web = null; }
