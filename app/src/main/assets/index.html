@@ -205,12 +205,16 @@ body.ovon{overflow:hidden}
 .tdl li{display:flex;flex-direction:column;gap:6px}.tdl li .tt{font-weight:600;overflow-wrap:anywhere}.tdl li.ov .tw{color:#c62828;font-weight:600}.tdl li.dn{opacity:.55}.tdl li .ub{display:flex;flex-wrap:wrap;gap:6px}
 .tdl li button,#tdpermlist button{border:0;background:var(--st1);border-radius:999px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer;min-height:36px}
 #tdpermlist li{display:flex;justify-content:space-between;align-items:center;gap:8px}
+body.big{font-size:118%}body.big .chat li,body.big .today{font-size:1.15rem}body.big .mic{width:84px;height:84px;flex:0 0 84px}body.big .row{gap:6px}body.big #txt{min-width:0;flex:1 1 auto}body.big .mic svg{width:44px;height:44px}body.big .quick button,body.big .btn{font-size:1.08rem;min-height:50px}
+body.big #txt{font-size:1.1rem;min-height:52px}
+.bfbadge{display:inline-block;background:#fff3c4;color:#7a5b00;border-radius:999px;padding:2px 8px;margin:2px 4px 0 0;font-size:.8rem}
+#obox .rowb{justify-content:center;flex-wrap:wrap}
 </style>
 </head>
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.16</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.17</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -221,6 +225,11 @@ body.ovon{overflow:hidden}
   </div>
 
   <div class="today" id="today" hidden></div>
+  <div class="nhacbox" id="obox" hidden role="dialog"><div class="nhaccard">
+    <div id="ob1"><div class="nhacico">👋</div><div class="nhact">Chào bạn! Mình là Mimi.</div><div class="nhacsub">Bạn tên là gì?</div><input type="text" id="obname" placeholder="Ví dụ: Dũng" style="font:inherit;min-height:44px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-bottom:10px"><div class="rowb"><button class="btn" id="obn1" type="button">Tiếp</button><button class="btn ghost obskip" type="button">Bỏ qua</button></div></div>
+    <div id="ob2" hidden><div class="nhacico">🧑‍🏫</div><div class="nhact">Bạn là thầy cô hay học sinh?</div><div class="rowb"><button class="btn" id="obthay" type="button">Thầy</button><button class="btn" id="obco" type="button">Cô</button><button class="btn" id="obhs" type="button">Học sinh</button></div><div class="rowb"><button class="btn ghost obskip" type="button">Bỏ qua</button></div></div>
+    <div id="ob3" hidden><div class="nhacico">🔔</div><div class="nhact">Cho Mimi nghe và nhắc việc</div><div class="nhacsub">Bấm từng nút để cho phép. Có thể làm sau trong Tùy chọn.</div><div class="rowb" id="obperm"></div><div class="rowb"><button class="btn" id="obdone" type="button">Xong</button></div></div>
+  </div></div>
   <div class="nhacbox" id="nhacbox" hidden role="alertdialog" aria-live="assertive"><div class="nhaccard"><div class="nhacico">⏰</div><div class="nhact" id="nhact"></div><div class="nhacsub" id="nhacsub"></div><div class="rowb"><button class="btn" id="nhacok" type="button">Đã biết</button><button class="btn ghost" id="nhacsn" type="button">Nhắc lại sau 5 phút</button></div></div></div>
   <p id="status" class="status" role="status" hidden></p>
   <div class="quick" id="quick" aria-label="Câu nói thử"></div>
@@ -248,6 +257,7 @@ body.ovon{overflow:hidden}
           <button type="button" class="tab" data-p="p-um">Menu của thầy</button>
           <button type="button" class="tab" data-p="p-sl">Mimi tự học</button>
           <button type="button" class="tab" data-p="p-td">Việc cần làm</button>
+          <button type="button" class="tab" data-p="p-bf">Bạn của Mimi</button>
           <button type="button" class="tab" data-p="p-bk">Sao lưu</button>
         </div>
         <section class="pane" id="p-kb">
@@ -327,6 +337,10 @@ body.ovon{overflow:hidden}
             <p class="live">Sửa cách bấm phím, xác nhận đã bấm thử trên máy: mở một bài, bấm "Gợi ý bấm phím".</p>
           </details>
         </section>
+        <section class="pane" id="p-bf" hidden>
+          <p class="live">Những bạn đã giới thiệu tên với Mimi. Mimi nhớ lớp, sở thích và huy hiệu của từng bạn (chỉ lưu trong máy này).</p>
+          <ul class="mini tdl" id="bflist"></ul>
+        </section>
         <section class="pane" id="p-td" hidden>
           <p class="live">Nói với Mimi: "Mimi nhắc việc họp tổ lúc 14 giờ thứ năm", "hôm nay có việc gì", "xong việc họp tổ", "dời họp tổ sang 15 giờ". Mimi nhắc trước 30 phút và trước 5 phút.</p>
           <div class="tdform">
@@ -385,7 +399,7 @@ body.ovon{overflow:hidden}
         </section>
         <section class="pane" id="p-bk" hidden>
           <p class="live">Lưu toàn bộ câu đã dạy, ngân hàng câu hỏi, danh sách lớp và thời khóa biểu ra một file, để chép sang máy khác.</p>
-          <div class="rowb"><button class="btn" id="bkout" type="button">Sao lưu ra file</button>
+          <div class="rowb"><button class="btn" id="bkout" type="button">Sao lưu ra file</button><button class="btn ghost" id="gtsend" type="button">Chuyển sang máy khác</button><label class="btn ghost file">Nhận dữ liệu<input type="file" id="gtrecv" accept="*/*"></label>
             <label class="btn ghost file">Khôi phục từ file<input type="file" id="bkin" accept="*/*"></label></div>
           <p class="live" id="bkinfo"></p>
           <p class="live" id="outinfo"></p>
@@ -412,6 +426,10 @@ body.ovon{overflow:hidden}
         <label class="f">Tôi nói bằng <select id="lang"></select><span id="detected"></span></label>
         <label class="f">Nơi xem thời tiết <input type="text" id="city" placeholder="Cù Lao Dung" style="flex:1;min-width:0"></label>
         <label class="chk"><input type="checkbox" id="saver"> Chế độ máy yếu</label>
+        <label class="chk"><input type="checkbox" id="gtbig"> Chữ to, nút micro to (dễ nhìn)</label>
+        <label class="chk"><input type="checkbox" id="gtit"> Mimi trò chuyện ít (chỉ trả lời, không hỏi thêm, không chen chuyện vui)</label>
+        <div class="rowb"><button class="btn ghost" id="gtmode" type="button">Chuyển sang chế độ học sinh</button></div>
+        <p class="live" id="gtmodeinfo"></p>
         <button class="btn ghost" id="testv" type="button">Nghe thử giọng</button>
         <label class="chk"><input type="checkbox" id="forcerobot"> Luôn dùng tiếng robot (bíp)</label>
         <p class="live" id="vinfo"></p>
@@ -2759,7 +2777,7 @@ body.ovon{overflow:hidden}
     return say(lbl + ' thầy có ' + l.length + ' tiết: ' + l.map(function(x){ return tietName(x.p) + ' lớp ' + classOf(x.txt); }).join('; ') + '.', null, 'explain', ['Tiết sau dạy gì?']);
   }
 
-  root.MimiClass = {tdTok:tdTok, tkbVoice:tkbVoice, tdBells:tdBells, tdWhen:tdWhen, tdTitle:tdTitle, tdAll:tdAll, tdAdd:tdAdd, tdDone:tdDone, tdDel:tdDel, tdMove:tdMove, tdUpdate:tdUpdate, tdSnooze:tdSnooze, tdList:tdList, tdOn:tdOn, tdOcc:tdOcc, tdOverdue:tdOverdue, tdFmt:tdFmt, todoPlan:todoPlan, todoDue:todoDue, inLesson:inLesson, briefDue:briefDue, brief:brief, todayBox:todayBox, slQFull:slQFull, slAliasMap:slAliasMap, slUnkList:slUnkList, slUnkDel:slUnkDel, slUnkTeach:slUnkTeach, slPending:slPending, slApprove:slApprove, slDrop:slDrop, slApproveAll:slApproveAll, slExtract:slExtract, slExtractQueue:slExtractQueue, slClassList:slClassList, slCurGet:slCurGet, slCurSet:slCurSet, slClass:slClass, slNowClass:slNowClass, slStats:slStats, slTop:slTop, slTopQ:slTopQ, slNewTerm:slNewTerm, slQAdd:slQAdd, slQ:slQ, readFile:readFile, kbAll:kbAll, kbAdd:kbAdd, kbSave:kbSave, kbParse:kbParse, bankAll:bankAll, bankParse:bankParse, saveBank:function(l){ return saveJ('mimi_bank', l); },
+  root.MimiClass = {loadJ:loadJ, saveJ:saveJ, gtMode:gtMode, gtSetMode:gtSetMode, gtTalk:gtTalk, gtPeople:gtPeople, gtSavePeople:gtSavePeople, gtCur:gtCur, gtEmo:gtEmo, gtIntro:gtIntro, gtScore:gtScore, gtResumeAsk:gtResumeAsk, gtMerge:gtMerge, gtState:function(){ return GT; }, tdTok:tdTok, tkbVoice:tkbVoice, tdBells:tdBells, tdWhen:tdWhen, tdTitle:tdTitle, tdAll:tdAll, tdAdd:tdAdd, tdDone:tdDone, tdDel:tdDel, tdMove:tdMove, tdUpdate:tdUpdate, tdSnooze:tdSnooze, tdList:tdList, tdOn:tdOn, tdOcc:tdOcc, tdOverdue:tdOverdue, tdFmt:tdFmt, todoPlan:todoPlan, todoDue:todoDue, inLesson:inLesson, briefDue:briefDue, brief:brief, todayBox:todayBox, slQFull:slQFull, slAliasMap:slAliasMap, slUnkList:slUnkList, slUnkDel:slUnkDel, slUnkTeach:slUnkTeach, slPending:slPending, slApprove:slApprove, slDrop:slDrop, slApproveAll:slApproveAll, slExtract:slExtract, slExtractQueue:slExtractQueue, slClassList:slClassList, slCurGet:slCurGet, slCurSet:slCurSet, slClass:slClass, slNowClass:slNowClass, slStats:slStats, slTop:slTop, slTopQ:slTopQ, slNewTerm:slNewTerm, slQAdd:slQAdd, slQ:slQ, readFile:readFile, kbAll:kbAll, kbAdd:kbAdd, kbSave:kbSave, kbParse:kbParse, bankAll:bankAll, bankParse:bankParse, saveBank:function(l){ return saveJ('mimi_bank', l); },
     classes:classes, saveClasses:function(o){ return saveJ('mimi_classes', o); }, parseNames:parseNames, setCur:function(k){ store('mimi_curclass', k); }, curClass:curClass,
     tkbAll:tkbAll, parseTkb:parseTkb, saveTkb:function(l){ return saveJ('mimi_tkb', l); }, parseBells:parseBells, saveBells:function(b){ return saveJ('mimi_bells', b); }, bells:bells, bellAlert:bellAlert,
     backup:function(){ return JSON.stringify({kb:kbAll(), bank:bankAll(), classes:classes(), tkb:tkbAll(), bells:bells(), name:store('mimi_user') || ''}); },
@@ -2773,7 +2791,7 @@ body.ovon{overflow:hidden}
       umAll:umAll, umPut:umPut, umDel:umDel, umExport:umExport, umImport:umImport, pinHas:pinHas, pinSet:pinSet, pinCheck:pinCheck,
       remindDue:remindDue, remindPlan:remindPlan, nextLesson:nextLesson, sessionAns:sessionAns};
     for(var k in E) root.MimiClass[k] = E[k];
-    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin', 'mimi_kb_cho', 'mimi_dialect', 'mimi_sl_unknown', 'mimi_sl_queue', 'mimi_sl_class', 'mimi_sl_cur', 'mimi_sl_alias', 'mimi_sl_web', 'mimi_todo', 'mimi_brief'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
+    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin', 'mimi_kb_cho', 'mimi_dialect', 'mimi_sl_unknown', 'mimi_sl_queue', 'mimi_sl_class', 'mimi_sl_cur', 'mimi_sl_alias', 'mimi_sl_web', 'mimi_todo', 'mimi_brief', 'mimi_people', 'mimi_mode', 'mimi_onboard', 'mimi_talk', 'mimi_big'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
     root.MimiClass.backup = function(){ var o = JSON.parse(b0()); EXTK.forEach(function(k){ o[k] = loadJ(k, null); }); return JSON.stringify(o); };
     root.MimiClass.restore = function(t){ var ok = r0(t), o = JSON.parse(t); EXTK.forEach(function(k){ if(o[k] != null) saveJ(k, o[k]); }); return ok; };
   })();
@@ -3090,7 +3108,7 @@ body.ovon{overflow:hidden}
   var KNOWISH = {know:1, wiki:1, formula:1, grade:1, langinfo:1, country:1, dict:1, deriv:1, antider:1, integral:1, solve:1, system2:1, ineq:1, stats:1, shape:1};
   function friendly(r, tp){
     if(!r || !r.parts || !r.parts.length || !KNOWISH[tp.id] || r.act === 'shrug') return r;
-    if(Math.random() < 0.4){ var q = rnd(ASKMORE); if(CTX.name) q = CTX.name + ' ơi, ' + q.charAt(0).toLowerCase() + q.slice(1);
+    var q = gtAskTurn(); if(q){ if(/điều thú vị/.test(q)){ CTX.pending = {type:'offer', q:'Điều thú vị'}; r.follow = ['Có', 'Không']; } else if(/đố một câu/.test(q)){ CTX.pending = {type:'offer', q:'Đố vui'}; r.follow = ['Có', 'Không']; }
       r.parts = r.parts.concat([{text:q, lang:'vi'}]); r.show = r.show + '\n' + q; }
     return r;
   }
@@ -3491,7 +3509,7 @@ body.ovon{overflow:hidden}
     return tdAskConfirm({title:x.title, at:x.when.at.getTime(), rep:x.when.rep, imp:x.imp, offs:tdOffs(x.pre)});
   }
   function tdPending(raw){
-    var P0 = CTX.pending; if(!P0 || !/^(tkbv|tkbc|todo|todoTime|todoTitle|tkbgio)$/.test(P0.type)) return null;
+    var P0 = CTX.pending; if(!P0 || !/^(tkbv|tkbc|todo|todoTime|todoTitle|tkbgio)$/.test(P0.type) || gtMode() === 'student') return null;
     var n = tdClean(raw);
     if(P0.type === 'todo'){
       CTX.pending = null;
@@ -3541,6 +3559,7 @@ body.ovon{overflow:hidden}
   }
   function tdTopic(c){ // các lệnh mới, trả về say() hoặc null
     var n = tdClean(c.t), raw = c.t;
+    if(gtMode() === 'student'){ if(/\b(viec gi|viec can lam|nhac viec|them viec|xong viec|xoa viec|doi viec|luu thoi khoa bieu|nap thoi khoa bieu|them tiet|xoa tiet)\b/.test(n)) return say('Phần này chỉ dùng ở chế độ thầy cô nhé.', null, 'nod'); return null; }
     if(/^(luu|nap|nhap|doc|cap nhat|ghi|them|soan|dat) (lai )?(thoi khoa bieu|tkb|lich day)\b/.test(n) && !/\btiet \S+/.test(tdTok(raw).s)){
       CTX.pending = {type:'tkbv', acc:{}, stage:'listen', last:null};
       return say('Thầy đọc từng thứ nhé, ví dụ: "thứ hai, tiết một Toán chín a năm, tiết hai mười a bốn". Thiếu tên môn thì Mimi hiểu là Toán. Đọc xong thầy nói "xong".', null, 'nod', ['Xong', 'Hủy']);
@@ -3582,6 +3601,261 @@ body.ovon{overflow:hidden}
     return null;
   }
 
+
+  /* ======================= Đợt 2: giao tiếp cuốn hút (không dùng AI) ======================= */
+  var GT = {cur:null, at:0, recent:{}, elig:0, chat:null, anon:{streak:0, wstreak:0, fast:0, right:0}, qAt:0};
+  function gtMode(){ var m = loadJ('mimi_mode', null); return m === 'student' ? 'student' : 'teacher'; }
+  function gtSetMode(m){ saveJ('mimi_mode', m === 'student' ? 'student' : 'teacher'); }
+  function gtTalk(){ return loadJ('mimi_talk', 'nhieu') === 'it' ? 'it' : 'nhieu'; }
+  function gtPeople(){ var o = loadJ('mimi_people', null); return o && Array.isArray(o.list) ? o : {list:[]}; }
+  function gtSavePeople(o){ saveJ('mimi_people', o); }
+  function gtCur(){
+    if(!GT.cur) return null; if(Date.now() - GT.at > 30 * 60000){ GT.cur = null; CTX.name = ''; return null; }
+    return gtPeople().list.filter(function(x){ return x.id === GT.cur; })[0] || null;
+  }
+  function gtUpd(fn){ var o = gtPeople(), x = o.list.filter(function(y){ return y.id === GT.cur; })[0]; if(!x) return null; fn(x); gtSavePeople(o); return x; }
+  // Xưng hô
+  function gtWho(){ var p = gtCur(); if(p && (p.role === 'thay' || p.role === 'co')) return {g:p.role === 'thay' ? 'thầy' : 'cô', x:'em', n:p.name, full:(p.role === 'thay' ? 'thầy ' : 'cô ') + p.name}; return {g:p ? p.name : 'bạn', x:'mình', n:p ? p.name : '', full:p ? p.name : 'bạn'}; }
+  function gtFill(t){ var w = gtWho(); return String(t).replace(/\{G\}/g, w.g.charAt(0).toUpperCase() + w.g.slice(1)).replace(/\{g\}/g, w.g).replace(/\{x\}/g, w.x).replace(/\{X\}/g, w.x.charAt(0).toUpperCase() + w.x.slice(1)).replace(/\{N\}/g, w.full); }
+  // Chọn câu không trùng các câu vừa nói
+  function gtPick(key, arr){
+    var rc = GT.recent[key] = GT.recent[key] || [], keep = Math.min(arr.length - 1, 4), cand = arr.map(function(_, i){ return i; }).filter(function(i){ return rc.indexOf(i) < 0; });
+    var i = cand[Math.floor(Math.random() * cand.length)]; rc.push(i); while(rc.length > keep) rc.shift(); return gtFill(arr[i]);
+  }
+  function gtSay(text, act, follow){ text = String(text).trim(); text = text.charAt(0).toUpperCase() + text.slice(1); var r = say(text, null, act || 'nod', follow); r.topic = 'Trò chuyện'; return r; }
+  var GT_STOP = /^(hoc|sinh|giao|vien|ai|gi|nguoi|robot|ban|mimi|con|nguoi|day|la|toi|em|minh|thay|co|lop|hs|khong|chua|vay|nao|dau|o|o dau|that|that su|buon|vui|met|chan|lo|doi|khat|gian|dang|rat|hoi|cung|se|bi)$/;
+  function gtCap(w){ return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }
+  // "em là Nam lớp 9A5", "mình tên Lan", "đây là thầy Dũng", "tôi là cô Hương"
+  function gtIntro(raw){
+    if(/\?/.test(raw)) return null;
+    var tk = tdTok(raw), F = tk.F, R = tk.R, s0 = tk.s, i = 0;
+    if(F[i] === 'mimi' || F[i] === 'chao'){ i++; if(F[i] === 'mimi' || F[i] === 'oi') i++; }
+    var sub = F.slice(i).join(' '), m = /^(?:(?:em|minh|toi|to|con|tui) (?:la|ten la|ten)|day la|ten (?:em|minh|toi) la) /.exec(sub); if(!m) return null;
+    var w = sub.slice(m[0].length).split(' '), off = i + m[0].split(' ').length - 1, role = '';
+    if(w[0] === 'thay' || w[0] === 'co'){ role = w[0]; w.shift(); off++; }
+    var names = [], j = 0;
+    while(j < w.length && j < 3 && !/^(lop|hoc|o|a|nhe|nha|day|ne|nhe)$/.test(w[j]) && !/^\d/.test(w[j])){ if(GT_STOP.test(w[j]) && !role) return null; names.push(R[off + j]); j++; }
+    if(!names.length) return null;
+    var rest = w.slice(j).join(' ').replace(/^(?:hoc |o )?/, ''), cl = tdClass(rest.replace(/^lop /, '')), cls = cl ? cl.c : null;
+    if(rest && !cl && !/^(a|nhe|nha|day|ne)?$/.test(rest)) return null;
+    return {name:names.map(gtCap).join(' '), role:role, cls:cls};
+  }
+  function gtUse(p){ GT.cur = p.id; GT.at = Date.now(); CTX.name = (p.role === 'thay' ? 'thầy ' : p.role === 'co' ? 'cô ' : '') + p.name; }
+  function gtMeet(x){
+    var o = gtPeople(), same = o.list.filter(function(p){ return slKey(p.name) === slKey(x.name) && (p.role || 'hs') === (x.role || 'hs'); }), p = null;
+    if(x.cls) p = same.filter(function(q){ return q.cls === x.cls; })[0] || null;
+    else if(same.length === 1) p = same[0];
+    else if(same.length > 1){ CTX.pending = {type:'gtcls', name:x.name, role:x.role}; return gtSay(x.name + ' lớp mấy vậy? Mimi biết ' + same.length + ' bạn tên ' + x.name + ' đó: ' + same.map(function(q){ return 'lớp ' + (q.cls || 'chưa rõ'); }).join(', ') + '.', 'think'); }
+    var isNew = !p;
+    if(!p){ p = {id:'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e3), name:x.name, role:x.role || 'hs', cls:x.cls || null, likes:[], badges:[], right:0, streak:0, wstreak:0, fast:0, first:Date.now(), last:0}; o.list.push(p); }
+    var prev = p.last; p.last = Date.now(); gtSavePeople(o); gtUse(p);
+    if(x.role) store('mimi_user', x.name);
+    var a;
+    if(isNew){
+      a = gtPick('intro', ['Rất vui được làm quen với {N}!', 'Chào {N}! Mimi nhớ {g} rồi nhé.', 'A, {N}! Từ giờ Mimi sẽ nhớ {g}.', 'Mimi chào {N}! Làm quen với {g} vui ghê.', 'Xin chào {N}! Mimi rất vui được gặp {g}.']);
+      if(p.cls) a += ' Lớp ' + p.cls + ' của ' + (x.role ? 'thầy cô' : '{g}') + ' chắc vui lắm.';
+      if(!x.role && gtTalk() === 'nhieu'){ a += gtPick('askLike', [' {G} thích làm gì nhất?', ' Lúc rảnh {g} hay làm gì?', ' {G} thích môn học nào nhất?']); CTX.pending = {type:'gtlike'}; }
+      return gtSay(gtFill(a), 'wave');
+    }
+    a = gtPick('back', ['Chào {N}! Gặp lại {g} vui quá.', 'A, {N} đây rồi!', '{N} quay lại rồi! Mimi nhớ {g} lắm.', 'Mimi chào {N}!']);
+    var lk = (p.likes || [])[p.likes ? p.likes.length - 1 : 0];
+    if(lk && gtTalk() === 'nhieu') a += ' ' + gtPick('recall', ['Hôm trước {g} kể ' + lk + ', dạo này sao rồi?', 'Mimi còn nhớ {g} ' + lk + ' đó. Dạo này còn vậy không?', 'Lần trước {g} nói ' + lk + ', Mimi vẫn nhớ nha!']);
+    return gtSay(gtFill(a), 'wave');
+  }
+  // Sở thích, ước mơ
+  function gtLikeParse(raw){
+    if(/\?/.test(raw)) return null; var tk = tdTok(raw), s0 = tk.s, R = tk.R, F = tk.F, m;
+    if(/ (khong|ko|chua)$/.test(s0) && !/ (thich|ghet) /.test(s0.slice(0, -6) + ' ')) return null;
+    var pats = [[/^(?:em|minh|toi|to|con) (?:rat |cung |rat la |that su )?(khong thich|ghet|so) /, 'neg'], [/^(?:em|minh|toi|to|con) (?:rat |cung |rat la |hay |thuong |that su )?(thich|me|ghien|hay choi|hay xem|hay nghe|dang hoc|muon) /, 'pos'], [/^(?:uoc mo cua (?:em|minh|toi)|lon len (?:em|minh|toi)(?: muon)?|em uoc mo|minh uoc mo|uoc mo la) (?:la )?/, 'dream']];
+    for(var i=0;i<pats.length;i++){ if((m = pats[i][0].exec(s0))){ var nw = m[0].trim().split(' ').length, v = R.slice(nw).join(' ').replace(/[.!,]+$/, '').replace(/\s+(lắm|nhất|lam|nhat|a|ạ|nhé|nha)$/i, '').trim(); if(!v || v.split(' ').length > 8) return null;
+      var verb = pats[i][1] === 'dream' ? 'mơ ước ' : pats[i][1] === 'neg' ? (m[1] === 'so' ? 'sợ ' : m[1] === 'ghet' ? 'không thích ' : 'không thích ') : ({thich:'thích ', me:'mê ', ghien:'ghiền ', 'hay choi':'hay chơi ', 'hay xem':'hay xem ', 'hay nghe':'hay nghe ', 'dang hoc':'đang học ', muon:'muốn '}[m[1]] || 'thích ');
+      return {txt:verb + v, v:v, kind:pats[i][1]}; } }
+    return null;
+  }
+  function gtLike(x){
+    var p = gtCur();
+    if(p) gtUpd(function(q){ q.likes = (q.likes || []).filter(function(l){ return slKey(l) !== slKey(x.txt); }); q.likes.push(x.txt); while(q.likes.length > 5) q.likes.shift(); });
+    var a = x.kind === 'dream' ? gtPick('dream', ['Ước mơ đẹp quá! Mimi tin {g} sẽ làm được nếu cố gắng mỗi ngày.', 'Wow, ' + x.v + '! Mimi ủng hộ {g} hết mình.', 'Ước mơ ' + x.v + ' tuyệt lắm! Học thật giỏi để thực hiện nhé.', 'Mimi sẽ nhớ ước mơ này của {g}. Cố lên nha!'])
+      : x.kind === 'neg' ? gtPick('neg', ['Mimi hiểu rồi, ai cũng có thứ mình không thích mà.', 'Vậy à? Mimi ghi nhớ nhé.', 'Không sao, mỗi người một sở thích mà.', 'Mimi nhớ rồi, lần sau Mimi sẽ để ý.'])
+      : gtPick('pos', [x.v + ' hay đó! Mimi cũng thấy thú vị.', 'Ồ, ' + x.v + '! Mimi nhớ rồi nhé.', 'Tuyệt! {G} ' + x.txt + ' giống nhiều bạn lắm.', 'Nghe vui ghê! {G} ' + x.txt + ' lâu chưa?']);
+    if(!p && gtTalk() === 'nhieu') a += gtFill(' Bạn tên gì để Mimi nhớ nhé?');
+    return gtSay(a, x.kind === 'neg' ? 'nod' : 'celebrate');
+  }
+  // Cảm xúc
+  var EMO = [
+    ['vui', /(vui quá|vui lắm|vui ghê|vui thật|rất vui|hạnh phúc|sung sướng|phấn khởi|háo hức|^(?:em|mình|tôi|tớ|con) vui)/, /(vui qua|vui lam|vui ghe|vui that|rat vui|hanh phuc|sung suong|phan khoi|hao huc|^(?:em|minh|toi|to|con) vui)/],
+    ['buon', /(buồn(?! ngủ)|muốn khóc|tủi thân|cô đơn|thất vọng|khóc)/, /(\bbuon\b(?! ngu)|muon khoc|tui than|co don|that vong)/],
+    ['met', /(mệt|đuối sức|kiệt sức|buồn ngủ|uể oải|đuối quá)/, /(\bmet\b|duoi suc|kiet suc|buon ngu|ue oai)/],
+    ['chan', /(chán|nhàm|tẻ nhạt)/, /(\bchan qua\b|\bchan lam\b|\bchan that\b|\bnham chan\b|\bte nhat\b|\bchan\b$)/],
+    ['lo', /(lo lắng|lo quá|lo lắm|sợ|hồi hộp|run quá|căng thẳng|áp lực|bất an)/, /(lo lang|lo qua|lo lam|\bso qua\b|hoi hop|run qua|cang thang|ap luc|bat an)/],
+    ['gian', /(giận|tức quá|tức lắm|bực|cáu|điên quá|ức chế)/, /(\bgian\b|tuc qua|tuc lam|\bbuc\b|\bcau\b|uc che)/]
+  ];
+  function gtEmo(raw){
+    var R0 = String(raw || '').toLowerCase().normalize('NFC').replace(/[.!,]+/g, ' ').replace(/\s+/g, ' ').trim(), fo = tdFold(R0), dia = R0 !== fo;
+    if(/\?|\b(tai sao|vi sao|la gi|nghia la|the nao la|cach nao)\b/.test(fo) || fo.split(' ').length > 14) return null;
+    if(/\b(nguoi ta|ban ay|ban do|ho|anh ay|chi ay|con meo|con cho|nhan vat)\b/.test(fo) && !/\b(em|minh|toi|to|con)\b/.test(fo)) return null;
+    for(var i=0;i<EMO.length;i++){
+      var re = dia ? EMO[i][1] : EMO[i][2], m = re.exec(dia ? R0 : fo); if(!m) continue;
+      var before = (dia ? R0 : fo).slice(0, m.index).trim().split(' ').slice(-2).join(' '), bf = tdFold(before);
+      if(/\b(khong|chang|het|do|bot|khong con|chua|dau co)$/.test(bf) || /^(khong|chang)\b/.test(fo) && /\bdau\b/.test(fo)) return {e:'ok', of:EMO[i][0]};
+      var lv = /\b(lam|qua troi|cuc ki|cuc ky|rat|vo cung|muon khoc|khoc|qua di|kinh khung|chet mat)\b/.test(fo) ? 2 : /\b(hoi|chut|mot chut|ti|xiu)\b/.test(fo) ? 1 : 1;
+      return {e:EMO[i][0], lv:lv, sick:/\b(sot|dau|om|benh|ho|nhuc|chong mat|buon non|cam cum|kho tho)\b/.test(fo), bai:/\b(bai|mon|hoc|lop|tiet|kiem tra|giai)\b/.test(fo)};
+    }
+    return null;
+  }
+  function gtFeel(x){
+    var it = gtTalk() === 'it', a, act = 'empathy', fol = null;
+    if(x.e === 'ok') return gtSay(gtPick('okfeel', ['Vậy là tốt rồi! {G} cần gì cứ nói Mimi nhé.', 'Nghe vậy Mimi yên tâm rồi.', 'Tốt quá! Mimi luôn ở đây nếu {g} cần.', 'Vậy thì Mimi vui rồi!']), 'nod');
+    if(x.e === 'vui'){ a = gtPick('vui', ['Thấy {g} vui, Mimi cũng vui lây! Có chuyện gì vui kể Mimi nghe với?', 'Tuyệt quá! Niềm vui nhân đôi khi chia sẻ đó, {g} kể Mimi nghe đi.', 'Yeah! Mimi vui cùng {g}! Hôm nay có gì đặc biệt vậy?', 'Hay quá! Giữ nụ cười này cả ngày nhé {g}.']); act = 'celebrate'; }
+    else if(x.e === 'buon'){
+      a = x.lv >= 2 ? gtPick('buon2', ['Mimi nghe {g} nói mà thương quá. {G} không phải một mình đâu.', 'Buồn nhiều vậy chắc {g} mệt lắm. Mimi ở đây nghe {g} nè.', 'Mimi rất tiếc khi {g} buồn như vậy. Mình hít thở chậm cùng nhau một chút nhé.', 'Ôm {g} một cái thật chặt nè. {G} cứ kể, Mimi nghe.'])
+        : gtPick('buon1', ['Mimi hiểu, ai cũng có lúc buồn mà. Có chuyện gì {g} muốn kể không?', 'Hơi buồn một chút cũng không sao đâu. Mimi ở đây với {g}.', 'Mimi đoán hôm nay có chuyện chưa vui. {G} kể Mimi nghe nhé?', 'Buồn thì cứ nói ra cho nhẹ lòng nha {g}.']);
+      a += ' Nếu buồn nhiều, {g} nên kể với thầy cô hoặc bố mẹ, người lớn sẽ giúp được nhiều hơn Mimi.';
+      CTX.pending = {type:'offer', q:'Bài tập hít thở'}; a += ' {G} có muốn tập hít thở cùng Mimi không?'; fol = ['Có', 'Không'];
+    }
+    else if(x.e === 'met'){
+      if(x.sick){ a = 'Nghe {g} mệt và thấy không khỏe, Mimi lo quá. {G} báo ngay cho thầy cô hoặc bố mẹ biết nhé, để người lớn chăm sóc và đưa {g} đi khám nếu cần. Mimi không khuyên dùng thuốc đâu, phải hỏi người lớn và bác sĩ.'; act = 'empathy'; }
+      else { a = gtPick('met', ['{G} vất vả rồi. Nghỉ tay vài phút, uống ngụm nước rồi học tiếp nhé.', 'Mệt thì nghỉ một chút đã {g}. Đứng dậy vươn vai cho tỉnh nha!', 'Học nhiều là giỏi rồi, giờ cho mắt nghỉ 5 phút nhé {g}.', 'Mimi đề nghị nghỉ giải lao 5 phút! Nhìn ra xa cho mắt đỡ mỏi.']); act = 'calm'; CTX.pending = {type:'offer', q:'Bài tập hít thở'}; a += ' Tập hít thở cùng Mimi không?'; fol = ['Có', 'Không']; }
+    }
+    else if(x.e === 'chan'){
+      act = 'laugh';
+      if(x.bai){ a = gtPick('chanbai', ['Bài khó thì dễ chán thật. Mình thử chia nhỏ: làm 1 câu thôi, xong Mimi khen một cái!', 'Học 25 phút rồi nghỉ 5 phút nhé, đầu óc sẽ tỉnh hơn.', 'Hay mình biến bài này thành trò chơi: Mimi đố, {g} trả lời, đúng thì được huy hiệu!', 'Chán thì đổi cách học: vẽ sơ đồ, đố bạn bên cạnh, hoặc để Mimi đố vui một câu.']); fol = ['Đố vui', 'Đố bài tiếp']; }
+      else { a = gtPick('chan', ['Chán hả? Nghe Mimi kể chuyện này: ', 'Để Mimi chữa chán nhé: ', 'Mimi có liều thuốc chữa chán đây: ', 'Đừng chán, cười cái nè: ']) + (it ? '' : rnd(JOKES)); a += ' Hay {g} muốn trò chuyện về một chủ đề nào đó?'; fol = ['Trò chuyện: Động vật', 'Trò chuyện: Thể thao', 'Trò chuyện: Ăn uống', 'Đố vui']; }
+    }
+    else if(x.e === 'lo'){ a = gtPick('lo', ['Hồi hộp là chuyện bình thường mà {g}. Mình hít vào 4 nhịp, thở ra 4 nhịp nhé.', 'Mimi hiểu cảm giác lo lắng. Chuẩn bị từng chút một là sẽ ổn thôi.', 'Lo lắng nghĩa là {g} rất quan tâm. Bình tĩnh, mình làm từng bước nha.', '{G} đã cố gắng rồi, tin vào bản thân nhé!']); act = 'calm';
+      if(x.lv >= 2) a += ' Nếu lo nhiều quá, {g} nói với thầy cô hoặc bố mẹ để được giúp nhé.';
+      CTX.pending = {type:'offer', q:'Bài tập hít thở'}; a += ' Tập hít thở cùng Mimi không?'; fol = ['Có', 'Không']; }
+    else if(x.e === 'gian'){ a = gtPick('gian', ['Đang giận thì mình hít thật sâu, đếm chậm đến 10 đã nhé {g}.', 'Mimi hiểu {g} đang bực. Bình tĩnh lại rồi mình nói chuyện tiếp nha.', 'Giận quá thì đi uống ngụm nước, rửa mặt cho mát rồi tính tiếp {g} nhé.', 'Ai cũng có lúc tức giận. Kể Mimi nghe chuyện gì làm {g} bực vậy?']); act = 'calm'; }
+    var rr = gtSay(gtFill(a), act, fol); rr.topic = 'Sức khỏe & Cảm xúc › Cảm xúc'; return rr;
+  }
+  // Trò chuyện theo chủ đề
+  function gtAns(raw){ return String(raw).trim().replace(/[.!?]+$/, '').replace(/^(?:em|mình|minh|tôi|toi|tớ|con)\s+(?:thích|thich|chọn|chon|mê|me|hay|là|la|nghĩ là|nghi la|muốn|muon)\s+/i, '').replace(/^(?:chắc là|chac la|có lẽ là|co le la|là|la|thì|thi|con)\s+/i, '').replace(/\s+(?:nhất|nhat|lắm|lam|ạ|a|nha|nhé|nhe)$/i, '').trim(); }
+  function gtYes(raw){ return /^(co|co a|co chu|co nuoi|dung|vang|da|uh|u|roi|co roi|da co)\b/.test(tdFold(raw)); }
+  var PETF = {meo:'Mèo ngủ tới 12 đến 16 tiếng mỗi ngày đó!', cho:'Chó có thể nhận ra hàng trăm từ và cử chỉ của chủ.', 'ca heo':'Cá heo ngủ mà vẫn mở một nửa bộ não để thở.', voi:'Voi là loài vật trên cạn lớn nhất và trí nhớ rất tốt.', tho:'Thỏ có thể xoay tai để nghe âm thanh từ nhiều phía.', ga:'Gà có thể nhớ mặt hơn 100 con gà khác.', ca:'Có loài cá ngủ mà mắt vẫn mở vì không có mí mắt.', 'su tu':'Sư tử ngủ tới 20 tiếng mỗi ngày!', 'chim':'Có loài chim bay qua cả đại dương không nghỉ.', 'gau':'Gấu Bắc Cực có da màu đen bên dưới bộ lông trắng.'};
+  function gtFact(map, v){ var k = tdFold(v); var ks = Object.keys(map).sort(function(a, b){ return b.length - a.length; }); for(var i=0;i<ks.length;i++){ if((' ' + k + ' ').indexOf(' ' + ks[i] + ' ') >= 0) return map[ks[i]]; } return ''; }
+  var CHATS = {
+    dongvat:{name:'động vật', btn:'Động vật', q0:'{G} thích con vật nào nhất?', steps:[
+      function(v, a){ v.pet = gtAns(a); gtKeep('thích con ' + v.pet.replace(/^con\s+/i, '')); var f = gtFact(PETF, v.pet); return [v.pet + ' à, dễ thương ghê! ' + (f ? 'Mimi biết nè: ' + f : ''), 'Nhà {g} có nuôi con vật nào không?']; },
+      function(v, a){ var y = gtYes(a); v.nuoi = y ? gtAns(a).replace(/^(?:có|co|dạ|da)\s*(?:nuôi|nuoi)?\s*/i, '') : ''; return [y ? 'Thích quá! Nhớ cho ' + (v.nuoi || 'bạn ấy') + ' ăn uống và chơi cùng mỗi ngày nhé.' : 'Không sao, sau này lớn {g} có thể nuôi một bé ' + v.pet.replace(/^con\s+/i, '') + ' nè.', 'Nếu được hóa thành một con vật trong một ngày, {g} muốn làm con gì?']; },
+      function(v, a){ var x = gtAns(a); return ['Làm ' + x + ' một ngày chắc vui lắm! Mimi nhớ rồi: {g} thích ' + v.pet + (v.nuoi ? ', nhà có nuôi ' + v.nuoi : '') + '. Nói chuyện với {g} vui quá!']; }]},
+    thethao:{name:'thể thao', btn:'Thể thao', q0:'{G} thích môn thể thao nào?', steps:[
+      function(v, a){ v.mon = gtAns(a); gtKeep('thích ' + v.mon); return [v.mon + ' hay lắm, vừa khỏe người vừa vui!', '{G} chơi ' + v.mon + ' bao lâu một lần?']; },
+      function(v, a){ return ['Đều đặn như vậy là tốt lắm. Nhớ khởi động kỹ trước khi chơi để không bị đau nhé.', '{G} có thần tượng thể thao nào không?']; },
+      function(v, a){ var x = gtAns(a); return [/^(khong|chua|ko)/.test(tdFold(x)) ? 'Không sao, biết đâu sau này {g} trở thành thần tượng của người khác!' : x + ' giỏi thật! Cố tập luyện để giỏi như thần tượng nhé.', 'Mimi nhớ {g} thích ' + v.mon + ' rồi. Chơi thể thao vui vẻ nha!']; }]},
+    amnhac:{name:'âm nhạc', btn:'Âm nhạc', q0:'{G} thích nghe loại nhạc gì?', steps:[
+      function(v, a){ v.nhac = gtAns(a); gtKeep('thích nghe ' + v.nhac); return ['Nhạc ' + v.nhac + ' nghe rất thư giãn đó!', '{G} có biết chơi nhạc cụ nào không?']; },
+      function(v, a){ return [gtYes(a) ? 'Giỏi quá! Chơi nhạc cụ giúp đầu óc nhanh nhạy và khéo tay hơn.' : 'Không sao, nếu thích {g} có thể tập đàn hoặc sáo, dễ học lắm.', 'Khi học bài {g} có hay nghe nhạc không?']; },
+      function(v, a){ return [gtYes(a) ? 'Nhạc nhẹ không lời sẽ giúp tập trung hơn nhạc có lời đó, {g} thử xem.' : 'Học yên tĩnh cũng rất tốt, dễ tập trung.', 'Mimi nhớ {g} thích nhạc ' + v.nhac + ' rồi nhé!']; }]},
+    anuong:{name:'ăn uống', btn:'Ăn uống', q0:'Món ăn {g} thích nhất là gì?', steps:[
+      function(v, a){ v.mon = gtAns(a); gtKeep('thích ăn ' + v.mon); return [v.mon + ' nghe ngon quá! Mimi là robot nên chỉ được nghe thôi.', 'Ai hay nấu ' + v.mon + ' cho {g} ăn?']; },
+      function(v, a){ var x = gtAns(a); return ['Có ' + x + ' nấu ngon như vậy {g} thật may mắn! Nhớ cảm ơn ' + x + ' nhé.', '{G} có biết nấu món nào chưa?']; },
+      function(v, a){ return [gtYes(a) ? 'Đỉnh quá! Biết nấu ăn là một kỹ năng sống rất quý.' : 'Thử học một món dễ như trứng chiên với người lớn nhé, vui lắm.', 'Nhớ ăn đủ bữa, uống đủ nước để học tốt nha {g}!']; }]},
+    phim:{name:'phim và truyện', btn:'Phim truyện', q0:'{G} thích xem phim hay đọc truyện gì?', steps:[
+      function(v, a){ v.phim = gtAns(a); gtKeep('thích ' + v.phim); return ['Ồ, ' + v.phim + '! Nghe hấp dẫn đó.', 'Nhân vật nào {g} thích nhất?']; },
+      function(v, a){ var x = gtAns(a); return [x + ' chắc là nhân vật rất đặc biệt!', 'Vì sao {g} thích nhân vật đó?']; },
+      function(v, a){ return ['Lý do hay lắm! Đọc truyện và xem phim hay giúp mình hiểu thêm về con người đó.', 'Nhớ đừng xem quá khuya nha {g}!']; }]},
+    trochoi:{name:'trò chơi', btn:'Trò chơi', q0:'{G} thích chơi trò chơi gì?', steps:[
+      function(v, a){ v.tc = gtAns(a); gtKeep('thích chơi ' + v.tc); return [v.tc + ' vui ghê!', '{G} thường chơi với ai?']; },
+      function(v, a){ var x = gtAns(a); return ['Chơi cùng ' + x + ' chắc vui lắm.', 'Mỗi ngày {g} chơi khoảng bao lâu?']; },
+      function(v, a){ return ['Chơi vừa đủ rồi nghỉ cho mắt nhé. Xong bài rồi chơi là tuyệt nhất!', 'Mimi cũng có trò chơi đố vui, lúc nào {g} muốn cứ nói "đố vui" nha.']; }]},
+    uocmo:{name:'ước mơ', btn:'Ước mơ', q0:'Lớn lên {g} muốn làm nghề gì?', steps:[
+      function(v, a){ v.nghe = gtAns(a).replace(/^(?:làm|lam)\s+/i, ''); gtKeep('mơ ước làm ' + v.nghe); return ['Làm ' + v.nghe + ' là ước mơ tuyệt vời!', 'Vì sao {g} muốn làm ' + v.nghe + '?']; },
+      function(v, a){ return ['Lý do rất ý nghĩa. Mimi tin {g} sẽ làm được!', 'Theo {g}, muốn làm ' + v.nghe + ' thì cần học giỏi môn nào?']; },
+      function(v, a){ var x = gtAns(a); return ['Đúng rồi, học tốt ' + x + ' là bước đầu tiên. Mimi sẽ cùng {g} ôn luyện nhé!', 'Mimi nhớ ước mơ làm ' + v.nghe + ' của {g} rồi đó.']; }]},
+    truonglop:{name:'trường lớp', btn:'Trường lớp', q0:'Ở trường {g} thích môn học nào nhất?', steps:[
+      function(v, a){ v.mh = gtAns(a).replace(/^(?:môn|mon)\s+/i, ''); gtKeep('thích môn ' + v.mh); return ['Môn ' + v.mh + ' hay lắm!', 'Trong lớp {g} chơi thân với bạn nào?']; },
+      function(v, a){ var x = gtAns(a); return ['Có ' + x + ' làm bạn thì đi học vui hơn nhiều.', 'Ở trường có chuyện gì vui gần đây không?']; },
+      function(v, a){ return ['Nghe vui ghê! Mimi thích nghe chuyện trường lớp lắm.', 'Học thật tốt môn ' + v.mh + ' nha {g}!']; }]}
+  };
+  var CHAT_KEY = [['dong vat|con vat|thu cung|vat nuoi', 'dongvat'], ['the thao|bong da|the duc', 'thethao'], ['am nhac|bai hat|nhac', 'amnhac'], ['an uong|mon an|do an|an gi', 'anuong'], ['phim|truyen|hoat hinh', 'phim'], ['tro choi|game', 'trochoi'], ['uoc mo|nghe nghiep|lon len', 'uocmo'], ['truong lop|truong hoc|lop hoc|ban be', 'truonglop']];
+  function gtKeep(t){ if(!gtCur()) return; gtUpd(function(q){ q.likes = (q.likes || []).filter(function(l){ return slKey(l) !== slKey(t); }); q.likes.push(t); while(q.likes.length > 5) q.likes.shift(); }); }
+  function gtChatStart(key){ var c = CHATS[key]; GT.chat = {t:key, s:0, v:{}}; CTX.pending = {type:'gtchat'}; return gtSay(gtFill(gtPick('chatin', ['Nói chuyện về ' + c.name + ' nhé! ', 'Được luôn, chủ đề ' + c.name + '! ', 'Hay quá, Mimi thích chuyện ' + c.name + ' lắm. ', 'Mình cùng nói về ' + c.name + ' nha! ']) + c.q0), 'wave'); }
+  function gtChatAsk(){ var g = GT.chat; if(!g) return null; var c = CHATS[g.t], q = g.s === 0 ? c.q0 : g.lastQ; CTX.pending = {type:'gtchat'}; return gtSay(gtFill('Mình nói tiếp chuyện ' + c.name + ' nhé. ' + q), 'nod'); }
+  function gtChatEnd(){ GT.chat = null; if(CTX.pending && /^gt/.test(CTX.pending.type)) CTX.pending = null; }
+  function gtChatStep(raw){
+    var g = GT.chat, c = CHATS[g.t], f = c.steps[g.s]; if(!f){ gtChatEnd(); return null; }
+    var out = f(g.v, raw), react = out[0], q = out[1]; g.s++;
+    if(g.s >= c.steps.length || !q){ gtChatEnd(); return gtSay(gtFill(react + (q ? ' ' + q : '') + ' Muốn nói chủ đề khác không?'), 'celebrate', Object.keys(CHATS).filter(function(k){ return k !== g.t; }).slice(0, 4).map(function(k){ return 'Trò chuyện: ' + CHATS[k].btn; })); }
+    g.lastQ = q; CTX.pending = {type:'gtchat'}; return gtSay(gtFill(react + ' ' + q), 'nod');
+  }
+  function gtIsQuestion(raw){ var f = tdFold(raw); return /\?/.test(raw) || /\b(la gi|bao nhieu|o dau|the nao|tai sao|vi sao|may gio|bao gio|nhu the nao|co phai|lam sao|giai|tinh)\b/.test(f) || (classify(raw).list[0] || {sc:0}).sc >= 40; }
+  // Huy hiệu và chuỗi đúng
+  var BADGES = {chamchi:'Chăm chỉ', sieutoc:'Siêu tốc', khongbocuoc:'Không bỏ cuộc'};
+  function gtBadge(st, k){ if((st.badges || []).indexOf(k) >= 0) return ''; st.badges = (st.badges || []).concat([k]); return gtFill(' 🏅 {G} nhận huy hiệu ' + BADGES[k] + '!'); }
+  function gtScore(ok, fast){
+    var p = gtCur(), o = p ? gtPeople() : null, st = p ? o.list.filter(function(y){ return y.id === p.id; })[0] : GT.anon, msg = '';
+    if(ok){ st.right = (st.right || 0) + 1; st.streak = (st.streak || 0) + 1; st.wstreak = 0; st.fast = fast ? (st.fast || 0) + 1 : 0;
+      if(st.streak === 3) msg = gtPick('s3', [' Đúng 3 câu liên tiếp rồi, {g} giỏi quá!', ' Ba câu liền đúng hết! Tiếp tục phong độ nhé {g}.', ' Chuỗi 3 câu đúng! Mimi phục {g} luôn.', ' 3 câu liên tiếp! {G} đang rất tập trung đó.']);
+      else if(st.streak === 5) msg = gtPick('s5', [' Wow, 5 câu liên tiếp! {G} là cao thủ rồi!', ' Năm câu đúng liền! Mimi muốn vỗ tay thật to cho {g}!', ' Không thể tin nổi, 5 câu liên tiếp! Tuyệt vời {g}!', ' Chuỗi 5 câu đúng! {G} xứng đáng được khen thật to!']);
+      if(st.right >= 50) msg += gtBadge(st, 'chamchi'); if(st.fast >= 5) msg += gtBadge(st, 'sieutoc');
+    } else { st.wstreak = (st.wstreak || 0) + 1; st.streak = 0; st.fast = 0;
+      if(st.wstreak === 3) msg = gtPick('w3', [' Không sao đâu, sai là để học mà. Mình làm chậm lại một chút nhé {g}.', ' Đừng nản {g}! Xem lại đáp án rồi thử câu tiếp, Mimi tin {g} làm được.', ' Câu khó thật, nhưng {g} đang tiến bộ đó. Cố lên!', ' Sai vài câu là bình thường. Hít một hơi, mình làm tiếp nha {g}.']); }
+    if(p) gtSavePeople(o); return msg;
+  }
+  function gtFinish(right, done){ if(done < 5 || right / done >= 0.5) return ''; var p = gtCur(); if(!p) return gtBadge(GT.anon, 'khongbocuoc'); var o = gtPeople(), st = o.list.filter(function(y){ return y.id === p.id; })[0], m = gtBadge(st, 'khongbocuoc'); gtSavePeople(o); return m; }
+  // Câu hỏi tiếp chuyện sau câu trả lời
+  var FQ = ['{G} có muốn nghe thêm một điều thú vị không?', '{G} thấy phần này dễ hay khó?', '{G} đã gặp điều này ngoài đời bao giờ chưa?', '{G} còn muốn hỏi Mimi điều gì nữa không?', 'Câu hỏi hay lắm! {G} còn thắc mắc gì nữa không?', '{G} muốn Mimi đố một câu về phần này không?'];
+  function gtAppend(r, t){ r.show = (r.show || '') + '\n' + t; if(r.parts) r.parts = r.parts.concat([{text:t, lang:'vi'}]); }
+  // Trước khi trả lời
+  function gtPre(t){
+    if(QZ) return null; var f = tdFold(t).replace(/[.!?,]+/g, ' ').replace(/\s+/g, ' ').trim();
+    var k = classify(t), top = k.list[0]; if(top && top.sc >= 100) return null; // phần an toàn trả lời trước
+    if(GT.cur) gtCur(); if(GT.cur) GT.at = Date.now();
+    var P0 = CTX.pending;
+    if(P0 && P0.type === 'gtcls'){ CTX.pending = null; var cl = tdClass(tdTok(t).s.replace(/^lop /, '')); if(cl) return gtMeet({name:P0.name, role:P0.role, cls:cl.c}); }
+    if(P0 && P0.type === 'gtResume'){ CTX.pending = null; if(YES.test(f)) return gtChatAsk(); if(NO.test(f)){ gtChatEnd(); return gtSay('Vâng, khi nào muốn trò chuyện tiếp {g} cứ gọi Mimi nhé.'.replace(/\{g\}/g, gtWho().g), 'nod'); } }
+    if(P0 && P0.type === 'gtchat' && GT.chat){
+      if(/^(dung lai|thoi|thoi khong noi nua|khong noi nua|doi chu de|ket thuc|het roi)$/.test(f)){ gtChatEnd(); return gtSay('Được thôi! Lúc nào muốn trò chuyện tiếp cứ gọi Mimi nhé.', 'nod', ['Trò chuyện: Động vật', 'Đố vui']); }
+      if(gtIsQuestion(t)){ CTX.pending = null; GT.resume = true; return null; }
+      return gtChatStep(t);
+    }
+    if(/^(quen (minh|em|toi|to|con) di|xoa thong tin (cua )?(minh|em|toi)|dung nho (minh|em|toi) nua)$/.test(f)){ var p = gtCur(); if(!p) return gtSay('Mimi chưa nhớ thông tin nào của bạn cả.', 'nod'); var o = gtPeople(); o.list = o.list.filter(function(y){ return y.id !== p.id; }); gtSavePeople(o); GT.cur = null; CTX.name = ''; return gtSay('Mimi đã quên hết thông tin của ' + p.name + ' rồi. Khi nào muốn, bạn giới thiệu lại nhé.', 'nod'); }
+    if(/\b(huy hieu|danh hieu)\b/.test(f) && /\b(gi|nao|chua|bao nhieu)\b/.test(f)){ var q = gtCur(), st = q || GT.anon, b = (st.badges || []).map(function(x){ return BADGES[x]; });
+      return gtSay(gtFill(b.length ? '{G} đang có ' + b.length + ' huy hiệu: ' + b.join(', ') + '. Giỏi quá!' : '{G} chưa có huy hiệu nào. Làm đúng 3 câu liên tiếp, chăm luyện tập là sẽ có ngay!') + (q ? '' : ' Bạn giới thiệu tên để Mimi ghi huy hiệu riêng cho bạn nhé.'), b.length ? 'celebrate' : 'encourage'); }
+    if(/^(chuyen (sang )?che do hoc sinh|che do hoc sinh)$/.test(f)){ if(gtMode() === 'student') return gtSay('Mimi đang ở chế độ học sinh rồi.', 'nod'); if(typeof pinHas === 'function' && !pinHas()) return gtSay('Thầy cô tạo PIN trong "Menu của thầy" trước, để học sinh không tự chuyển lại được nhé.', 'think'); gtSetMode('student'); try { if(typeof root.__mimiMode === 'function') root.__mimiMode(); } catch(e){} return gtSay('Đã chuyển sang chế độ học sinh. Muốn quay lại chế độ thầy cô thì vào Tùy chọn và nhập PIN.', 'nod'); }
+    if(/^(chuyen (sang )?che do (thay|giao vien|thay co)|che do (thay|giao vien|thay co))$/.test(f)){ return gtSay(gtMode() === 'teacher' ? 'Mimi đang ở chế độ thầy cô rồi ạ.' : 'Thầy cô vào Tùy chọn, bấm "Về chế độ thầy cô" và nhập PIN nhé.', 'nod'); }
+    var mc = /^(?:mimi )?(?:noi chuyen|tro chuyen|tam su|tan gau|noi)(?: voi (?:em|minh|toi))? ve (.+?)(?: di| nhe| nha)?$/.exec(f) || /^tro chuyen: (.+)$/.exec(tdFold(t).toLowerCase());
+    if(mc){ var kk = null; CHAT_KEY.forEach(function(x){ if(!kk && new RegExp('\\b(' + x[0] + ')\\b').test(mc[1])) kk = x[1]; }); if(kk) return gtChatStart(kk); }
+    if(/^(?:mimi )?(?:noi chuyen|tro chuyen|tan gau|tam su)(?: voi (?:em|minh|toi))?(?: di| nhe| nha)?$/.test(f)) return gtSay(gtFill(gtPick('pickc', ['{G} muốn nói chuyện về gì nào?', 'Mình nói về chủ đề nào đây {g}?', 'Chọn một chủ đề đi {g}!', 'Trò chuyện thôi! {G} thích chủ đề nào?'])), 'wave', Object.keys(CHATS).map(function(k){ return 'Trò chuyện: ' + CHATS[k].btn; }));
+    if(/^(xin chao|chao|chao ban|chao mimi|xin chao mimi|hello|hi|hello mimi|chao cau|mimi oi)$/.test(f)){ var w = gtWho(); return gtSay(greetWord() + (w.n ? ' ' + w.full : '') + '! ' + gtFill(gtPick('greet', ['Mimi đây, {g} muốn hỏi gì nào?', 'Hôm nay {g} thế nào?', 'Gặp {g} vui quá! Có gì Mimi giúp được không?', 'Mimi sẵn sàng rồi, {g} cứ hỏi nhé!', 'Mimi nghe đây, {g} cần gì nào?', 'Chúc {g} một ngày thật vui! Mimi giúp gì được nè?'])), 'wave'); }
+    var it = gtIntro(t); if(it) return gtMeet(it);
+    var cm = /^(?:em|minh|toi|to) (?:hoc |o )?lop (.+)$/.exec(f); if(cm && gtCur()){ var cl2 = tdClass(tdTok(cm[1]).s); if(cl2){ gtUpd(function(q){ q.cls = cl2.c; }); return gtSay(gtFill('Mimi nhớ rồi, {g} học lớp ' + cl2.c + '.'), 'nod'); } }
+    if(!top || top.sc < 45){ var lk2 = gtLikeParse(t); if(lk2) return gtLike(lk2); var em = gtEmo(t); if(em) return gtFeel(em); }
+    if(P0 && P0.type === 'gtlike'){ CTX.pending = null; if(!gtIsQuestion(t) && (!top || top.sc < 25) && f.split(' ').length <= 8 && !NO.test(f)){ var v = gtAns(t); v = /^[A-ZÀ-Ỹ][a-zà-ỹ]/.test(v) ? v.charAt(0).toLowerCase() + v.slice(1) : v; var lk = 'thích ' + v.charAt(0).toLowerCase() + v.slice(1); gtKeep(lk); return gtSay(gtFill(gtPick('likeok', [v + ' hay đó! Mimi nhớ rồi nhé.', 'Ồ, ' + v + '! Mimi ghi nhớ liền.', 'Tuyệt! Lần sau gặp Mimi sẽ hỏi {g} chuyện ' + v + '.', v + ' à? Nghe vui ghê!'])), 'celebrate'); } }
+
+    return null;
+  }
+  // Sau khi trả lời
+  function gtAfter(t, r, snap){
+    if(!r) return; var fold = tdFold(t);
+    if(snap && snap.qz){ // đang luyện tập: khen, động viên, huy hiệu
+      var now = Date.now(), fast = GT.qAt && now - GT.qAt < 30000; GT.qAt = now;
+      if(QZ && QZ.done > snap.done){ var m = gtScore(QZ.right > snap.right, fast); if(m) gtAppend(r, m.trim()); }
+      else if(!QZ){ var sh = r.show || '', m2 = ''; if(/^(Đúng rồi|Tốt lắm|Chính xác)/.test(sh)) m2 = gtScore(true, fast); else if(/^(Chưa đúng|Không sao)/.test(sh)) m2 = gtScore(false, fast); var ff = /Bạn đúng (\d+) trên (\d+)/.exec(sh); if(ff) m2 += gtFinish(+ff[1], +ff[2]); if(m2) gtAppend(r, m2.trim()); }
+      return;
+    }
+    if(QZ){ GT.qAt = Date.now(); return; }
+    if(GT.resume && GT.chat){ GT.resume = false; gtAppend(r, 'Mình nói tiếp chuyện ' + CHATS[GT.chat.t].name + ' nhé?'); r.follow = ['Có', 'Không']; CTX.pending = {type:'gtResume'}; return; }
+    if(gtTalk() === 'it' || gtMode() === 'teacher' || CTX.pending) return;
+    var tp = String(r.topic || '');
+  }
+  // Câu hỏi tiếp chuyện: khoảng 1 trong 3 câu trả lời kiến thức (thay cho kiểu ngẫu nhiên cũ)
+  function gtAskTurn(){ if(QZ || gtTalk() === 'it' || gtMode() === 'teacher' || CTX.pending) return null; GT.elig++; if(GT.elig % 3 !== 0) return null; return gtPick('fq', FQ); }
+  function gtResumeAsk(){ return GT.chat ? gtChatAsk() : null; }
+  // Gộp dữ liệu từ máy khác (không xóa dữ liệu đang có)
+  function gtMerge(text){
+    var o = JSON.parse(text), MAP = {kb:'mimi_kb', bank:'mimi_bank', classes:'mimi_classes', tkb:'mimi_tkb', bells:'mimi_bells'}, n = 0;
+    function key(x){ if(x == null || typeof x !== 'object') return JSON.stringify(x); return x.id != null ? 'id:' + x.id : x.q != null ? 'q:' + slKey(x.q) : x.d != null && x.p != null ? 'dp:' + x.d + '-' + x.p : x.name != null ? 'n:' + slKey(x.name) + '|' + (x.cls || '') : x.title != null ? 't:' + x.title + x.at : JSON.stringify(x); }
+    function mergeVal(cur, inc){
+      if(cur == null || (Array.isArray(cur) && !cur.length)){ if(inc != null && !(Array.isArray(inc) && !inc.length)) n += Array.isArray(inc) ? inc.length : 1; return inc; }
+      if(Array.isArray(cur) && Array.isArray(inc)){ var seen = {}; cur.forEach(function(x){ seen[key(x)] = 1; }); inc.forEach(function(x){ if(x != null && !seen[key(x)]){ cur.push(x); n++; } }); return cur; }
+      if(cur && typeof cur === 'object' && inc && typeof inc === 'object' && !Array.isArray(inc)){ Object.keys(inc).forEach(function(k){ cur[k] = cur[k] == null ? inc[k] : mergeVal(cur[k], inc[k]); }); return cur; }
+      return cur;
+    }
+    Object.keys(o).forEach(function(k){ if(k === 'name'){ if(!store('mimi_user') && o.name) store('mimi_user', o.name); return; } var sk = MAP[k] || (/^mimi_/.test(k) ? k : null); if(!sk || o[k] == null) return; if(/^(mimi_pin|mimi_mode|mimi_onboard)$/.test(sk) && loadJ(sk, null) != null) return; saveJ(sk, mergeVal(loadJ(sk, null), o[k])); });
+    return n;
+  }
+
   function slAfter(t, r){
     if(!r || QZ) return;
     var tp = String(r.topic || ''), unk = r.act === 'shrug' && UNK_TXT.test(r.show || '') && !/\(Theo Wikipedia/.test(r.show || '');
@@ -3606,9 +3880,11 @@ body.ovon{overflow:hidden}
       if(/^(khong|khong phai|khong phai dau|khong dung|sai|khong a)$/.test(nn)) return P(say('Vâng, Mimi hiểu rồi. Bạn hỏi tiếp nhé.', null, 'nod'));
     }
     if(!QZ){ var tdp = tdPending(t); if(tdp) return P(tdp); var tdc = tdTopic({t:t}); if(tdc) return P(tdc); }
+    var gp = null; try { gp = gtPre(t); } catch(e){ gp = null; } if(gp) return P(gp);
+    var snap = QZ ? {qz:true, right:QZ.right, done:QZ.done} : null;
     var al = QZ ? null : slAliasMap()[slKey(t)], res = match0(al || t, depth);
-    if(!res) return res;
-    return Promise.resolve(res).then(function(r){ try { slAfter(t, r); } catch(e){} return r; });
+    if(!res){ if(GT.resume) GT.resume = false; return res; }
+    return Promise.resolve(res).then(function(r){ try { slAfter(t, r); } catch(e){} try { gtAfter(t, r, snap); } catch(e){} return r; });
   }
   function match0(raw, depth){
     var t = String(raw || '').trim(); if(!t) return null;
@@ -15909,7 +16185,8 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       $$('#csok').onclick = function(){ var r = C.csCheck(val, p), fb = $$('#csfb');
         if(r.err || (p.kieu === 'ds' && r.partial)){ fb.className = 'csfb warn'; fb.textContent = r.err ? r.text : 'Còn ý ' + r.miss.map(function(i){ return 'abcd'[i]; }).join(', ') + ' chưa chọn Đúng hoặc Sai.'; return; }
         fb.className = 'csfb ' + (r.ok ? 'good' : 'bad'); fb.textContent = r.text + (r.ok || p.kieu !== 'tl' ? '' : ' Bạn thử lại, hoặc xem gợi ý.');
-        markAns(p, val, r); sayNow(r.ok ? 'Đúng rồi!' : p.kieu === 'ds' ? 'Đúng ' + r.right + ' trên 4 ý.' : 'Chưa đúng.');
+        var gtm = ''; if(!done){ try { gtm = C.gtScore(!!r.ok, false).trim(); } catch(e){} } if(gtm) fb.textContent += ' ' + gtm;
+        markAns(p, val, r); sayNow((r.ok ? 'Đúng rồi!' : p.kieu === 'ds' ? 'Đúng ' + r.right + ' trên 4 ý.' : 'Chưa đúng.') + (gtm ? ' ' + gtm : ''));
         if(!done){ done = true; C.csRecord({name:CS.name, may:m, mode:'luyen', id:p.id, ok:r.ok, wrong:r.ok ? [] : [C.csDangKey(p)]}); } };
       var ip = $$('#csans'); if(ip) ip.onkeydown = function(e){ if(e.key === 'Enter') $$('#csok').click(); };
       function showKeys(){ $$('#csmore').innerHTML = keysHtml(p); bindKeys(p, showKeys); }
@@ -16143,6 +16420,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     var NH = {q:[], cur:null};
     function chime(){ try { var ac = new (window.AudioContext || window.webkitAudioContext)(), t0 = ac.currentTime; [0, 0.28, 0.56].forEach(function(dt, i){ var o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = [880, 1175, 1568][i]; g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(0.35, t0 + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.25); o.connect(g); g.connect(ac.destination); o.start(t0 + dt); o.stop(t0 + dt + 0.3); }); setTimeout(function(){ try { ac.close(); } catch(e){} }, 1500); } catch(e){} }
     function nhacShow(x){
+      if(C.gtMode && C.gtMode() === 'student' && !x.masked) x = {text:'Thầy cô có lời nhắc', sub:'Nội dung chỉ hiện ở chế độ thầy cô.', vid:null, missed:true, masked:true};
       if(NH.cur){ NH.q.push(x); return; } NH.cur = x; $$('#nhact').textContent = x.text; $$('#nhacsub').textContent = x.sub || (x.quiet ? 'Đang trong giờ dạy nên Mimi chỉ rung, không nói.' : '');
       var it = x.vid ? C.tdAll().filter(function(y){ return y.id === x.vid; })[0] : null; $$('#nhacsn').hidden = !it || (it.sn || 0) >= 3 || !!x.missed;
       $$('#nhacbox').hidden = false; try { if(navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch(e){}
@@ -16185,6 +16463,69 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     document.querySelectorAll('#mycls .tab').forEach(function(t){ t.addEventListener('click', function(){ if(t.dataset.p === 'p-td') tdDraw(); }); });
     // Bản tin buổi sáng
     setTimeout(function(){ if(!C.briefDue()) return; var b = C.brief(); if(window.__mimiBot) window.__mimiBot(b); if(window.MimiSmart){ var w = window.MimiSmart.match('thời tiết hôm nay'); if(w && w.then) w.then(function(r){ if(r && r.act !== 'shrug' && !/mạng|kết nối|không lấy được|chưa lấy được/i.test(r.show || '')) setTimeout(function(){ window.__mimiBot(r); }, 6000); }).catch(function(){}); } }, 2600);
+
+
+    /* ---------- Đợt 2: chế độ thầy/học sinh, hướng dẫn lần đầu, chữ to, chuyển dữ liệu, Bạn của Mimi ---------- */
+    var TEACH_TABS = ['p-tkb', 'p-um', 'p-sl', 'p-td', 'p-bf', 'p-bk'];
+    function modeApply(){
+      var st = C.gtMode() === 'student';
+      TEACH_TABS.forEach(function(id){ var t = document.querySelector('#mycls .tab[data-p="' + id + '"]'), pn = document.getElementById(id); if(t){ t.hidden = st; if(st && t.classList.contains('on')){ var f = document.querySelector('#mycls .tab:not([hidden])'); if(f) f.click(); } } if(pn && st) pn.hidden = true; });
+      $$('#gtmode').textContent = st ? 'Về chế độ thầy cô (cần PIN)' : 'Chuyển sang chế độ học sinh';
+      note('#gtmodeinfo', st ? 'Đang ở chế độ học sinh: đã ẩn Thời khóa biểu, Việc cần làm, Menu của thầy, Mimi tự học, Bạn của Mimi, Sao lưu.' : 'Đang ở chế độ thầy cô.');
+      var td = $$('#today'); if(td && st) td.hidden = true; else if(window.__mimiToday) window.__mimiToday();
+    }
+    window.__mimiMode = modeApply;
+    $$('#gtmode').onclick = function(){
+      if(C.gtMode() === 'teacher'){ if(!C.pinHas()){ note('#gtmodeinfo', 'Thầy cô tạo PIN trong "Menu của thầy" trước, để học sinh không tự chuyển lại được.'); return; } C.gtSetMode('student'); modeApply(); return; }
+      var p = prompt('Nhập PIN của thầy cô để về chế độ thầy cô:'); if(p == null) return; if(!C.pinCheck(String(p).trim())){ note('#gtmodeinfo', 'PIN không đúng, Mimi vẫn ở chế độ học sinh.'); return; } C.gtSetMode('teacher'); modeApply();
+    };
+    // Chữ to, trò chuyện ít
+    function bigApply(){ document.body.classList.toggle('big', !!C.loadJ('mimi_big', false)); }
+    $$('#gtbig').checked = !!C.loadJ('mimi_big', false); $$('#gtbig').onchange = function(){ C.saveJ('mimi_big', $$('#gtbig').checked); bigApply(); };
+    $$('#gtit').checked = C.gtTalk() === 'it'; $$('#gtit').onchange = function(){ C.saveJ('mimi_talk', $$('#gtit').checked ? 'it' : 'nhieu'); };
+    bigApply();
+    // Màn hình nhắc ở chế độ học sinh: không lộ nội dung việc của thầy cô
+    var nhacShow0 = window.__mimiNhac;
+    window.__mimiNhac = function(x){ if(C.gtMode() === 'student'){ x = {text:'Thầy cô có lời nhắc', sub:'Nội dung chỉ hiện ở chế độ thầy cô.', silent:false, vid:null, missed:true}; } nhacShow0(x); };
+    // Bấm "Đã biết" xong thì nói tiếp câu chuyện đang dở
+    var okOld = $$('#nhacok').onclick; $$('#nhacok').onclick = function(){ okOld(); setTimeout(function(){ if($$('#nhacbox').hidden){ var r = C.gtResumeAsk(); if(r && window.__mimiBot) window.__mimiBot(r); } }, 400); };
+    // Bạn của Mimi
+    function bfDraw(){
+      var ul = $$('#bflist'); ul.innerHTML = ''; var L = C.gtPeople().list.slice().sort(function(a, b){ return (b.last || 0) - (a.last || 0); });
+      if(!L.length) ul.append(li('Chưa có bạn nào giới thiệu tên với Mimi.'));
+      L.forEach(function(p){ var e = document.createElement('li'), a = document.createElement('span'), w = document.createElement('span'), bx = document.createElement('span');
+        a.className = 'tt'; a.textContent = (p.role === 'thay' ? 'Thầy ' : p.role === 'co' ? 'Cô ' : '') + p.name + (p.cls ? ' – lớp ' + p.cls : '');
+        w.textContent = ((p.likes || []).length ? 'Sở thích: ' + p.likes.join('; ') + '. ' : '') + 'Đúng ' + (p.right || 0) + ' câu.' + (p.last ? ' Gặp lần cuối ' + new Date(p.last).toLocaleDateString('vi-VN') + '.' : '');
+        (p.badges || []).forEach(function(b){ var s2 = document.createElement('span'); s2.className = 'bfbadge'; s2.textContent = '🏅 ' + ({chamchi:'Chăm chỉ', sieutoc:'Siêu tốc', khongbocuoc:'Không bỏ cuộc'}[b] || b); w.append(' ', s2); });
+        bx.className = 'ub'; bx.append(tdB('Xóa', function(){ if(!confirm('Xóa thông tin của ' + p.name + '?')) return; var o = C.gtPeople(); o.list = o.list.filter(function(y){ return y.id !== p.id; }); C.gtSavePeople(o); bfDraw(); }));
+        e.append(a, w, bx); ul.append(e); });
+    }
+    document.querySelectorAll('#mycls .tab').forEach(function(t){ t.addEventListener('click', function(){ if(t.dataset.p === 'p-bf') bfDraw(); }); });
+    // Chuyển dữ liệu sang máy khác
+    $$('#gtsend').onclick = function(){ var d = new Date(), nm = 'Mimi-chuyen-du-lieu-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json'; saveOut(nm, C.backup()); note('#bkinfo', 'Đã tạo file ' + nm + '. Gửi file này sang máy kia (Zalo, USB…) rồi bấm "Nhận dữ liệu" trên máy đó.'); };
+    onFile('#gtrecv', function(t){
+      try { JSON.parse(t); } catch(e){ alert('File này không phải file dữ liệu của Mimi.'); return; }
+      var merge = confirm('Bấm OK để GỘP: giữ dữ liệu đang có và thêm dữ liệu mới.\\nBấm Hủy để THAY HẾT bằng dữ liệu của máy kia.');
+      try { if(merge){ var n = C.gtMerge(t); note('#bkinfo', 'Đã gộp dữ liệu, thêm ' + n + ' mục mới.'); } else { if(!confirm('Thay hết dữ liệu trên máy này bằng dữ liệu của máy kia?')) return; C.restore(t); note('#bkinfo', 'Đã thay toàn bộ dữ liệu bằng dữ liệu của máy kia.'); }
+        if(typeof drawKb === 'function') drawKb(); if(typeof drawBank === 'function') drawBank(); if(typeof drawCls === 'function') drawCls(); if(window.__mimiSyncRem) window.__mimiSyncRem(); modeApply(); bigApply(); } catch(e){ alert('Không nhận được dữ liệu: ' + e.message); }
+    });
+    // Hướng dẫn lần đầu
+    function obShow(k){ ['ob1', 'ob2', 'ob3'].forEach(function(id, i){ $$('#' + id).hidden = i + 1 !== k; }); }
+    function obEnd(){ C.saveJ('mimi_onboard', true); $$('#obox').hidden = true; modeApply(); }
+    document.querySelectorAll('.obskip').forEach(function(b){ b.onclick = obEnd; });
+    $$('#obn1').onclick = function(){ var nm = $$('#obname').value.trim(); if(nm) try { localStorage.setItem('mimi_user', nm); } catch(e){} obShow(2); };
+    function obRole(r){ var nm = $$('#obname').value.trim();
+      if(nm){ var o = C.gtPeople(); if(!o.list.some(function(p){ return p.name === nm && p.role === r; })) o.list.push({id:'p' + Date.now().toString(36), name:nm, role:r, cls:null, likes:[], badges:[], right:0, first:Date.now(), last:Date.now()}); C.gtSavePeople(o); }
+      C.gtSetMode(r === 'hs' ? 'student' : 'teacher');
+      var A = window.MimiAndroid, box = $$('#obperm'); box.innerHTML = '';
+      [['🎤 Micro', function(){ if(A && A.startListen) try { A.startListen('vi-VN'); setTimeout(function(){ try { A.abortListen(); } catch(e){} }, 300); } catch(e){} else if(navigator.mediaDevices) navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){ s.getTracks().forEach(function(t){ t.stop(); }); }).catch(function(){}); }],
+       ['🔔 Thông báo', function(){ if(A && A.askNotify) A.askNotify(); else if(window.Notification && Notification.requestPermission) Notification.requestPermission(); }]].concat(r === 'hs' || !(A && A.openOverlay) ? [] : [['⏰ Tự bật khi nhắc', function(){ A.openOverlay(); }]])
+        .forEach(function(x){ var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.textContent = x[0]; b.onclick = x[1]; box.append(b); });
+      obShow(3); }
+    $$('#obthay').onclick = function(){ obRole('thay'); }; $$('#obco').onclick = function(){ obRole('co'); }; $$('#obhs').onclick = function(){ obRole('hs'); };
+    $$('#obdone').onclick = obEnd;
+    if(!C.loadJ('mimi_onboard', false)){ setTimeout(function(){ $$('#obox').hidden = false; obShow(1); }, 3000); }
+    modeApply();
 
     // Sao lưu
     $$('#bkout').onclick = function(){ var data = C.backup(), name = 'Mimi-sao-luu-' + new Date().toISOString().slice(0, 10) + '.json';
