@@ -209,12 +209,15 @@ body.big{font-size:118%}body.big .chat li,body.big .today{font-size:1.15rem}body
 body.big #txt{font-size:1.1rem;min-height:52px}
 .bfbadge{display:inline-block;background:#fff3c4;color:#7a5b00;border-radius:999px;padding:2px 8px;margin:2px 4px 0 0;font-size:.8rem}
 #obox .rowb{justify-content:center;flex-wrap:wrap}
+.pkbox{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}.pkbox b{display:block;margin-bottom:4px}
+.pknew{display:block;width:100%;margin:8px 0 0;padding:10px 14px;border:0;border-radius:14px;background:#e3f7f3;color:#0b5a50;font:inherit;font-weight:600;text-align:left;cursor:pointer}.pknew[hidden]{display:none}
+#pkexplist li,#pkconf li{display:flex;gap:8px;align-items:flex-start}#pkexplist li span,#pkconf li span{overflow-wrap:anywhere;flex:1}
 </style>
 </head>
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.17</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.18</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -225,6 +228,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
   </div>
 
   <div class="today" id="today" hidden></div>
+  <button type="button" class="pknew" id="pknew" hidden></button>
   <div class="nhacbox" id="obox" hidden role="dialog"><div class="nhaccard">
     <div id="ob1"><div class="nhacico">👋</div><div class="nhact">Chào bạn! Mình là Mimi.</div><div class="nhacsub">Bạn tên là gì?</div><input type="text" id="obname" placeholder="Ví dụ: Dũng" style="font:inherit;min-height:44px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-bottom:10px"><div class="rowb"><button class="btn" id="obn1" type="button">Tiếp</button><button class="btn ghost obskip" type="button">Bỏ qua</button></div></div>
     <div id="ob2" hidden><div class="nhacico">🧑‍🏫</div><div class="nhact">Bạn là thầy cô hay học sinh?</div><div class="rowb"><button class="btn" id="obthay" type="button">Thầy</button><button class="btn" id="obco" type="button">Cô</button><button class="btn" id="obhs" type="button">Học sinh</button></div><div class="rowb"><button class="btn ghost obskip" type="button">Bỏ qua</button></div></div>
@@ -261,6 +265,14 @@ body.big #txt{font-size:1.1rem;min-height:52px}
           <button type="button" class="tab" data-p="p-bk">Sao lưu</button>
         </div>
         <section class="pane" id="p-kb">
+          <div class="pkbox" id="pkbox">
+            <b>Gói kiến thức của thầy</b>
+            <p class="live" id="pkinfo">Chưa nạp gói nào.</p>
+            <div class="rowb"><button class="btn" id="pkcheck" type="button">Kiểm tra cập nhật</button><label class="btn ghost file">Nạp gói từ file<input type="file" id="pkfile" accept="*/*"></label></div>
+            <div id="pkprev" hidden><p class="live" id="pkdiff"></p><ul class="mini tdl" id="pkconf"></ul><details><summary>Xem chi tiết</summary><ul class="mini" id="pkdet"></ul></details><div class="rowb"><button class="btn" id="pkapply" type="button">Cập nhật</button><button class="btn ghost" id="pkcancel" type="button">Để sau</button></div></div>
+            <div class="rowb"><button class="btn ghost" id="pkexp" type="button">Xuất gói kiến thức</button><button class="btn ghost" id="pkdel" type="button">Gỡ gói</button></div>
+            <div id="pkexpbox" hidden><p class="live">Bỏ chọn những câu không muốn đưa lên kho công khai. Câu có số điện thoại hoặc tên học sinh đã được bỏ chọn sẵn.</p><ul class="mini" id="pkexplist"></ul><div class="rowb"><button class="btn" id="pkexpok" type="button">Lưu file gói</button></div></div>
+          </div>
           <p class="live">Dạy Mimi câu trả lời riêng của lớp, trường. Có thể nói: "Dạy Mimi, câu hỏi … trả lời …".</p>
           <input type="text" id="kbq" placeholder="Câu hỏi, VD: Ai là hiệu trưởng?">
           <input type="text" id="kba" placeholder="Câu trả lời">
@@ -1955,7 +1967,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
   /* 11.2 Dạy Mimi: câu hỏi – câu trả lời do thầy cô nhập */
   function kbAll(){ return loadJ('mimi_kb', []); }
   function kbSave(list){ return saveJ('mimi_kb', list); }
-  function kbAdd(q, a){ q = String(q || '').trim(); a = String(a || '').trim(); if(!q || !a) return false; try { slAliasDrop(q); } catch(e){} var l = kbAll(), k = norm(q), i = l.findIndex(function(x){ return norm(x.q) === k; }); if(i >= 0) l[i].a = a; else l.push({q:q, a:a}); return kbSave(l); }
+  function kbAdd(q, a){ q = String(q || '').trim(); a = String(a || '').trim(); if(!q || !a) return false; try { slAliasDrop(q); } catch(e){} var l = kbAll(), k = norm(q), i = l.findIndex(function(x){ return norm(x.q) === k; }); if(i >= 0){ l[i].a = a; delete l[i].pk; delete l[i].pid; } else l.push({q:q, a:a}); return kbSave(l); }
   function kbParse(text){
     var out = [], lines = String(text).split(/\r?\n/), pendQ = null;
     lines.forEach(function(l){
@@ -2777,7 +2789,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     return say(lbl + ' thầy có ' + l.length + ' tiết: ' + l.map(function(x){ return tietName(x.p) + ' lớp ' + classOf(x.txt); }).join('; ') + '.', null, 'explain', ['Tiết sau dạy gì?']);
   }
 
-  root.MimiClass = {loadJ:loadJ, saveJ:saveJ, gtMode:gtMode, gtSetMode:gtSetMode, gtTalk:gtTalk, gtPeople:gtPeople, gtSavePeople:gtSavePeople, gtCur:gtCur, gtEmo:gtEmo, gtIntro:gtIntro, gtScore:gtScore, gtResumeAsk:gtResumeAsk, gtMerge:gtMerge, gtState:function(){ return GT; }, tdTok:tdTok, tkbVoice:tkbVoice, tdBells:tdBells, tdWhen:tdWhen, tdTitle:tdTitle, tdAll:tdAll, tdAdd:tdAdd, tdDone:tdDone, tdDel:tdDel, tdMove:tdMove, tdUpdate:tdUpdate, tdSnooze:tdSnooze, tdList:tdList, tdOn:tdOn, tdOcc:tdOcc, tdOverdue:tdOverdue, tdFmt:tdFmt, todoPlan:todoPlan, todoDue:todoDue, inLesson:inLesson, briefDue:briefDue, brief:brief, todayBox:todayBox, slQFull:slQFull, slAliasMap:slAliasMap, slUnkList:slUnkList, slUnkDel:slUnkDel, slUnkTeach:slUnkTeach, slPending:slPending, slApprove:slApprove, slDrop:slDrop, slApproveAll:slApproveAll, slExtract:slExtract, slExtractQueue:slExtractQueue, slClassList:slClassList, slCurGet:slCurGet, slCurSet:slCurSet, slClass:slClass, slNowClass:slNowClass, slStats:slStats, slTop:slTop, slTopQ:slTopQ, slNewTerm:slNewTerm, slQAdd:slQAdd, slQ:slQ, readFile:readFile, kbAll:kbAll, kbAdd:kbAdd, kbSave:kbSave, kbParse:kbParse, bankAll:bankAll, bankParse:bankParse, saveBank:function(l){ return saveJ('mimi_bank', l); },
+  root.MimiClass = {pkParse:pkParse, pkCur:pkCur, pkDiff:pkDiff, pkApply:pkApply, pkRemove:pkRemove, pkFetch:pkFetch, pkDaily:pkDaily, pkExportList:pkExportList, pkExport:pkExport, PK_URL:PK_URL, loadJ:loadJ, saveJ:saveJ, gtMode:gtMode, gtSetMode:gtSetMode, gtTalk:gtTalk, gtPeople:gtPeople, gtSavePeople:gtSavePeople, gtCur:gtCur, gtEmo:gtEmo, gtIntro:gtIntro, gtScore:gtScore, gtResumeAsk:gtResumeAsk, gtMerge:gtMerge, gtState:function(){ return GT; }, tdTok:tdTok, tkbVoice:tkbVoice, tdBells:tdBells, tdWhen:tdWhen, tdTitle:tdTitle, tdAll:tdAll, tdAdd:tdAdd, tdDone:tdDone, tdDel:tdDel, tdMove:tdMove, tdUpdate:tdUpdate, tdSnooze:tdSnooze, tdList:tdList, tdOn:tdOn, tdOcc:tdOcc, tdOverdue:tdOverdue, tdFmt:tdFmt, todoPlan:todoPlan, todoDue:todoDue, inLesson:inLesson, briefDue:briefDue, brief:brief, todayBox:todayBox, slQFull:slQFull, slAliasMap:slAliasMap, slUnkList:slUnkList, slUnkDel:slUnkDel, slUnkTeach:slUnkTeach, slPending:slPending, slApprove:slApprove, slDrop:slDrop, slApproveAll:slApproveAll, slExtract:slExtract, slExtractQueue:slExtractQueue, slClassList:slClassList, slCurGet:slCurGet, slCurSet:slCurSet, slClass:slClass, slNowClass:slNowClass, slStats:slStats, slTop:slTop, slTopQ:slTopQ, slNewTerm:slNewTerm, slQAdd:slQAdd, slQ:slQ, readFile:readFile, kbAll:kbAll, kbAdd:kbAdd, kbSave:kbSave, kbParse:kbParse, bankAll:bankAll, bankParse:bankParse, saveBank:function(l){ return saveJ('mimi_bank', l); },
     classes:classes, saveClasses:function(o){ return saveJ('mimi_classes', o); }, parseNames:parseNames, setCur:function(k){ store('mimi_curclass', k); }, curClass:curClass,
     tkbAll:tkbAll, parseTkb:parseTkb, saveTkb:function(l){ return saveJ('mimi_tkb', l); }, parseBells:parseBells, saveBells:function(b){ return saveJ('mimi_bells', b); }, bells:bells, bellAlert:bellAlert,
     backup:function(){ return JSON.stringify({kb:kbAll(), bank:bankAll(), classes:classes(), tkb:tkbAll(), bells:bells(), name:store('mimi_user') || ''}); },
@@ -2791,7 +2803,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
       umAll:umAll, umPut:umPut, umDel:umDel, umExport:umExport, umImport:umImport, pinHas:pinHas, pinSet:pinSet, pinCheck:pinCheck,
       remindDue:remindDue, remindPlan:remindPlan, nextLesson:nextLesson, sessionAns:sessionAns};
     for(var k in E) root.MimiClass[k] = E[k];
-    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin', 'mimi_kb_cho', 'mimi_dialect', 'mimi_sl_unknown', 'mimi_sl_queue', 'mimi_sl_class', 'mimi_sl_cur', 'mimi_sl_alias', 'mimi_sl_web', 'mimi_todo', 'mimi_brief', 'mimi_people', 'mimi_mode', 'mimi_onboard', 'mimi_talk', 'mimi_big'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
+    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin', 'mimi_kb_cho', 'mimi_dialect', 'mimi_sl_unknown', 'mimi_sl_queue', 'mimi_sl_class', 'mimi_sl_cur', 'mimi_sl_alias', 'mimi_sl_web', 'mimi_todo', 'mimi_brief', 'mimi_people', 'mimi_mode', 'mimi_onboard', 'mimi_talk', 'mimi_big', 'mimi_pack', 'mimi_pack_bak', 'mimi_pack_chk', 'mimi_pack_ver'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
     root.MimiClass.backup = function(){ var o = JSON.parse(b0()); EXTK.forEach(function(k){ o[k] = loadJ(k, null); }); return JSON.stringify(o); };
     root.MimiClass.restore = function(t){ var ok = r0(t), o = JSON.parse(t); EXTK.forEach(function(k){ if(o[k] != null) saveJ(k, o[k]); }); return ok; };
   })();
@@ -3854,6 +3866,95 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     }
     Object.keys(o).forEach(function(k){ if(k === 'name'){ if(!store('mimi_user') && o.name) store('mimi_user', o.name); return; } var sk = MAP[k] || (/^mimi_/.test(k) ? k : null); if(!sk || o[k] == null) return; if(/^(mimi_pin|mimi_mode|mimi_onboard)$/.test(sk) && loadJ(sk, null) != null) return; saveJ(sk, mergeVal(loadJ(sk, null), o[k])); });
     return n;
+  }
+
+
+  /* ======================= Đợt 3: gói kiến thức của thầy (cập nhật từ kho công khai) ======================= */
+  var PK_URL = 'https://raw.githubusercontent.com/nguyenchidungc3atn-gif/mimi-kienthuc/main/goi-kien-thuc.json';
+  var PK_MAX = 2 * 1024 * 1024, PK_ALEN = 2000, PK_QLEN = 400;
+  function pkClean(x, n){ return String(x == null ? '' : x).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/\r\n?/g, '\n').trim().slice(0, n); }
+  // Đọc và kiểm tra một gói. Trả về {ok, pack, bad, err}
+  function pkParse(text){
+    if(typeof text !== 'string') return {ok:false, err:'Không đọc được file.'};
+    if(text.length > PK_MAX) return {ok:false, err:'File gói lớn hơn 2 MB nên Mimi không nhận.'};
+    var o; try { o = JSON.parse(text.replace(/^\uFEFF/, '')); } catch(e){ return {ok:false, err:'File gói bị hỏng hoặc không đúng định dạng.'}; }
+    if(!o || o.mimiPack !== 1 || !Array.isArray(o.items)) return {ok:false, err:'Đây không phải gói kiến thức của Mimi.'};
+    var ver = parseInt(o.ver, 10); if(!(ver >= 1)) return {ok:false, err:'Gói không có số phiên bản hợp lệ.'};
+    var items = [], bad = 0, seen = {};
+    o.items.slice(0, 20000).forEach(function(it, i){
+      if(!it || typeof it !== 'object'){ bad++; return; }
+      var q = pkClean(it.q, PK_QLEN), a = pkClean(it.a, PK_ALEN); if(!q || !a){ bad++; return; }
+      var id = pkClean(it.id, 60) || ('q:' + slKey(q.split(';')[0])); if(seen[id]){ bad++; return; } seen[id] = 1;
+      items.push({id:id, q:q, a:a, mon:pkClean(it.mon, 40), lop:pkClean(it.lop, 20)});
+    });
+    var bank = Array.isArray(o.bank) ? o.bank.slice(0, 5000).filter(function(b){ return b && typeof b === 'object' && b.q; }) : [];
+    return {ok:true, bad:bad, pack:{ten:pkClean(o.ten, 120) || 'Gói kiến thức', ver:ver, ngay:pkClean(o.ngay, 20), tacgia:pkClean(o.tacgia, 120), items:items, bank:bank}};
+  }
+  function pkCur(){ var o = loadJ('mimi_pack', null); return o && o.ver ? o : null; }
+  function pkKeyQ(q){ return slKey(String(q).split(';')[0]); }
+  // So sánh gói mới với gói đang dùng và câu thầy tự dạy
+  function pkDiff(pack){
+    var cur = pkCur(), old = {}, kb = kbAll(), mine = {};
+    (cur ? cur.items : []).forEach(function(x){ old[x.id] = x; });
+    kb.forEach(function(x){ if(!x.pk) mine[pkKeyQ(x.q)] = x; });
+    var neu = [], chg = [], same = [], conf = [], seenNew = {};
+    pack.items.forEach(function(x){
+      seenNew[x.id] = 1; var o = old[x.id];
+      if(!o) neu.push(x); else if(o.q !== x.q || o.a !== x.a) chg.push(x); else same.push(x);
+      var m = mine[pkKeyQ(x.q)]; if(m && m.a !== x.a) conf.push({id:x.id, q:x.q, mine:m.a, pack:x.a});
+    });
+    var del = (cur ? cur.items : []).filter(function(x){ return !seenNew[x.id]; });
+    return {neu:neu, chg:chg, del:del, same:same, conf:conf, from:cur ? cur.ver : 0, to:pack.ver, newer:!cur || pack.ver > cur.ver};
+  }
+  // Nạp gói. choice: {id: 'pack'|'mine'}; mặc định giữ câu của máy
+  function pkApply(pack, choice){
+    choice = choice || {}; var cur = pkCur(), kb = kbAll(), bak = loadJ('mimi_pack_bak', {}) || {};
+    kb = kb.filter(function(x){ return !x.pk; }); // bỏ câu của gói cũ, nạp lại theo gói mới
+    pack.items.forEach(function(x){
+      var k = pkKeyQ(x.q), mi = -1; kb.forEach(function(y, i){ if(mi < 0 && !y.pk && pkKeyQ(y.q) === k) mi = i; });
+      if(mi >= 0){ if(choice[x.id] === 'pack'){ if(!bak[k]) bak[k] = {q:kb[mi].q, a:kb[mi].a}; kb.splice(mi, 1); } else return; }
+      kb.push({q:x.q, a:x.a, pk:pack.ver, pid:x.id});
+    });
+    kbSave(kb); saveJ('mimi_pack_bak', bak);
+    if(pack.bank && pack.bank.length && typeof bankAll === 'function'){ try { var bk = bankAll(), ids = {}; bk.forEach(function(b){ ids[b.id || b.q] = 1; }); pack.bank.forEach(function(b){ if(!ids[b.id || b.q]) bk.push(b); }); saveJ('mimi_bank', bk); } catch(e){} }
+    saveJ('mimi_pack', {ten:pack.ten, ver:pack.ver, ngay:pack.ngay, tacgia:pack.tacgia, items:pack.items, at:Date.now()});
+    return true;
+  }
+  function pkRemove(){
+    var cur = pkCur(); if(!cur) return false; var bak = loadJ('mimi_pack_bak', {}) || {};
+    var kb = kbAll().filter(function(x){ return !x.pk; });
+    Object.keys(bak).forEach(function(k){ if(!kb.some(function(y){ return pkKeyQ(y.q) === k; })) kb.push({q:bak[k].q, a:bak[k].a}); });
+    kbSave(kb); localStorage.removeItem('mimi_pack'); localStorage.removeItem('mimi_pack_bak'); return true;
+  }
+  // Tải gói từ kho (không dùng bộ nhớ tạm)
+  function pkFetch(url){ var u = (url || PK_URL) + (/\?/.test(url || PK_URL) ? '&' : '?') + 't=' + Date.now(); return getText(u, 1).then(function(t){ var r = pkParse(t); if(!r.ok) throw new Error(r.err); return r; }); }
+  // Kiểm tra mỗi ngày một lần. Chế độ thầy: chỉ báo; chế độ học sinh: tự nạp
+  function pkDaily(force){
+    var today = dKey(new Date()); if(!force && loadJ('mimi_pack_chk', '') === today) return P({skip:true});
+    return pkFetch().then(function(r){ saveJ('mimi_pack_chk', today); var d = pkDiff(r.pack);
+      if(!d.newer) return {newer:false, pack:r.pack, diff:d};
+      if(gtMode() === 'student'){ pkApply(r.pack, {}); return {newer:true, auto:true, pack:r.pack, diff:d}; }
+      saveJ('mimi_pack_new', {ver:r.pack.ver, ngay:r.pack.ngay}); return {newer:true, auto:false, pack:r.pack, diff:d};
+    }).catch(function(e){ return {err:String(e && e.message || e)}; });
+  }
+  // Xuất gói: câu thầy dạy + câu đã duyệt + câu của gói đang dùng
+  var PK_PHONE = /(?:\+?84|0)(?:[\s.\-]?\d){8,10}/;
+  function pkPrivate(x){
+    var t = x.q + ' ' + x.a; if(PK_PHONE.test(t.replace(/(\d)[\s.](?=\d)/g, '$1'))) return 'có số điện thoại';
+    var cs = typeof classes === 'function' ? classes() : {}, names = []; Object.keys(cs).forEach(function(k){ (cs[k] || []).forEach(function(n){ if(String(n).trim().split(/\s+/).length >= 2) names.push(String(n).trim()); }); });
+    var low = t.toLowerCase(); for(var i=0;i<names.length;i++){ if(low.indexOf(names[i].toLowerCase()) >= 0) return 'có tên học sinh ' + names[i]; }
+    return '';
+  }
+  function pkExportList(){
+    var cur = pkCur(), out = [], seen = {};
+    kbAll().forEach(function(x){ var k = pkKeyQ(x.q); if(seen[k]) return; seen[k] = 1; var id = x.pid || ('q:' + k), why = pkPrivate(x); out.push({id:id, q:x.q, a:x.a, src:x.pk ? 'gói' : 'thầy dạy', keep:!why, why:why}); });
+    return out;
+  }
+  function pkExport(sel, meta){
+    meta = meta || {}; var cur = pkCur(), ver = Math.max(cur ? cur.ver : 0, loadJ('mimi_pack_ver', 0) || 0) + 1, list = sel || pkExportList().filter(function(x){ return x.keep; });
+    saveJ('mimi_pack_ver', ver);
+    var d = new Date(), o = {mimiPack:1, ten:meta.ten || 'Kiến thức của thầy Nguyễn Chí Dũng', ver:ver, ngay:d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()), tacgia:meta.tacgia || 'Nguyễn Chí Dũng – Trường THCS và THPT An Thạnh 3', items:list.map(function(x){ return {id:x.id, q:x.q, a:x.a}; })};
+    return JSON.stringify(o, null, 1);
   }
 
   function slAfter(t, r){
@@ -15944,7 +16045,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     function onFile(id, fn){ var inp = $$(id); inp.addEventListener('change', function(){ var f = inp.files && inp.files[0]; if(!f) return;
       C.readFile(f).then(function(t){ return fn(t, f); }).catch(function(e){ alert('Không đọc được file ' + f.name + ': ' + (e && e.message || e)); }).then(function(){ inp.value = ''; }); }); }
     // Dạy Mimi
-    function drawKb(){ var ul = $$('#kblist'), l = C.kbAll(); ul.innerHTML = ''; if(!l.length){ ul.append(li('Chưa có câu nào.')); return; }
+    function drawKb(){ var ul = $$('#kblist'), all = C.kbAll(), l = all.filter(function(x){ return !x.pk; }), np = all.length - l.length; ul.innerHTML = ''; if(np) ul.append(li('… và ' + np + ' câu từ gói kiến thức (xem ở khung Gói kiến thức).')); if(!l.length){ ul.append(li('Chưa có câu nào thầy tự dạy.')); return; }
       l.slice().reverse().forEach(function(x){ ul.append(li(x.q + ' → ' + x.a, function(){ C.kbSave(C.kbAll().filter(function(y){ return y.q !== x.q; })); drawKb(); })); }); }
     $$('#kbadd').onclick = function(){ if(C.kbAdd($$('#kbq').value, $$('#kba').value)){ $$('#kbq').value = ''; $$('#kba').value = ''; drawKb(); } else alert('Nhập cả câu hỏi và câu trả lời nhé.'); };
     var IMP = {};
@@ -16526,6 +16627,37 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#obdone').onclick = obEnd;
     if(!C.loadJ('mimi_onboard', false)){ setTimeout(function(){ $$('#obox').hidden = false; obShow(1); }, 3000); }
     modeApply();
+
+
+    /* ---------- Gói kiến thức ---------- */
+    var PKU = {pack:null, diff:null, choice:{}};
+    function pkInfo(){ var c = C.pkCur(); note('#pkinfo', c ? 'Đang dùng: ' + c.ten + ', bản ' + c.ver + (c.ngay ? ' (' + c.ngay.split('-').reverse().join('/') + ')' : '') + ', ' + c.items.length + ' câu.' : 'Chưa nạp gói nào. Bấm "Kiểm tra cập nhật" để tải gói của thầy.'); $$('#pkdel').hidden = !c; }
+    function pkShow(r){
+      PKU.pack = r.pack; PKU.diff = C.pkDiff(r.pack); PKU.choice = {}; var d = PKU.diff;
+      $$('#pkprev').hidden = false;
+      note('#pkdiff', (d.newer ? '' : 'Gói này không mới hơn gói đang dùng. ') + r.pack.ten + ', bản ' + r.pack.ver + (r.pack.ngay ? ', ngày ' + r.pack.ngay.split('-').reverse().join('/') : '') + ': ' + d.neu.length + ' câu mới, ' + d.chg.length + ' câu sửa, ' + d.del.length + ' câu bỏ' + (r.bad ? ', ' + r.bad + ' câu lỗi bị bỏ qua' : '') + '.' + (d.conf.length ? ' Có ' + d.conf.length + ' câu trùng với câu thầy tự dạy, thầy chọn bên dưới (không chọn thì giữ câu của máy).' : ''));
+      var cf = $$('#pkconf'); cf.innerHTML = '';
+      d.conf.slice(0, 100).forEach(function(x){ var e = document.createElement('li'), sp = document.createElement('span'), sel = document.createElement('select');
+        sp.textContent = x.q.split(';')[0] + ' — Máy: ' + x.mine.slice(0, 80) + ' | Gói: ' + x.pack.slice(0, 80);
+        [['mine', 'Giữ câu của máy'], ['pack', 'Dùng câu trong gói']].forEach(function(o){ var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.append(op); });
+        sel.onchange = function(){ PKU.choice[x.id] = sel.value; }; e.append(sp, sel); cf.append(e); });
+      var dt = $$('#pkdet'); dt.innerHTML = '';
+      [['Mới', d.neu], ['Sửa', d.chg], ['Bỏ', d.del]].forEach(function(g){ g[1].slice(0, 60).forEach(function(x){ dt.append(li(g[0] + ': ' + x.q.split(';')[0])); }); if(g[1].length > 60) dt.append(li('… và ' + (g[1].length - 60) + ' câu ' + g[0].toLowerCase() + ' khác.')); });
+    }
+    $$('#pkcheck').onclick = function(){ note('#pkinfo', 'Đang tải gói kiến thức…'); C.pkFetch().then(function(r){ pkInfo(); pkShow(r); }).catch(function(e){ pkInfo(); note('#pkdiff', ''); alert('Không tải được gói kiến thức: ' + (e.message || e) + '\nKiến thức cũ vẫn giữ nguyên.'); }); };
+    onFile('#pkfile', function(t){ var r = C.pkParse(t); if(!r.ok){ alert(r.err + '\nKiến thức cũ vẫn giữ nguyên.'); return; } pkShow(r); });
+    $$('#pkapply').onclick = function(){ if(!PKU.pack) return; C.pkApply(PKU.pack, PKU.choice); try { localStorage.removeItem('mimi_pack_new'); } catch(e){} $$('#pkprev').hidden = true; $$('#pknew').hidden = true; pkInfo(); if(typeof drawKb === 'function') drawKb(); if(typeof drawBank === 'function') drawBank(); note('#pkinfo', 'Đã cập nhật lên bản ' + PKU.pack.ver + '. ' + $$('#pkinfo').textContent); };
+    $$('#pkcancel').onclick = function(){ $$('#pkprev').hidden = true; };
+    $$('#pkdel').onclick = function(){ if(!confirm('Gỡ gói kiến thức? Các câu của gói sẽ bị xóa, câu thầy tự dạy vẫn giữ nguyên.')) return; C.pkRemove(); pkInfo(); if(typeof drawKb === 'function') drawKb(); };
+    $$('#pkexp').onclick = function(){ var L = C.pkExportList(), ul = $$('#pkexplist'); ul.innerHTML = ''; $$('#pkexpbox').hidden = false; PKU.exp = L;
+      if(!L.length){ ul.append(li('Chưa có câu nào để xuất.')); return; }
+      L.forEach(function(x){ var e = document.createElement('li'), ck = document.createElement('input'), sp = document.createElement('span'); ck.type = 'checkbox'; ck.checked = x.keep; ck.onchange = function(){ x.keep = ck.checked; }; sp.textContent = x.q.split(';')[0] + ' → ' + x.a.slice(0, 70) + (x.why ? ' (' + x.why + ')' : '') + ' · ' + x.src; e.append(ck, sp); ul.append(e); }); };
+    $$('#pkexpok').onclick = function(){ var sel = (PKU.exp || []).filter(function(x){ return x.keep; }); if(!sel.length){ alert('Chưa chọn câu nào.'); return; } var t = C.pkExport(sel); saveOut('goi-kien-thuc.json', t); $$('#pkexpbox').hidden = true; note('#pkinfo', 'Đã lưu file goi-kien-thuc.json (' + sel.length + ' câu, bản ' + JSON.parse(t).ver + '). Gửi file này để đưa lên kho mimi-kienthuc.'); };
+    $$('#pknew').onclick = function(){ var d = $$('#mycls'); d.open = true; var t = document.querySelector('#mycls .tab[data-p="p-kb"]'); if(t) t.click(); $$('#pkcheck').click(); d.scrollIntoView({behavior:'smooth', block:'start'}); };
+    function pkNewShow(){ var n = C.loadJ('mimi_pack_new', null), c = C.pkCur(); var on = n && C.gtMode() === 'teacher' && (!c || n.ver > c.ver); $$('#pknew').hidden = !on; if(on) $$('#pknew').textContent = '📚 Có kiến thức mới – bản ' + n.ver + '. Bấm để xem và cập nhật.'; }
+    pkInfo(); pkNewShow();
+    setInterval(function(){ var st = C.gtMode() === 'student'; $$('#pkbox').hidden = st; if(st) $$('#pknew').hidden = true; }, 2000); $$('#pkbox').hidden = C.gtMode() === 'student';
+    setTimeout(function(){ C.pkDaily(false).then(function(r){ if(r && r.auto) pkInfo(); pkNewShow(); }); }, 5000);
 
     // Sao lưu
     $$('#bkout').onclick = function(){ var data = C.backup(), name = 'Mimi-sao-luu-' + new Date().toISOString().slice(0, 10) + '.json';

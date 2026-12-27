@@ -6,8 +6,8 @@ android {
         applicationId 'vn.anthanh3.mimi'
         minSdk 24
         targetSdk 35
-        versionCode 35
-        versionName '2.17'
+        versionCode 36
+        versionName '2.18'
     }
     signingConfigs {
         debug {
