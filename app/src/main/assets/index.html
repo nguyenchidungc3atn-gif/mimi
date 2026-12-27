@@ -92,6 +92,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   background:radial-gradient(120% 90% at 50% 15%,var(--st1),var(--st2)); border:1px solid var(--line);
 }
 .stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y}
+.stage{background:radial-gradient(90% 70% at 50% 38%,#1f4a55 0%,#0f2a33 45%,#07161c 100%);border-color:#0b222a}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 35% at 50% 92%,rgba(79,243,224,.16),transparent 70%)}
+.stage .chip{z-index:2}
 .chip{
   position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;
   padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:600;font-size:.88rem;
@@ -195,7 +198,7 @@ body.ovon{overflow:hidden}
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.14.2</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.15</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -15020,7 +15023,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
 
   /* ---------- Robot: shared pose, then 3D (or 2D fallback) ---------- */
   var stage = $('#stage'), canvas = $('#cv');
-  var low = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  var low = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
   $('#saver').checked = !!low;
   var saver = !!low;
   var K = {mouth:0, eyeS:1, blink:0, lookX:0, lookY:0, headZ:0, eyeX:0, eyeY:0, ear:0.5, bob:0, tilt:0};
@@ -15085,51 +15088,111 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
 
   var renderer = null;
   if(typeof THREE !== 'undefined'){
-    try { renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:!low, alpha:true, powerPreference:'low-power'}); } catch(e){ renderer = null; }
+    try { renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:!low, alpha:true, powerPreference:'default'}); } catch(e){ renderer = null; }
   }
 
   if(renderer){
-    var seg = low ? [20, 14] : [40, 28];
+    /* ---- Mimi 3D: nhựa bóng, kính tối, đèn phát sáng, vòng năng lượng, hạt lấp lánh, màn chào khi mở app ---- */
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+    var seg = low ? [32, 22] : [64, 44];
     var scene = new THREE.Scene();
-    var cam = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
-    cam.position.set(0, -0.5, 9.2); cam.lookAt(0, -0.5, 0);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x7f98a1, 1.0));
-    var sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(3, 4, 6); scene.add(sun);
-    var mat = function(c, o){ var p = {color:c, roughness:0.4, metalness:0.05}; if(o){ for(var k in o) p[k] = o[k]; } return new THREE.MeshStandardMaterial(p); };
-    var glowMat = function(c){ return new THREE.MeshStandardMaterial({color:0x0b1a1e, emissive:c, emissiveIntensity:1, roughness:0.5}); };
+    var cam = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
+    cam.position.set(0, -0.35, 10); cam.lookAt(0, -0.55, 0);
+    // Môi trường phản chiếu tự tạo (không tải ảnh): phòng tối có vài tấm đèn
+    try {
+      var pm = new THREE.PMREMGenerator(renderer), env = new THREE.Scene();
+      env.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.MeshBasicMaterial({color:0x10232c, side:THREE.BackSide})));
+      var panel = function(c, w, h, x, y, z){ var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({color:c, side:THREE.DoubleSide})); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
+      panel(0xffffff, 10, 6, 0, 9, 6); panel(0xbfeff0, 6, 10, -10, 2, 2); panel(0xffe2c4, 5, 8, 10, 1, -3); panel(0x3fd6c8, 14, 2, 0, -8, 4);
+      scene.environment = pm.fromScene(env, 0.04).texture; pm.dispose();
+    } catch(e){}
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x274650, 0.55));
+    var key = new THREE.DirectionalLight(0xfff4e8, 1.6); key.position.set(3, 5, 7); scene.add(key);
+    var rim = new THREE.DirectionalLight(0x5ff2e2, 1.4); rim.position.set(-5, 2, -5); scene.add(rim);
+    var rim2 = new THREE.DirectionalLight(0x8ab4ff, 0.8); rim2.position.set(5, -1, -4); scene.add(rim2);
+
+    var phys = function(c, o){ var p = {color:c, roughness:0.28, metalness:0.0, clearcoat:1, clearcoatRoughness:0.12, envMapIntensity:1.1}; if(o){ for(var k in o) p[k] = o[k]; } return new THREE.MeshPhysicalMaterial(p); };
+    var metal = function(c, r){ return new THREE.MeshStandardMaterial({color:c, metalness:0.85, roughness:r == null ? 0.25 : r, envMapIntensity:1.3}); };
+    var glowMat = function(c){ var m = new THREE.MeshStandardMaterial({color:0x061316, emissive:c, emissiveIntensity:1, roughness:0.4}); m.toneMapped = false; return m; };
     var ball = function(r, m){ return new THREE.Mesh(new THREE.SphereGeometry(r, seg[0], seg[1]), m); };
+    // Quầng sáng mềm (sprite cộng màu)
+    var gtex = (function(){ var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,0.55)'); g.addColorStop(0.6, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = g; x.fillRect(0, 0, 128, 128); var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
+    var halo = function(c, sz, op){ var m = new THREE.SpriteMaterial({map:gtex, color:c, transparent:true, opacity:op, blending:THREE.AdditiveBlending, depthWrite:false}); var sp = new THREE.Sprite(m); sp.scale.set(sz, sz, 1); sp.userData.op = op; sp.userData.sz = sz; return sp; };
+
     var rig = new THREE.Group(); scene.add(rig);
-    var head = new THREE.Group(); head.position.y = 0.4; rig.add(head);
-    var shell = ball(1, mat(0xEAF1F3, {roughness:0.3})); shell.scale.set(1.28, 1, 1.08); head.add(shell);
-    var visor = ball(1, mat(0x0F222A, {roughness:0.15, metalness:0.3})); visor.scale.set(1.02, 0.72, 0.5); visor.position.set(0, 0.02, 0.62); head.add(visor);
+    var body = new THREE.Group(); rig.add(body);
+    var head = new THREE.Group(); head.position.y = 0.4; body.add(head);
+    var shellMat = phys(0xF4F8FA); var shell = ball(1, shellMat); shell.scale.set(1.28, 1, 1.08); head.add(shell);
+    var visor = ball(1, phys(0x050d12, {roughness:0.08, metalness:0.2, clearcoat:1, clearcoatRoughness:0.03, envMapIntensity:1.6})); visor.scale.set(1.04, 0.74, 0.52); visor.position.set(0, 0.02, 0.6); head.add(visor);
+    var bezel = new THREE.Mesh(new THREE.TorusGeometry(1, 0.035, 12, 96), metal(0x9fe9e1, 0.2)); bezel.scale.set(1.04, 0.74, 1); bezel.position.set(0, 0.02, 0.86); head.add(bezel);
     var eyeGroup = new THREE.Group(); head.add(eyeGroup);
-    var eyeL = ball(1, glowMat(0x47C7BC)), eyeR = ball(1, glowMat(0x47C7BC));
-    eyeL.position.set(-0.42, 0.12, 1.06); eyeR.position.set(0.42, 0.12, 1.06); eyeGroup.add(eyeL, eyeR);
-    var mouth = ball(1, glowMat(0x47C7BC)); mouth.position.set(0, -0.22, 1.09); mouth.scale.set(0.2, 0.03, 0.06); head.add(mouth);
-    var earL = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.24, 24), mat(0xCFE0E4)); earL.rotation.z = Math.PI/2; earL.position.set(-1.3, 0, 0);
+    var EYE = 0x2EE6D2;
+    var eyeL = ball(1, glowMat(EYE)), eyeR = ball(1, glowMat(EYE));
+    eyeL.position.set(-0.42, 0.12, 1.07); eyeR.position.set(0.42, 0.12, 1.07); eyeGroup.add(eyeL, eyeR);
+    var hEL = halo(EYE, 0.95, 0.55), hER = halo(EYE, 0.95, 0.55); hEL.position.set(-0.42, 0.12, 1.12); hER.position.set(0.42, 0.12, 1.12); eyeGroup.add(hEL, hER);
+    var shineL = ball(0.045, new THREE.MeshBasicMaterial({color:0xffffff})), shineR = shineL.clone(); shineL.position.set(-0.36, 0.22, 1.13); shineR.position.set(0.48, 0.22, 1.13); eyeGroup.add(shineL, shineR);
+    var mouth = ball(1, glowMat(EYE)); mouth.position.set(0, -0.22, 1.1); mouth.scale.set(0.2, 0.03, 0.06); head.add(mouth);
+    var hM = halo(EYE, 0.7, 0.35); hM.position.set(0, -0.22, 1.14); head.add(hM);
+    var cheekL = halo(0xff8fb3, 0.42, 0.28), cheekR = halo(0xff8fb3, 0.42, 0.28); cheekL.position.set(-0.78, -0.12, 1.0); cheekR.position.set(0.78, -0.12, 1.0); head.add(cheekL, cheekR);
+    var earL = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.24, 48), metal(0xd9e6ea, 0.18)); earL.rotation.z = Math.PI/2; earL.position.set(-1.3, 0, 0);
     var earR = earL.clone(); earR.position.x = 1.3; head.add(earL, earR);
-    var earGlowMat = glowMat(0x47C7BC);
-    var earGL = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.06, 24), earGlowMat); earGL.rotation.z = Math.PI/2; earGL.position.set(-1.43, 0, 0);
+    var earGlowMat = glowMat(EYE);
+    var earGL = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.06, 48), earGlowMat); earGL.rotation.z = Math.PI/2; earGL.position.set(-1.43, 0, 0);
     var earGR = earGL.clone(); earGR.position.x = 1.43; head.add(earGL, earGR);
-    var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 8), mat(0xB9CBD0)); stem.position.set(0, 1.18, 0); head.add(stem);
-    var tipMat = glowMat(0x47C7BC); var tip = ball(0.11, tipMat); tip.position.set(0, 1.5, 0); head.add(tip);
-    var torso = ball(1, mat(0xDDE8EB)); torso.scale.set(0.95, 0.8, 0.75); torso.position.y = -1.7; rig.add(torso);
-    var chestMat = glowMat(0x47C7BC); var chest = ball(0.13, chestMat); chest.scale.set(1, 1, 0.35); chest.position.set(0, -1.55, 0.7); rig.add(chest);
-    var armL = ball(0.22, mat(0xCFE0E4)); armL.position.set(-1.2, -1.7, 0.1);
-    var armR = ball(0.22, mat(0xCFE0E4)); armR.position.set(1.2, -1.7, 0.1); rig.add(armL, armR);
-    var shadow = new THREE.Mesh(new THREE.CircleGeometry(1.5, 32), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.16}));
-    shadow.rotation.x = -Math.PI/2; shadow.position.y = -2.75; scene.add(shadow);
+    var hEarL = halo(EYE, 0.8, 0.3), hEarR = halo(EYE, 0.8, 0.3); hEarL.position.set(-1.5, 0, 0); hEarR.position.set(1.5, 0, 0); head.add(hEarL, hEarR);
+    var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.5, 16), metal(0xc9d8dc, 0.2)); stem.position.set(0, 1.18, 0); head.add(stem);
+    var tipMat = glowMat(EYE); var tip = ball(0.11, tipMat); tip.position.set(0, 1.5, 0); head.add(tip);
+    var hTip = halo(EYE, 0.75, 0.6); hTip.position.set(0, 1.5, 0); head.add(hTip);
+    var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 0.3, 40), metal(0xbfd0d5, 0.3)); neck.position.y = -0.78; body.add(neck);
+    var torso = ball(1, phys(0xEEF4F6)); torso.scale.set(0.95, 0.8, 0.75); torso.position.y = -1.7; body.add(torso);
+    var belt = new THREE.Mesh(new THREE.TorusGeometry(0.93, 0.05, 14, 96), metal(0x7fe3d8, 0.22)); belt.rotation.x = Math.PI/2; belt.scale.set(1, 0.79, 1); belt.position.y = -1.86; body.add(belt);
+    var chestMat = glowMat(EYE); var chest = ball(0.13, chestMat); chest.scale.set(1, 1, 0.35); chest.position.set(0, -1.52, 0.72); body.add(chest);
+    var hChest = halo(EYE, 0.7, 0.45); hChest.position.set(0, -1.52, 0.8); body.add(hChest);
+    var armL = ball(0.22, phys(0xE3EDF0)); armL.position.set(-1.2, -1.7, 0.1);
+    var armR = ball(0.22, phys(0xE3EDF0)); armR.position.set(1.2, -1.7, 0.1); body.add(armL, armR);
+    // Đế: vòng năng lượng + bóng mềm
+    var stex = (function(){ var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(0.55, 'rgba(0,0,0,0.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+    var shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), new THREE.MeshBasicMaterial({map:stex, transparent:true, depthWrite:false}));
+    shadow.rotation.x = -Math.PI/2; shadow.position.y = -2.78; scene.add(shadow);
+    var ringMat = new THREE.MeshBasicMaterial({color:EYE, transparent:true, opacity:0.75, blending:THREE.AdditiveBlending, depthWrite:false});
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.022, 8, 128), ringMat); ring.rotation.x = Math.PI/2; ring.position.y = -2.72; scene.add(ring);
+    var ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.012, 8, 128), ringMat.clone()); ring2.material.opacity = 0.35; ring2.rotation.x = Math.PI/2; ring2.position.y = -2.74; scene.add(ring2);
+    var burst = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.03, 8, 128), new THREE.MeshBasicMaterial({color:0xbffcf5, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false}));
+    burst.rotation.x = Math.PI/2; burst.position.y = -2.7; scene.add(burst);
+    var hFloor = halo(EYE, 3.2, 0.22); hFloor.position.set(0, -2.7, 0); scene.add(hFloor);
+    // Hạt lấp lánh bay lên
+    var NP = low ? 28 : 70, pg = new THREE.BufferGeometry(), pp = new Float32Array(NP * 3), pv = [];
+    for(var q=0;q<NP;q++){ pp[q*3] = (Math.random() - 0.5) * 7; pp[q*3+1] = -2.8 + Math.random() * 5.6; pp[q*3+2] = (Math.random() - 0.5) * 4 - 1; pv.push(0.15 + Math.random() * 0.35); }
+    pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+    var pmat = new THREE.PointsMaterial({map:gtex, color:0x9ff8ee, size:0.16, transparent:true, opacity:0.0, blending:THREE.AdditiveBlending, depthWrite:false, sizeAttenuation:true});
+    var dust = new THREE.Points(pg, pmat); scene.add(dust);
 
     var resize = function(){
       var w = stage.clientWidth, hh = stage.clientHeight; if(!w || !hh) return;
-      renderer.setPixelRatio(saver ? 1 : Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(w, hh, false); cam.aspect = w/hh; cam.updateProjectionMatrix();
+      renderer.setPixelRatio(saver ? 1 : Math.min(window.devicePixelRatio || 1, 2.5));
+      renderer.setSize(w, hh, false); cam.aspect = w/hh;
+      var fit = Math.max(0, 0.62 - cam.aspect) * 9; cam.position.z = 10 + fit; cam.updateProjectionMatrix();
     };
     if(window.ResizeObserver){ new ResizeObserver(resize).observe(stage); } else { window.addEventListener('resize', resize); }
     resize();
     $('#saver').onchange = function(){ saver = $('#saver').checked; resize(); };
 
+    // Màn chào khi mở app (khoảng 2,6 giây)
+    var INTRO = rm < 1 ? 0.6 : 2.6, waved = false;
+    var easeOutBack = function(x){ var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+    var clamp01 = function(x){ return x < 0 ? 0 : x > 1 ? 1 : x; };
+    var lastEc = -1;
     var draw = function(t){
+      var it = clamp01(t / INTRO), a = clamp01((t - 0.1) / 1.2), sc = rm < 1 ? 1 : (a < 1 ? Math.max(0.001, easeOutBack(a)) : 1);
+      var power = clamp01((t - 1.05) / 0.35); // đèn bật sáng sau khi Mimi xuất hiện
+      if(rm < 1) power = clamp01(t / 0.4);
+      body.scale.setScalar(sc);
+      body.rotation.y = rm < 1 ? 0 : (1 - (1 - Math.pow(1 - a, 3))) * Math.PI * 2;
+      body.position.y = rm < 1 ? 0 : (1 - easeOutBack(clamp01((t - 0.1) / 1.0))) * -1.2;
       head.rotation.y = K.lookX*0.4*rm + (K.thinking ? Math.sin(t*0.8)*0.12 : 0);
       head.rotation.x = K.lookY*0.22*rm + (K.speaking ? Math.sin(t*5)*0.03 : 0) + (K.thinking ? -0.08 : 0);
       head.rotation.z = K.headZ + Math.sin(t*0.9)*0.015*rm;
@@ -15137,23 +15200,43 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       eyeGroup.position.set(K.eyeX, K.eyeY, 0);
       var sy = 0.24 * K.eyeS * (1 - K.blink*0.92);
       eyeL.scale.set(0.17*K.eyeS, sy, 0.08); eyeR.scale.set(0.17*K.eyeS, sy, 0.08);
+      var hs = 0.95 * K.eyeS * (0.6 + 0.4 * (1 - K.blink)); hEL.scale.set(hs, hs, 1); hER.scale.set(hs, hs, 1);
+      shineL.visible = shineR.visible = K.blink < 0.5;
       mouth.scale.set(0.2 - K.mouth*0.06, 0.025 + K.mouth*0.17, 0.06);
+      hM.material.opacity = power * (0.25 + K.mouth * 0.9);
       stem.rotation.z = K.thinking ? Math.sin(t*9)*0.12 : 0;
-      tipMat.emissive.setHex(K.thinking ? 0xFFB74D : 0x47C7BC);
-      tipMat.emissiveIntensity = K.thinking ? 0.8 + 0.7*Math.sin(t*10) : 0.9;
-      earGlowMat.emissiveIntensity = K.ear;
-      chestMat.emissiveIntensity = K.speaking ? 0.8 + 0.8*pulse : 0.7 + 0.2*Math.sin(t*1.3);
+      var tipC = K.thinking ? 0xFFB74D : EYE;
+      tipMat.emissive.setHex(tipC); hTip.material.color.setHex(tipC);
+      tipMat.emissiveIntensity = power * (K.thinking ? 0.9 + 0.8*Math.sin(t*10) : 1.2 + 0.3*Math.sin(t*3));
+      hTip.material.opacity = power * (K.thinking ? 0.5 + 0.35*Math.sin(t*10) : 0.55 + 0.15*Math.sin(t*3));
+      earGlowMat.emissiveIntensity = power * K.ear * 1.3; hEarL.material.opacity = hEarR.material.opacity = power * Math.min(0.55, 0.12 + K.ear * 0.22);
+      chestMat.emissiveIntensity = power * (K.speaking ? 1 + 1.2*pulse : 0.9 + 0.3*Math.sin(t*1.3)); hChest.material.opacity = power * (K.speaking ? 0.45 + 0.4*pulse : 0.35 + 0.1*Math.sin(t*1.3));
+      eyeL.material.emissiveIntensity = eyeR.material.emissiveIntensity = mouth.material.emissiveIntensity = 0.95 * power;
+      hEL.material.opacity = hER.material.opacity = 0.42 * power;
+      cheekL.material.opacity = cheekR.material.opacity = (K.speaking || (G && (G.name === 'laugh' || G.name === 'celebrate'))) ? 0.38 : 0.22;
       torso.scale.y = 0.8 + Math.sin(t*1.3)*0.012*rm;
       armL.position.y = -1.7 + Math.sin(t*1.3 + 1)*0.04*rm; armR.position.y = -1.7 + Math.sin(t*1.3 + 2)*0.04*rm;
       var g = gesture(t);
       head.rotation.x += g.hx; head.rotation.y += g.hy; head.rotation.z += g.hz;
-      rig.position.y = g.jy;
+      rig.position.y = g.jy + Math.sin(t*1.3)*0.06*rm;
       armR.position.x = 1.2 + g.ax; armR.position.y += g.ay;
       armL.position.x = -1.2 - g.bx; armL.position.y += g.by;
       torso.scale.x = 0.95 * (1 + g.ts); torso.scale.y *= (1 + g.ts);
       if(g.eye){ eyeL.scale.multiplyScalar(1 + g.eye); eyeR.scale.multiplyScalar(1 + g.eye); }
-      var ec = g.col || 0x47C7BC;
-      if(eyeL.material.emissive.getHex() !== ec){ eyeL.material.emissive.setHex(ec); eyeR.material.emissive.setHex(ec); mouth.material.emissive.setHex(ec); }
+      var ec = g.col || EYE;
+      if(ec !== lastEc){ lastEc = ec; [eyeL, eyeR, mouth].forEach(function(m){ m.material.emissive.setHex(ec); }); [hEL, hER, hM].forEach(function(h){ h.material.color.setHex(ec); }); }
+      // Đế và hạt
+      var rp = 1 + Math.sin(t*2.2)*0.03, lift = 1 - Math.min(0.25, rig.position.y * 0.6);
+      ring.scale.set(rp * sc, rp * sc, 1); ring2.scale.set(sc * (1 + Math.sin(t*1.4 + 1)*0.04), sc * (1 + Math.sin(t*1.4 + 1)*0.04), 1);
+      ring.rotation.z = t * 0.6; ring2.rotation.z = -t * 0.35;
+      ringMat.opacity = (0.55 + 0.2*Math.sin(t*2.2)) * clamp01(t / 0.8); ring2.material.opacity = 0.3 * clamp01(t / 0.8);
+      shadow.scale.set(lift * sc, lift * sc, 1); shadow.material.opacity = clamp01(t / 0.6);
+      hFloor.material.opacity = 0.22 * power + (K.speaking ? 0.08*pulse : 0);
+      var bt = t - 1.15; if(bt > 0 && bt < 1.1 && rm === 1){ var bs = 1 + bt * 1.3; burst.scale.set(bs, bs, 1); burst.material.opacity = 0.9 * (1 - bt / 1.1); } else burst.material.opacity = 0;
+      var pa = pg.attributes.position.array, sp = Math.min(0.05, 1/60);
+      for(var q=0;q<NP;q++){ pa[q*3+1] += pv[q] * sp * rm * (t < 1.6 ? 3 : 1); if(pa[q*3+1] > 2.9){ pa[q*3+1] = -2.8; pa[q*3] = (Math.random() - 0.5) * 7; } }
+      pg.attributes.position.needsUpdate = true; pmat.opacity = 0.75 * clamp01((t - 0.9) / 0.6); pmat.size = 0.14 + Math.sin(t*2)*0.02;
+      if(!waved && t > INTRO - 0.9 && rm === 1){ waved = true; if(!G) window.__mimiAct('wave'); }
       renderer.render(scene, cam);
     };
     var loop3 = function(ts){
