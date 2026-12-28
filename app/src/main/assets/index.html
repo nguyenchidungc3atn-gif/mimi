@@ -217,7 +217,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.18</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.18.1</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -2008,7 +2008,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
   function kbW(I, w){ return Math.log((I.n + 1) / ((I.df[w] || 0) + 1)) + 1; } // từ hiếm nặng ký hơn từ chung chung như "định lí", "công thức"
   function kbFind(n){
     var l = kbAll(); if(!l.length) return null;
-    var kw = kbTokens(n), kn = kbNorm(n), keys = kw.filter(function(w){ return /\d/.test(w); }), best = null, bs = 0, bh = 0;
+    var kw = kbTokens(n).filter(function(w, i, l){ return l.indexOf(w) === i; }), kn = kbNorm(n), keys = kw.filter(function(w){ return /\d/.test(w); }), best = null, bs = 0, bh = 0;
     if(!kw.length) return null;
     var I = kbIdf(l), wk = kw.reduce(function(a, w){ return a + kbW(I, w); }, 0);
     l.forEach(function(x){ String(x.q).split(/\s*;\s*/).filter(Boolean).forEach(function(qv){
