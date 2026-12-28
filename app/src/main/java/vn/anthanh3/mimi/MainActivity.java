@@ -282,9 +282,38 @@ public class MainActivity extends Activity {
             if (!ttsReady) { ttsEv("error", id); return; }
             try {
                 tts.setLanguage(Locale.forLanguageTag(lang == null || lang.isEmpty() ? "vi-VN" : lang));
+                tts.setSpeechRate(1.0f);
                 Bundle p = new Bundle();
                 tts.speak(text, TextToSpeech.QUEUE_ADD, p, id);
             } catch (Exception e) { ttsEv("error", id); }
+        }
+        @JavascriptInterface public void speakR(String id, String text, String lang, double rate) { // đọc với tốc độ riêng (0,7 – 1,3)
+            if (!ttsReady) { ttsEv("error", id); return; }
+            try {
+                tts.setLanguage(Locale.forLanguageTag(lang == null || lang.isEmpty() ? "vi-VN" : lang));
+                float r = (float) Math.max(0.5, Math.min(2.0, rate <= 0 ? 1.0 : rate));
+                tts.setSpeechRate(r);
+                tts.speak(text, TextToSpeech.QUEUE_ADD, new Bundle(), id);
+            } catch (Exception e) { ttsEv("error", id); }
+        }
+        /** Gửi yêu cầu chấm bài viết tay tới đúng 2 dịch vụ AI (khóa của thầy, không lưu ở đây). */
+        @JavascriptInterface public void httpPost(final String id, final String url, final String headersJson, final String body) {
+            new Thread(() -> {
+                int code = 0; String out = ""; HttpURLConnection c = null;
+                try {
+                    URL u = new URL(url); String h = u.getHost();
+                    if (!"https".equals(u.getProtocol()) || !("api.anthropic.com".equals(h) || "generativelanguage.googleapis.com".equals(h))) throw new Exception("host");
+                    c = (HttpURLConnection) u.openConnection(); c.setConnectTimeout(15000); c.setReadTimeout(120000); c.setRequestMethod("POST"); c.setDoOutput(true);
+                    JSONObject hj = new JSONObject(headersJson == null ? "{}" : headersJson);
+                    java.util.Iterator<String> it = hj.keys(); while (it.hasNext()) { String k = it.next(); c.setRequestProperty(k, hj.getString(k)); }
+                    byte[] b = (body == null ? "" : body).getBytes(StandardCharsets.UTF_8); c.setFixedLengthStreamingMode(b.length);
+                    java.io.OutputStream os = c.getOutputStream(); os.write(b); os.close();
+                    code = c.getResponseCode(); InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                    if (in != null) { ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n; while ((n = in.read(buf)) > 0 && bo.size() < 3_000_000) bo.write(buf, 0, n); in.close(); out = new String(bo.toByteArray(), StandardCharsets.UTF_8); }
+                } catch (Exception e) { code = 0; out = ""; }
+                finally { if (c != null) c.disconnect(); }
+                js("window.__mimiHttpP&&window.__mimiHttpP[" + JSONObject.quote(id) + "]&&window.__mimiHttpP[" + JSONObject.quote(id) + "]({status:" + code + ",body:" + JSONObject.quote(out) + "})");
+            }).start();
         }
         @JavascriptInterface public void httpGet(final String id, final String url) {
             new Thread(() -> {
