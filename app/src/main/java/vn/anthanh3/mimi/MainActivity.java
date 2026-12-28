@@ -75,7 +75,21 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleNhac(i); }
+    protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleNhac(i); handleKhoa(i); }
+    private boolean listenAfterLoad = false;
+    private void lockFlags(boolean v) {
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(v); setTurnScreenOn(v); }
+        else if (v) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+    }
+    /** Chạm thông báo "Chạm để gọi Mimi": hiện trên màn hình khóa và nghe ngay. */
+    private void handleKhoa(Intent i) {
+        if (i == null || !i.getBooleanExtra("khoa", false)) return;
+        i.removeExtra("khoa");
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
+        else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        if (pageReady) js("window.__mimiListen&&window.__mimiListen()"); else listenAfterLoad = true;
+    }
     private PermissionRequest camReq;
     private WebView printView;
     private static final int REQ_FILE = 8;
@@ -98,7 +112,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(true);
         web.setWebViewClient(new WebViewClient() {
-            @Override public void onPageFinished(WebView v, String url) { pageReady = true; }
+            @Override public void onPageFinished(WebView v, String url) { pageReady = true; if (listenAfterLoad) { listenAfterLoad = false; v.postDelayed(() -> js("window.__mimiListen&&window.__mimiListen()"), 1500); } }
         });
         me = this;
         web.setWebChromeClient(new WebChromeClient() {
@@ -144,6 +158,8 @@ public class MainActivity extends Activity {
 
         web.loadUrl("file:///android_asset/index.html");
         handleNhac(getIntent());
+        handleKhoa(getIntent());
+        if (LockNoti.on(this)) { lockFlags(true); LockNoti.show(this); }
         if (!hasMic()) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
     }
 
@@ -343,8 +359,19 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
                 if (nm != null && id != null) nm.cancel(id.hashCode());
-                if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(false); setTurnScreenOn(false); }
-                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+                if (!LockNoti.on(MainActivity.this)) lockFlags(false); // chế độ màn hình khóa đang bật thì Mimi ở lại
+            });
+        }
+        @JavascriptInterface public boolean lockOn() { return LockNoti.on(MainActivity.this); }
+        @JavascriptInterface public void setLock(final boolean v) { runOnUiThread(() -> { LockNoti.set(MainActivity.this, v); lockFlags(v); }); }
+        @JavascriptInterface public void openLockPerm() {
+            runOnUiThread(() -> {
+                try { // Xiaomi: mục "Quyền khác" có "Hiển thị trên màn hình khóa"
+                    Intent i = new Intent("miui.intent.action.APP_PERM_EDITOR");
+                    i.setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity");
+                    i.putExtra("extra_pkgname", getPackageName()); startActivity(i); return;
+                } catch (Exception ignored) {}
+                try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) {}
             });
         }
         @JavascriptInterface public boolean overlayOk() { return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(MainActivity.this); }
