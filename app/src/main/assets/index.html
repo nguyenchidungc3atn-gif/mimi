@@ -225,12 +225,13 @@ body.big #txt{font-size:1.1rem;min-height:52px}
 .tdutimer{font-size:2em;text-align:center;font-weight:700}.tduq{font-size:1.35em;line-height:1.4;overflow-wrap:anywhere}
 .tdubtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tdub{font:inherit;font-size:2.2em;font-weight:700;min-height:80px;border:0;border-radius:18px;background:#0f7a6c;color:#fff}
 
+#omrout[hidden]{display:none}#omrout>summary{color:#0f7a6c;font-weight:700}
 </style>
 </head>
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.20</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.20.1</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -265,6 +266,35 @@ body.big #txt{font-size:1.1rem;min-height:52px}
       <input type="text" id="txt" placeholder="Hoặc gõ ở đây rồi bấm Gửi" aria-label="Tin nhắn gõ tay" autocomplete="off">
       <button class="btn" id="send" type="button">Gửi</button>
     </div>
+    <details class="opt" id="omrout">
+      <summary>Chấm phiếu trắc nghiệm</summary>
+      <div class="inner">
+          <div id="omrbox">
+            <div class="rowb" id="omrpin"><input type="password" inputmode="numeric" maxlength="4" id="omrp" placeholder="PIN của thầy"><button class="btn ghost" id="omropen" type="button">Mở khóa</button></div>
+            <div id="omrmain" hidden>
+              <div class="omrg"><label>Lớp <select id="omrcls"></select></label><label>Mẫu phiếu <select id="omrtpl"><option value="15p">Phiếu 15 phút (12 TN + 4 Đ/S)</option><option value="2m">Phiếu 2 mặt (20 TN + 4 Đ/S + tự luận)</option></select></label>
+                <label>Tên bài <input type="text" id="omrten" placeholder="VD: Lần 4" list="omrtens"></label><datalist id="omrtens"></datalist></div>
+              <div class="rowb"><label class="btn ghost file">Nạp file đáp án (Word)<input type="file" id="omrda" accept="*/*"></label><label class="btn ghost file">Quét phiếu đáp án mẫu<input type="file" id="omrkeyimg" accept="image/*"></label></div>
+              <p class="live" id="omrkeyinfo">Chưa có đáp án.</p>
+              <div class="omrg"><label>Số câu TN <input type="number" id="omrntn" min="1" max="20" value="12"></label><label>Số câu Đ/S <input type="number" id="omrnds" min="0" max="4" value="4"></label>
+                <label>Điểm 1 câu TN <input type="number" id="omrp1per" step="0.05" min="0"></label><label>hoặc tổng Phần I <input type="number" id="omrp1tot" step="0.05" min="0"></label>
+                <label>Đ/S đúng 1–2–3–4 ý <span class="omrlv"><input type="number" id="omrlv1" step="0.05"><input type="number" id="omrlv2" step="0.05"><input type="number" id="omrlv3" step="0.05"><input type="number" id="omrlv4" step="0.05"></span></label><label>hoặc tổng Phần II <input type="number" id="omrp2tot" step="0.05" min="0"></label>
+                <label id="omrp3row">Điểm tối đa Phần III <input type="number" id="omrp3max" step="0.25" min="0" value="0"></label>
+                <label>Làm tròn tổng <select id="omrround"><option value="none">Không làm tròn</option><option value="0.1">Đến 0,1</option><option value="0.25">Đến 0,25</option></select></label></div>
+              <div class="rowb"><button class="btn" id="omrsave" type="button">Lưu bài kiểm tra</button></div>
+              <p class="live" id="omrtestinfo"></p>
+              <div id="omrscan" hidden>
+                <div class="rowb"><button class="btn" id="omrcam" type="button">📷 Chụp phiếu</button><label class="btn ghost file">Chọn ảnh phiếu<input type="file" id="omrshot" accept="image/*"></label></div>
+                <div class="omrcamw" id="omrcamw" hidden><video id="omrvid" playsinline muted></video><div class="omrguide"><i></i><i></i><i></i><i></i></div><div class="rowb"><button class="btn" id="omrsnap" type="button">Chụp</button><button class="btn ghost" id="omrcamx" type="button">Đóng</button></div></div>
+                <div id="omrres" hidden><canvas id="omrcv"></canvas><p class="live" id="omrinfo"></p><div id="omrfix"></div>
+                  <div class="rowb"><label id="omrp3in">Điểm Phần III <input type="number" id="omrp3" step="0.25" min="0"></label><button class="btn" id="omrrec" type="button">Ghi điểm</button><button class="btn ghost" id="omrsaveimg" type="button">Lưu ảnh</button></div></div>
+                <div class="qtw" id="omrlist"></div>
+                <div class="rowb"><button class="btn ghost" id="omrx" type="button">Xuất Excel bài này</button></div>
+              </div>
+            </div>
+          </div>
+      </div>
+    </details>
     <details class="opt" id="mycls">
       <summary>Lớp học của tôi</summary>
       <div class="inner">
@@ -311,31 +341,6 @@ body.big #txt{font-size:1.1rem;min-height:52px}
             <button class="btn ghost" id="bankclr" type="button">Xóa ngân hàng</button></div>
           <div class="rowb"><button class="btn ghost" id="banktpl" type="button">Tải file mẫu</button><button class="btn ghost" id="bankexp" type="button">Xuất ra file</button></div>
           <p class="live" id="bankinfo"></p>
-          <div class="pkbox" id="omrbox">
-            <b>Chấm phiếu trắc nghiệm</b>
-            <div class="rowb" id="omrpin"><input type="password" inputmode="numeric" maxlength="4" id="omrp" placeholder="PIN của thầy"><button class="btn ghost" id="omropen" type="button">Mở khóa</button></div>
-            <div id="omrmain" hidden>
-              <div class="omrg"><label>Lớp <select id="omrcls"></select></label><label>Mẫu phiếu <select id="omrtpl"><option value="15p">Phiếu 15 phút (12 TN + 4 Đ/S)</option><option value="2m">Phiếu 2 mặt (20 TN + 4 Đ/S + tự luận)</option></select></label>
-                <label>Tên bài <input type="text" id="omrten" placeholder="VD: Lần 4" list="omrtens"></label><datalist id="omrtens"></datalist></div>
-              <div class="rowb"><label class="btn ghost file">Nạp file đáp án (Word)<input type="file" id="omrda" accept="*/*"></label><label class="btn ghost file">Quét phiếu đáp án mẫu<input type="file" id="omrkeyimg" accept="image/*"></label></div>
-              <p class="live" id="omrkeyinfo">Chưa có đáp án.</p>
-              <div class="omrg"><label>Số câu TN <input type="number" id="omrntn" min="1" max="20" value="12"></label><label>Số câu Đ/S <input type="number" id="omrnds" min="0" max="4" value="4"></label>
-                <label>Điểm 1 câu TN <input type="number" id="omrp1per" step="0.05" min="0"></label><label>hoặc tổng Phần I <input type="number" id="omrp1tot" step="0.05" min="0"></label>
-                <label>Đ/S đúng 1–2–3–4 ý <span class="omrlv"><input type="number" id="omrlv1" step="0.05"><input type="number" id="omrlv2" step="0.05"><input type="number" id="omrlv3" step="0.05"><input type="number" id="omrlv4" step="0.05"></span></label><label>hoặc tổng Phần II <input type="number" id="omrp2tot" step="0.05" min="0"></label>
-                <label id="omrp3row">Điểm tối đa Phần III <input type="number" id="omrp3max" step="0.25" min="0" value="0"></label>
-                <label>Làm tròn tổng <select id="omrround"><option value="none">Không làm tròn</option><option value="0.1">Đến 0,1</option><option value="0.25">Đến 0,25</option></select></label></div>
-              <div class="rowb"><button class="btn" id="omrsave" type="button">Lưu bài kiểm tra</button></div>
-              <p class="live" id="omrtestinfo"></p>
-              <div id="omrscan" hidden>
-                <div class="rowb"><button class="btn" id="omrcam" type="button">📷 Chụp phiếu</button><label class="btn ghost file">Chọn ảnh phiếu<input type="file" id="omrshot" accept="image/*"></label></div>
-                <div class="omrcamw" id="omrcamw" hidden><video id="omrvid" playsinline muted></video><div class="omrguide"><i></i><i></i><i></i><i></i></div><div class="rowb"><button class="btn" id="omrsnap" type="button">Chụp</button><button class="btn ghost" id="omrcamx" type="button">Đóng</button></div></div>
-                <div id="omrres" hidden><canvas id="omrcv"></canvas><p class="live" id="omrinfo"></p><div id="omrfix"></div>
-                  <div class="rowb"><label id="omrp3in">Điểm Phần III <input type="number" id="omrp3" step="0.25" min="0"></label><button class="btn" id="omrrec" type="button">Ghi điểm</button><button class="btn ghost" id="omrsaveimg" type="button">Lưu ảnh</button></div></div>
-                <div class="qtw" id="omrlist"></div>
-                <div class="rowb"><button class="btn ghost" id="omrx" type="button">Xuất Excel bài này</button></div>
-              </div>
-            </div>
-          </div>
           <div class="pkbox" id="aibox">
             <b>Chấm bài viết tay (AI)</b>
             <div class="rowb" id="aipin"><input type="password" inputmode="numeric" maxlength="4" id="aip" placeholder="PIN của thầy"><button class="btn ghost" id="aiopen" type="button">Mở khóa</button></div>
@@ -17269,7 +17274,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#omrtpl').onchange = omTpl;
     $$('#omrten').onchange = function(){ var t = C.bvTestGet($$('#omrcls').value, $$('#omrten').value.trim()); if(t){ omFill(t); OM.test = t; omShowTest(''); } };
     $$('#omrcls').onchange = omTens;
-    $$('#omropen').onclick = function(){ var p = $$('#omrp').value; if(!C.pinHas()){ note('#omrkeyinfo', 'Thầy cô tạo PIN trong "Menu của thầy" trước nhé.'); return; } if(!C.pinCheck(p)){ alert('PIN chưa đúng.'); return; } $$('#omrp').value = ''; OM.open = true; $$('#omrpin').hidden = true; $$('#omrmain').hidden = false; omClasses($$('#omrcls')); omTens(); omTpl(); omKeyInfo(); };
+    $$('#omropen').onclick = function(){ var p = $$('#omrp').value; if(!C.pinHas()){ alert('Chưa có PIN. Thầy cô mở Lớp học của tôi → Menu của thầy để tạo PIN trước nhé.'); return; } if(!C.pinCheck(p)){ alert('PIN chưa đúng.'); return; } $$('#omrp').value = ''; OM.open = true; $$('#omrpin').hidden = true; $$('#omrmain').hidden = false; omClasses($$('#omrcls')); omTens(); omTpl(); omKeyInfo(); };
     onFile('#omrda', function(t, f){ var r = C.daParse(t, f && f.name); if(!r.ok){ alert(r.err); return; }
       OM.key = r.made; if(r.cls){ omClasses($$('#omrcls')); var o = [].slice.call($$('#omrcls').options).some(function(x){ return x.value === r.cls; }); if(o) $$('#omrcls').value = r.cls; } if(r.ten && !$$('#omrten').value) $$('#omrten').value = r.ten;
       $$('#omrntn').value = r.nTN; $$('#omrnds').value = r.nDS; if(r.p1per != null){ $$('#omrp1per').value = r.p1per; $$('#omrp1tot').value = ''; } if(r.p2lv){ [1, 2, 3, 4].forEach(function(i){ $$('#omrlv' + i).value = r.p2lv[i - 1]; }); $$('#omrp2tot').value = ''; }
@@ -17361,8 +17366,8 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       var tid = cls + '|' + ten, has = C.bvAll().some(function(x){ return x.test === tid && x.stt === stt; });
       if(has) C.bvSetP3(tid, stt, tot); else { var l = C.bvAll(), hs = (C.loadJ('mimi_classes', {})[cls] || [])[stt - 1] || ''; l.push({test:tid, cls:cls, ten:ten, stt:stt, sbd:('00000' + stt).slice(-6), hs:hs, made:'', p1:0, p2:0, p3:tot, tot:Math.round(tot * 100) / 100, d1:[], t:Date.now(), ai:r.items}); C.saveJ('mimi_bv', l); }
       note('#aiinfo', 'Đã ghi ' + (Math.round(tot * 100) / 100) + ' điểm Phần III/bài viết.'); $$('#aisave').hidden = true; AIU.res = null; $$('#aires').innerHTML = ''; omList(); };
-    setInterval(function(){ var student = C.gtMode() === 'student'; ['#omrbox', '#aibox'].forEach(function(id){ $$(id).hidden = student; }); if(student){ if(OM.open){ OM.open = false; $$('#omrmain').hidden = true; $$('#omrpin').hidden = false; } if(AIU.open){ AIU.open = false; $$('#aimain').hidden = true; $$('#aipin').hidden = false; } } }, 2000);
-    $$('#omrbox').hidden = $$('#aibox').hidden = C.gtMode() === 'student';
+    setInterval(function(){ var student = C.gtMode() === 'student'; ['#omrout', '#omrbox', '#aibox'].forEach(function(id){ $$(id).hidden = student; }); if(student){ if(OM.open){ OM.open = false; $$('#omrmain').hidden = true; $$('#omrpin').hidden = false; } if(AIU.open){ AIU.open = false; $$('#aimain').hidden = true; $$('#aipin').hidden = false; } } }, 2000);
+    $$('#omrout').hidden = $$('#omrbox').hidden = $$('#aibox').hidden = C.gtMode() === 'student';
     /* ---------- Đợt 5: thi đua nhóm ---------- */
     (function(){ var box = $$('#tdubox'), lastQ = null, deadline = 0;
       function send(L){ var r = C.tduPick(L); if(r && window.__mimiBot) window.__mimiBot(r); }
