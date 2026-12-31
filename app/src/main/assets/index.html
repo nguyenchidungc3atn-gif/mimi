@@ -229,12 +229,16 @@ body.big #txt{font-size:1.1rem;min-height:52px}
 .omkr{display:flex;align-items:center;gap:6px;margin:4px 0}.omkr span{flex:0 0 56px}.omkb{flex:1 1 0;min-width:0;min-height:44px;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;cursor:pointer}.omkb.on{background:#0f7a6c;border-color:#0f7a6c;color:#fff}
 .omkc{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.omkc .omkb{flex:0 0 auto;padding:0 14px}#omrkgrid b{margin-top:10px}#omrcnames{width:100%;box-sizing:border-box}.omrg label.w1{flex:1 1 100%}.omrlv input{padding:2px 6px}
 #omrlist th,#omrlist td{white-space:nowrap}#omrlist td:nth-child(2){white-space:normal;min-width:90px}
+.inner input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),.inner select,.inner textarea{background-color:#FFF3BF;border:2px solid #E0A100;color:#14232B;color-scheme:light}
+.inner input::placeholder,.inner textarea::placeholder{color:#7A6420;opacity:1}
+.inner input:focus,.inner select:focus,.inner textarea:focus{outline:3px solid #0B7A75;outline-offset:1px;background-color:#fff}
+.inner .rowb label{min-width:0;max-width:100%}.inner .rowb label input[type=text],.inner .rowb label input[type=number]{width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.21</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.22</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -278,7 +282,8 @@ body.big #txt{font-size:1.1rem;min-height:52px}
               <div class="rowb"><button class="btn ghost" id="omrcadd" type="button">Thêm lớp</button><button class="btn ghost" id="omrcedit" type="button">Sửa danh sách lớp</button></div>
               <div class="pkbox" id="omrcbox" hidden>
                 <div class="omrg"><label>Tên lớp <input type="text" id="omrcname" placeholder="VD: 9A5" autocomplete="off"></label><label>Sĩ số (nếu chưa có danh sách) <input type="number" id="omrcnum" min="1" max="99"></label></div>
-                <textarea id="omrcnames" rows="6" placeholder="Mỗi dòng một học sinh, đúng thứ tự trong sổ điểm" aria-label="Danh sách học sinh"></textarea>
+                <textarea id="omrcnames" rows="6" placeholder="Mỗi dòng một học sinh. Có số báo danh riêng thì gõ:&#10;000101 | Nguyễn Văn An" aria-label="Danh sách học sinh"></textarea>
+                <div class="rowb"><label>Số báo danh đầu tiên <input type="text" inputmode="numeric" maxlength="6" id="omrcfrom" placeholder="VD: 101" autocomplete="off"></label><button class="btn ghost" id="omrcauto" type="button">Tự đánh số báo danh</button></div>
                 <div class="rowb"><button class="btn" id="omrcsave" type="button">Lưu lớp</button><label class="btn ghost file">Lấy từ file Excel, Word<input type="file" id="omrcfile" accept="*/*"></label><button class="btn ghost" id="omrcx" type="button">Đóng</button></div>
               </div>
               <div class="omrg"><label>Lớp <select id="omrcls"></select></label><label>Mẫu phiếu <select id="omrtpl"><option value="15p">Phiếu 15 phút (12 TN + 4 Đ/S)</option><option value="2m">Phiếu 2 mặt (20 TN + 4 Đ/S + tự luận)</option></select></label>
@@ -302,10 +307,11 @@ body.big #txt{font-size:1.1rem;min-height:52px}
                 <div class="rowb"><button class="btn" id="omrcam" type="button">📷 Chụp phiếu</button><label class="btn ghost file">Chọn ảnh phiếu<input type="file" id="omrshot" accept="image/*"></label><input type="file" id="omrnat" accept="image/*" capture="environment" hidden></div>
                 <div class="omrcamw" id="omrcamw" hidden><video id="omrvid" playsinline muted></video><div class="omrguide"><i></i><i></i><i></i><i></i></div><div class="rowb"><button class="btn" id="omrsnap" type="button">Chụp</button><button class="btn ghost" id="omrcamx" type="button">Đóng</button></div></div>
                 <div id="omrres" hidden><canvas id="omrcv"></canvas><p class="live" id="omrinfo"></p><div id="omrfix"></div>
-                  <div class="rowb"><label id="omrp3in">Điểm Phần III <input type="number" id="omrp3" step="0.25" min="0"></label><button class="btn" id="omrrec" type="button">Ghi điểm</button><button class="btn ghost" id="omrsaveimg" type="button">Lưu ảnh</button></div></div>
+                  <div class="rowb"><label>Số báo danh <input type="text" inputmode="numeric" maxlength="6" id="omrsbd" autocomplete="off"></label><label id="omrp3in">Điểm Phần III <input type="number" id="omrp3" step="0.25" min="0"></label><button class="btn" id="omrrec" type="button">Ghi điểm</button><button class="btn ghost" id="omrsaveimg" type="button">Lưu ảnh</button></div></div>
                 <div class="qtw" id="omrlist"></div>
                 <div class="rowb"><button class="btn ghost" id="omrx" type="button">Xuất Excel bài này</button></div>
               </div>
+              <div class="rowb"><button class="btn" id="omrxall" type="button">Xuất tất cả ra Excel</button></div>
             </div>
           </div>
       </div>
@@ -2244,7 +2250,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
       var cells = l.split(/\t|\s*\|\s*/).map(function(x){ return x.trim(); }).filter(Boolean);
       var best = ''; cells.forEach(function(x){ if(/[A-Za-zÀ-ỹ]/.test(x) && !/^\d+$/.test(x) && x.length > best.length && x.split(/\s+/).length <= 6) best = x; });
       best = best.replace(/^\d+[.)\-\s]+/, '').trim();
-      return /^(stt|họ và tên|họ tên|ho ten|tên|danh sách|lớp)/i.test(best) ? '' : best;
+      return /^(stt|sbd|số báo danh|họ và tên|họ tên|ho ten|tên|danh sách|lớp)/i.test(best) ? '' : best;
     }).filter(function(x){ return x && x.length > 1; });
   }
   var called = {};
@@ -2885,7 +2891,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     return say(lbl + ' thầy có ' + l.length + ' tiết: ' + l.map(function(x){ return tietName(x.p) + ' lớp ' + classOf(x.txt); }).join('; ') + '.', null, 'explain', ['Tiết sau dạy gì?']);
   }
 
-  root.MimiClass = {OMR_TPL:{'15p':{name:'Phiếu 15 phút', p1:12, p2:4, p3:false}, '2m':{name:'Phiếu 2 mặt', p1:20, p2:4, p3:true}}, omrRead:omrRead, daParse:daParse, bvTestNew:bvTestNew, bvTestGet:bvTestGet, bvTests:bvTests, bvRound:bvRound, omrScore:omrScore, omrKeyFromSheet:omrKeyFromSheet, bvRecord:bvRecord, bvAll:bvAll, bvSetP3:bvSetP3, bvXlsx:bvXlsx, srsGet:srsGet, srsDue:srsDue, srsClassDue:srsClassDue, srsNightly:srsNightly, ttsRate:ttsRate, mathSegments:mathSegments, tduState:tduState, tduTimeout:tduTimeout, tduPick:tduPick, aiSet:aiSet, aiGet:aiGet, aiMask:aiMask, aiReq:aiReq, aiParse:aiParse, aiGrade:aiGrade, aiTest:aiTest, mathSpeech:mathSpeech, ideaKeys:ideaKeys, ideaScore:ideaScore, qlogAll:qlogAll, qlogAdd:qlogAdd, qStats:qStats, qXlsx:qXlsx, QLOG_MAX:5000, dtState:function(){ return DT; }, pkParse:pkParse, pkCur:pkCur, pkDiff:pkDiff, pkApply:pkApply, pkRemove:pkRemove, pkFetch:pkFetch, pkDaily:pkDaily, pkExportList:pkExportList, pkExport:pkExport, PK_URL:PK_URL, loadJ:loadJ, saveJ:saveJ, gtMode:gtMode, gtSetMode:gtSetMode, gtTalk:gtTalk, gtPeople:gtPeople, gtSavePeople:gtSavePeople, gtCur:gtCur, gtEmo:gtEmo, gtIntro:gtIntro, gtScore:gtScore, gtResumeAsk:gtResumeAsk, gtMerge:gtMerge, gtState:function(){ return GT; }, tdTok:tdTok, tkbVoice:tkbVoice, tdBells:tdBells, tdWhen:tdWhen, tdTitle:tdTitle, tdAll:tdAll, tdAdd:tdAdd, tdDone:tdDone, tdDel:tdDel, tdMove:tdMove, tdUpdate:tdUpdate, tdSnooze:tdSnooze, tdList:tdList, tdOn:tdOn, tdOcc:tdOcc, tdOverdue:tdOverdue, tdFmt:tdFmt, todoPlan:todoPlan, todoDue:todoDue, inLesson:inLesson, briefDue:briefDue, brief:brief, todayBox:todayBox, slQFull:slQFull, slAliasMap:slAliasMap, slUnkList:slUnkList, slUnkDel:slUnkDel, slUnkTeach:slUnkTeach, slPending:slPending, slApprove:slApprove, slDrop:slDrop, slApproveAll:slApproveAll, slExtract:slExtract, slExtractQueue:slExtractQueue, slClassList:slClassList, slCurGet:slCurGet, slCurSet:slCurSet, slClass:slClass, slNowClass:slNowClass, slStats:slStats, slTop:slTop, slTopQ:slTopQ, slNewTerm:slNewTerm, slQAdd:slQAdd, slQ:slQ, readFile:readFile, kbAll:kbAll, kbAdd:kbAdd, kbSave:kbSave, kbParse:kbParse, bankAll:bankAll, bankParse:bankParse, saveBank:function(l){ return saveJ('mimi_bank', l); },
+  root.MimiClass = {OMR_TPL:{'15p':{name:'Phiếu 15 phút', p1:12, p2:4, p3:false}, '2m':{name:'Phiếu 2 mặt', p1:20, p2:4, p3:true}}, omrRead:omrRead, daParse:daParse, bvTestNew:bvTestNew, bvTestGet:bvTestGet, bvTests:bvTests, bvRound:bvRound, omrScore:omrScore, omrKeyFromSheet:omrKeyFromSheet, bvRecord:bvRecord, bvAll:bvAll, bvSetP3:bvSetP3, bvXlsx:bvXlsx, bvXlsxAll:bvXlsxAll, bvSheets:bvSheets, sbdOf:sbdOf, sttOfSbd:sttOfSbd, sbdSave:sbdSave, sbdPad:sbdPad, clsParse:clsParse, srsGet:srsGet, srsDue:srsDue, srsClassDue:srsClassDue, srsNightly:srsNightly, ttsRate:ttsRate, mathSegments:mathSegments, tduState:tduState, tduTimeout:tduTimeout, tduPick:tduPick, aiSet:aiSet, aiGet:aiGet, aiMask:aiMask, aiReq:aiReq, aiParse:aiParse, aiGrade:aiGrade, aiTest:aiTest, mathSpeech:mathSpeech, ideaKeys:ideaKeys, ideaScore:ideaScore, qlogAll:qlogAll, qlogAdd:qlogAdd, qStats:qStats, qXlsx:qXlsx, QLOG_MAX:5000, dtState:function(){ return DT; }, pkParse:pkParse, pkCur:pkCur, pkDiff:pkDiff, pkApply:pkApply, pkRemove:pkRemove, pkFetch:pkFetch, pkDaily:pkDaily, pkExportList:pkExportList, pkExport:pkExport, PK_URL:PK_URL, loadJ:loadJ, saveJ:saveJ, gtMode:gtMode, gtSetMode:gtSetMode, gtTalk:gtTalk, gtPeople:gtPeople, gtSavePeople:gtSavePeople, gtCur:gtCur, gtEmo:gtEmo, gtIntro:gtIntro, gtScore:gtScore, gtResumeAsk:gtResumeAsk, gtMerge:gtMerge, gtState:function(){ return GT; }, tdTok:tdTok, tkbVoice:tkbVoice, tdBells:tdBells, tdWhen:tdWhen, tdTitle:tdTitle, tdAll:tdAll, tdAdd:tdAdd, tdDone:tdDone, tdDel:tdDel, tdMove:tdMove, tdUpdate:tdUpdate, tdSnooze:tdSnooze, tdList:tdList, tdOn:tdOn, tdOcc:tdOcc, tdOverdue:tdOverdue, tdFmt:tdFmt, todoPlan:todoPlan, todoDue:todoDue, inLesson:inLesson, briefDue:briefDue, brief:brief, todayBox:todayBox, slQFull:slQFull, slAliasMap:slAliasMap, slUnkList:slUnkList, slUnkDel:slUnkDel, slUnkTeach:slUnkTeach, slPending:slPending, slApprove:slApprove, slDrop:slDrop, slApproveAll:slApproveAll, slExtract:slExtract, slExtractQueue:slExtractQueue, slClassList:slClassList, slCurGet:slCurGet, slCurSet:slCurSet, slClass:slClass, slNowClass:slNowClass, slStats:slStats, slTop:slTop, slTopQ:slTopQ, slNewTerm:slNewTerm, slQAdd:slQAdd, slQ:slQ, readFile:readFile, kbAll:kbAll, kbAdd:kbAdd, kbSave:kbSave, kbParse:kbParse, bankAll:bankAll, bankParse:bankParse, saveBank:function(l){ return saveJ('mimi_bank', l); },
     classes:classes, saveClasses:function(o){ return saveJ('mimi_classes', o); }, parseNames:parseNames, setCur:function(k){ store('mimi_curclass', k); }, curClass:curClass,
     tkbAll:tkbAll, parseTkb:parseTkb, saveTkb:function(l){ return saveJ('mimi_tkb', l); }, parseBells:parseBells, saveBells:function(b){ return saveJ('mimi_bells', b); }, bells:bells, bellAlert:bellAlert,
     backup:function(){ return JSON.stringify({kb:kbAll(), bank:bankAll(), classes:classes(), tkb:tkbAll(), bells:bells(), name:store('mimi_user') || ''}); },
@@ -2899,7 +2905,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
       umAll:umAll, umPut:umPut, umDel:umDel, umExport:umExport, umImport:umImport, pinHas:pinHas, pinSet:pinSet, pinCheck:pinCheck,
       remindDue:remindDue, remindPlan:remindPlan, nextLesson:nextLesson, sessionAns:sessionAns};
     for(var k in E) root.MimiClass[k] = E[k];
-    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin', 'mimi_kb_cho', 'mimi_dialect', 'mimi_sl_unknown', 'mimi_sl_queue', 'mimi_sl_class', 'mimi_sl_cur', 'mimi_sl_alias', 'mimi_sl_web', 'mimi_todo', 'mimi_brief', 'mimi_people', 'mimi_mode', 'mimi_onboard', 'mimi_talk', 'mimi_big', 'mimi_pack', 'mimi_pack_bak', 'mimi_pack_chk', 'mimi_pack_ver', 'mimi_qlog', 'mimi_bv', 'mimi_bvtest', 'mimi_rate', 'mimi_slowf'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
+    var EXTK = ['mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin', 'mimi_kb_cho', 'mimi_dialect', 'mimi_sl_unknown', 'mimi_sl_queue', 'mimi_sl_class', 'mimi_sl_cur', 'mimi_sl_alias', 'mimi_sl_web', 'mimi_todo', 'mimi_brief', 'mimi_people', 'mimi_mode', 'mimi_onboard', 'mimi_talk', 'mimi_big', 'mimi_pack', 'mimi_pack_bak', 'mimi_pack_chk', 'mimi_pack_ver', 'mimi_qlog', 'mimi_bv', 'mimi_bvtest', 'mimi_sbd', 'mimi_rate', 'mimi_slowf'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
     root.MimiClass.backup = function(){ var o = JSON.parse(b0()); EXTK.forEach(function(k){ o[k] = loadJ(k, null); }); return JSON.stringify(o); };
     root.MimiClass.restore = function(t){ var ok = r0(t), o = JSON.parse(t); EXTK.forEach(function(k){ if(o[k] != null) saveJ(k, o[k]); }); return ok; };
   })();
@@ -4471,9 +4477,9 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     if(!key) need.push('Mã đề ' + (rd.made || '?') + ' không có trong đáp án, thầy chọn mã đề.');
     var STN = {double:'tô 2 ô', blank:'bỏ trống', faint:'tô mờ hoặc tẩy chưa sạch'};
     for(var q = 0; q < test.nTN; q++){ var x = rd.p1[q] || {a:null, st:'blank'}, k = key && key.p1[q], ok = !!(k && x.a === k && x.st === 'ok'); if(ok) p1 += test.p1per; if(x.st !== 'ok') need.push('Câu ' + (q + 1) + ': ' + STN[x.st] + '.'); d1.push({q:q + 1, a:x.a, key:k || null, ok:ok, st:x.st}); }
-    for(var c = 0; c < test.nDS; c++){ var row = rd.p2[c] || [], kk = key && key.p2[c], n = 0;
-      for(var i = 0; i < 4; i++){ var y = row[i] || {v:null, st:'blank'}; if(kk && y.v === kk[i] && y.st === 'ok') n++; if(y.st !== 'ok') need.push('Câu Đ/S ' + (c + 1) + ' ý ' + 'abcd'[i] + ': ' + STN[y.st] + '.'); }
-      if(n) p2 += test.p2lv[n - 1]; d2.push({c:c + 1, n:n}); }
+    for(var c = 0; c < test.nDS; c++){ var row = rd.p2[c] || [], kk = key && key.p2[c], n = 0, av = [], ao = [];
+      for(var i = 0; i < 4; i++){ var y = row[i] || {v:null, st:'blank'}; av.push(y.v || null); ao.push(!!(kk && y.v === kk[i] && y.st === 'ok')); if(ao[i]) n++; if(y.st !== 'ok') need.push('Câu Đ/S ' + (c + 1) + ' ý ' + 'abcd'[i] + ': ' + STN[y.st] + '.'); }
+      if(n) p2 += test.p2lv[n - 1]; d2.push({c:c + 1, n:n, a:av, ok:ao}); }
     p1 = bvR3(p1); p2 = bvR3(p2); var T = OMR_TPL[test.tpl];
     return {ok:true, stt:rd.stt, sbd:rd.sbd, hs:hs, made:rd.made, p1:p1, p2:p2, p3:null, p3txt:T && T.p3 ? 'chưa nhập' : '', tot:bvRound(p1 + p2, test.round), need:need, d1:d1, d2:d2};
   }
@@ -4483,7 +4489,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     opt = opt || {}; if(!sc || !sc.ok) return {ok:false, err:'Chưa có điểm.'};
     var l = bvAll(), i = l.findIndex(function(x){ return x.test === test.id && x.stt === sc.stt && x.hs === sc.hs; });
     if(i >= 0 && !opt.replace) return {ok:false, dup:true, old:l[i]};
-    var rec = {test:test.id, cls:test.cls, ten:test.ten, stt:sc.stt, sbd:sc.sbd, hs:sc.hs || ('SBD ' + sc.sbd), made:sc.made, p1:sc.p1, p2:sc.p2, p3:sc.p3, tot:sc.tot, d1:sc.d1, t:Date.now()};
+    var rec = {test:test.id, cls:test.cls, ten:test.ten, stt:sc.stt, sbd:sc.sbd, hs:sc.hs || ('SBD ' + sc.sbd), made:sc.made, p1:sc.p1, p2:sc.p2, p3:sc.p3, tot:sc.tot, d1:sc.d1, d2:sc.d2, t:Date.now()};
     if(i >= 0) l[i] = rec; else l.push(rec); saveJ('mimi_bv', l);
     var pre = 'omr:' + test.id + ':'; saveJ('mimi_qlog', qlogAll().filter(function(x){ return !(x.hs === rec.hs && String(x.id).indexOf(pre) === 0); }));
     (sc.d1 || []).forEach(function(d){ qlogAdd({id:pre + sc.made + ':' + d.q, cls:test.cls, hs:rec.hs, lop:'', bai:test.ten, q:'Mã ' + sc.made + ' câu ' + d.q, ok:d.ok, d:dKey(), t:Date.now()}); });
@@ -4500,6 +4506,63 @@ body.big #txt{font-size:1.1rem;min-height:52px}
       st.push([q, n, s, n ? Math.round(s * 100 / n) : 0, Object.keys(wrong).sort(function(a, b){ return wrong[b] - wrong[a]; }).map(function(k){ return k + ' (' + wrong[k] + ')'; }).join(', ')]); }
     return xlsxBuild([{name:'Bảng điểm', rows:rows}, {name:'Thống kê câu', rows:st}]);
   }
+  /* ---- 2.22: số báo danh riêng từng học sinh; mặc định là số thứ tự ---- */
+  function sbdPad(s){ s = String(s == null ? '' : s).trim(); return /^\d{1,6}$/.test(s) ? ('00000' + s).slice(-6) : ''; }
+  function sbdOf(cls, i){ var l = classes()[cls] || [], m = (loadJ('mimi_sbd', {}) || {})[cls] || [], n = l[i]; if(m[i] && m[i].n === n) return m[i].s; for(var k = 0; k < m.length; k++) if(m[k].n === n && l.indexOf(n) === l.lastIndexOf(n)) return m[k].s; return sbdPad(i + 1); }
+  function sttOfSbd(cls, s){ s = sbdPad(s); var l = classes()[cls] || []; for(var i = 0; i < l.length; i++) if(sbdOf(cls, i) === s) return i + 1; return null; }
+  function sbdSave(cls, rows){ var a = loadJ('mimi_sbd', {}) || {}; a[cls] = rows; return saveJ('mimi_sbd', a); }
+  // Danh sách lớp có thể kèm số báo danh: file Excel có cột "Số báo danh"/"SBD", hoặc dòng "000101 | Họ tên"
+  function clsParse(text){
+    var col = -1, out = [];
+    String(text || '').split(/\r?\n/).forEach(function(l){
+      var c = l.split(/\t|\|/).map(function(x){ return x.trim(); }), h = c.findIndex(function(x){ return /^(sbd|số báo danh|so bao danh|số bd)\.?$/i.test(x); });
+      if(h >= 0){ col = h; return; }
+      var n = parseNames(c.join('\t'))[0]; if(!n) return;
+      var nums = c.filter(function(x){ return /^\d{1,6}$/.test(x); }), s = col >= 0 ? c[col] : /\|/.test(l) ? nums[nums.length - 1] : nums.length >= 2 ? nums[1] : nums.length === 1 && nums[0].length >= 4 ? nums[0] : '';
+      out.push({n:n, s:sbdPad(s)});
+    });
+    return out;
+  }
+  /* ---- Xuất toàn bộ điểm: tổng hợp từng lớp, chi tiết từng bài, đáp án, thống kê câu ---- */
+  function bvSheets(only){
+    var recs = bvAll(), T = bvTests(), ids = Object.keys(T);
+    recs.forEach(function(r){ if(ids.indexOf(r.test) < 0) ids.push(r.test); }); // điểm bài viết tay không có phiếu
+    if(only) ids = ids.filter(function(k){ return k === only; });
+    var ts = ids.map(function(k){ var rs = recs.filter(function(r){ return r.test === k; }), t = T[k] || {id:k, cls:rs[0].cls, ten:rs[0].ten, nTN:0, nDS:0, key:{}, at:rs[0].t}; return {t:t, rs:rs}; }).filter(function(x){ return only || x.rs.length; })
+      .sort(function(a, b){ return a.t.cls < b.t.cls ? -1 : a.t.cls > b.t.cls ? 1 : (a.t.at || 0) - (b.t.at || 0); });
+    if(!ts.length) return null;
+    function roster(cls, rs){ // học sinh trong lớp, rồi tới điểm của em không còn trong danh sách
+      var l = classes()[cls] || [], used = [], rows = l.map(function(n, i){ var one = l.indexOf(n) === l.lastIndexOf(n); return {i:i + 1, n:n, s:sbdOf(cls, i), find:function(R){ var r = R.filter(function(x){ return x.hs === n && (one || x.stt === i + 1); })[0]; if(r) used.push(r); return r; }}; });
+      rows.forEach(function(x){ rs.forEach(function(R){ x.find(R); }); });
+      var ex = {}; rs.forEach(function(R){ R.forEach(function(r){ if(used.indexOf(r) < 0 && !ex[r.hs]){ ex[r.hs] = 1; rows.push({i:'', n:r.hs, s:r.sbd || '', find:function(Q){ return Q.filter(function(x){ return x.hs === r.hs; })[0]; }}); } }); });
+      return rows;
+    }
+    var sum = [], det = [], keys = [['ĐÁP ÁN CÁC MÃ ĐỀ'], ['Lớp', 'Bài', 'Mã đề', 'Phần I', 'Phần II']], st = [['THỐNG KÊ TỪNG CÂU THEO MÃ ĐỀ'], ['Lớp', 'Bài', 'Mã đề', 'Câu', 'Đáp án', 'Số em làm', 'Số em sai', 'Tỉ lệ sai (%)', 'Phương án sai hay chọn']];
+    var cl = []; ts.forEach(function(x){ if(cl.indexOf(x.t.cls) < 0) cl.push(x.t.cls); });
+    if(!only) cl.forEach(function(c){
+      var mine = ts.filter(function(x){ return x.t.cls === c; }), rows = [['TỔNG HỢP ĐIỂM LỚP ' + c], ['STT', 'Số báo danh', 'Họ và tên'].concat(mine.map(function(x){ return x.t.ten; }))];
+      roster(c, mine.map(function(x){ return x.rs; })).forEach(function(h){ rows.push([h.i, h.s, h.n].concat(mine.map(function(x){ var r = h.find(x.rs); return r ? r.tot : ''; }))); });
+      sum.push({name:'Tổng hợp ' + c, rows:rows, widths:[6, 14, 28].concat(mine.map(function(){ return 14; }))});
+    });
+    ts.forEach(function(x){
+      var t = x.t, p3 = (OMR_TPL[t.tpl] && OMR_TPL[t.tpl].p3) || x.rs.some(function(r){ return r.p3 != null; }), hd = ['STT', 'Số báo danh', 'Họ và tên', 'Mã đề'], q, c, i;
+      for(q = 1; q <= t.nTN; q++) hd.push('Câu ' + q); for(c = 1; c <= t.nDS; c++) for(i = 0; i < 4; i++) hd.push('Đ/S ' + c + 'abcd'[i]);
+      if(t.nTN) hd.push('Số câu TN đúng', 'Phần I', 'Phần II'); if(p3) hd.push('Phần III'); hd.push('Tổng điểm');
+      var rows = [['BẢNG ĐIỂM ' + t.ten + ' – LỚP ' + t.cls + (t.nTN ? '  (dấu * là câu sai, dấu – là bỏ trống)' : '')], hd];
+      roster(t.cls, [x.rs]).forEach(function(h){ var r = h.find(x.rs), row = [h.i, h.s, h.n, r ? r.made : ''], q, c, i;
+        for(q = 0; q < t.nTN; q++){ var d = r && r.d1 && r.d1[q]; row.push(d ? (d.a ? d.a + (d.ok ? '' : '*') : '–') : ''); }
+        for(c = 0; c < t.nDS; c++) for(i = 0; i < 4; i++){ var e = r && r.d2 && r.d2[c]; row.push(e && e.a ? (e.a[i] ? e.a[i] + (e.ok[i] ? '' : '*') : '–') : ''); }
+        if(t.nTN) row.push(r && r.d1 && r.d1.length ? r.d1.filter(function(d){ return d.ok; }).length : '', r ? r.p1 : '', r ? r.p2 : '');
+        if(p3) row.push(r ? (r.p3 == null ? 'chưa nhập' : r.p3) : ''); row.push(r ? r.tot : ''); rows.push(row); });
+      det.push({name:t.cls + ' ' + t.ten, rows:rows, widths:hd.map(function(n){ return n === 'STT' ? 6 : n === 'Họ và tên' ? 28 : /^(Câu|Đ\/S)/.test(n) ? 8 : 14; })});
+      Object.keys(t.key || {}).forEach(function(m){ var k = t.key[m]; keys.push([t.cls, t.ten, m, (k.p1 || []).slice(0, t.nTN).join(' '), (k.p2 || []).slice(0, t.nDS).map(function(r){ return r.join(''); }).join('  ')]);
+        var R = x.rs.filter(function(r){ return r.made === m; }); if(!R.length) return;
+        for(var q = 0; q < t.nTN; q++){ var n = 0, s = 0, w = {}; R.forEach(function(r){ var d = (r.d1 || [])[q]; if(!d) return; n++; if(!d.ok){ s++; if(d.a) w[d.a] = (w[d.a] || 0) + 1; } });
+          st.push([t.cls, t.ten, m, q + 1, k.p1[q], n, s, n ? Math.round(s * 100 / n) : 0, Object.keys(w).sort(function(a, b){ return w[b] - w[a]; }).map(function(a){ return a + ' (' + w[a] + ')'; }).join(', ')]); } });
+    });
+    return sum.concat(det, [{name:'Đáp án', rows:keys, widths:[8, 18, 10, 44, 36]}, {name:'Thống kê câu', rows:st, widths:[8, 18, 10, 8, 10, 12, 12, 14, 28]}]);
+  }
+  function bvXlsxAll(only){ var s = bvSheets(only); return s ? xlsxBuild(s) : null; }
   /* ---- Nhắc ôn đúng lúc: 1 → 3 → 7 ngày ---- */
   var SRS_GAP = [1, 3, 7];
   function srsGet(hs){
@@ -17318,7 +17381,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     function omTpl(){ var t = C.OMR_TPL[$$('#omrtpl').value]; $$('#omrntn').max = t.p1; $$('#omrp3row').hidden = !t.p3; $$('#omrp3in').hidden = !t.p3; }
     function omKeyInfo(){ var ks = Object.keys(OM.key || {}); note('#omrkeyinfo', ks.length ? 'Đáp án các mã đề: ' + ks.join(', ') + '.' : 'Chưa có đáp án. Thầy nhập bằng tay, nạp file Word hoặc quét phiếu đáp án mẫu.'); }
     $$('#omrtpl').onchange = omTpl;
-    $$('#omrten').onchange = function(){ var t = C.bvTestGet($$('#omrcls').value, $$('#omrten').value.trim()); if(t){ omFill(t); OM.test = t; omShowTest(''); } };
+    $$('#omrten').onchange = function(){ var t = C.bvTestGet($$('#omrcls').value, $$('#omrten').value.trim()); if(t){ omFill(t); OM.test = t; omShowTest(''); return; } if(OM.test && OM.key === OM.test.key){ var old = OM.test, keep = Object.keys(OM.key).length && confirm('Đây là bài mới. Dùng lại đáp án của bài "' + old.ten + '"?\nBấm Hủy để nhập đáp án mới.'); OM.key = keep ? JSON.parse(JSON.stringify(old.key)) : {}; omKeyInfo(); } OM.test = null; $$('#omrscan').hidden = true; $$('#omrres').hidden = true; note('#omrtestinfo', 'Bài mới, thầy bấm Lưu bài kiểm tra trước khi chụp.'); };
     $$('#omrcls').onchange = omTens;
     function omOpen(){ if(OM.open) return; OM.open = true; omClasses($$('#omrcls')); omTens(); omTpl(); omKeyInfo(); omcInfo();
       if(!$$('#omrcls').value){ $$('#omrcbox').hidden = false; return; }
@@ -17383,20 +17446,25 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     };
     $$('#omrkdel').onclick = function(){ var k = $$('#omrkmade').value.trim(); if(!OM.key[k] || !confirm('Xóa đáp án mã đề ' + k + '?')) return; delete OM.key[k]; omkPersist(); omKeyInfo(); OMK = {p1:[], p2:[]}; $$('#omrkmade').value = ''; $$('#omrkq').value = ''; omkDraw(); note('#omrkmsg', 'Đã xóa mã đề ' + k + '.'); };
     /* ---------- 2.20.2: nhập lớp ngay trong mục chấm phiếu ---------- */
-    function omcInfo(){ var k = $$('#omrcls').value, l = (C.classes() || {})[k]; note('#omrcinfo', k && l ? 'Lớp ' + k + ': ' + l.length + ' học sinh. Số báo danh là số thứ tự trong danh sách.' : 'Chưa có lớp nào. Thầy bấm "Thêm lớp" để nhập.'); $$('#omrcedit').hidden = !(k && l); }
-    function omcOpen(k){ $$('#omrcbox').hidden = false; $$('#omrcname').value = k || ''; $$('#omrcnum').value = ''; $$('#omrcnames').value = k ? (C.classes()[k] || []).join('\n') : ''; $$('#omrcbox').scrollIntoView({block:'nearest'}); }
+    function omcInfo(){ var k = $$('#omrcls').value, l = (C.classes() || {})[k]; note('#omrcinfo', k && l ? 'Lớp ' + k + ': ' + l.length + ' học sinh, số báo danh từ ' + (function(){ var a = l.map(function(n, i){ return C.sbdOf(k, i); }).sort(); return a[0] + ' đến ' + a[a.length - 1]; })() + '.' : 'Chưa có lớp nào. Thầy bấm "Thêm lớp" để nhập.'); $$('#omrcedit').hidden = !(k && l); }
+    function omcOpen(k){ $$('#omrcbox').hidden = false; $$('#omrcname').value = k || ''; $$('#omrcnum').value = ''; $$('#omrcnames').value = k ? (C.classes()[k] || []).map(function(n, i){ return C.sbdOf(k, i) + ' | ' + n; }).join('\n') : ''; $$('#omrcbox').scrollIntoView({block:'nearest'}); }
     $$('#omrcadd').onclick = function(){ omcOpen(''); };
     $$('#omrcedit').onclick = function(){ omcOpen($$('#omrcls').value); };
+    $$('#omrcauto').onclick = function(){ var f = $$('#omrcfrom').value.trim() || '1', l = C.clsParse($$('#omrcnames').value); if(!/^\d{1,6}$/.test(f)){ alert('Số báo danh chỉ gồm chữ số, tối đa 6 chữ số.'); return; } if(!l.length){ alert('Thầy nhập danh sách học sinh trước.'); return; } if(+f + l.length - 1 > 999999){ alert('Số báo danh vượt quá 6 chữ số.'); return; } $$('#omrcnames').value = l.map(function(x, i){ return C.sbdPad(+f + i) + ' | ' + x.n; }).join('\n'); };
     $$('#omrcx').onclick = function(){ $$('#omrcbox').hidden = true; };
     $$('#omrcls').addEventListener('change', omcInfo);
-    onFile('#omrcfile', function(t, f){ var ns = C.parseNames(t); if(!ns.length){ alert('Không đọc được họ tên trong file.'); return; } $$('#omrcnames').value = ns.join('\n'); var m = /(\d{1,2}[A-Za-z]\d{0,2})(?![A-Za-z])/.exec((f && f.name) || ''); if(m && !$$('#omrcname').value.trim()) $$('#omrcname').value = m[1].toUpperCase(); alert('Đã đọc ' + ns.length + ' học sinh. Thầy xem lại thứ tự rồi bấm Lưu lớp.'); });
+    onFile('#omrcfile', function(t, f){ var ns = C.clsParse(t), hs = ns.some(function(x){ return x.s; }); if(!ns.length){ alert('Không đọc được họ tên trong file.'); return; } $$('#omrcnames').value = ns.map(function(x){ return (x.s ? x.s + ' | ' : '') + x.n; }).join('\n'); var m = /(\d{1,2}[A-Za-z]\d{0,2})(?![A-Za-z])/.exec((f && f.name) || ''); if(m && !$$('#omrcname').value.trim()) $$('#omrcname').value = m[1].toUpperCase(); alert('Đã đọc ' + ns.length + ' học sinh' + (hs ? ', có cột số báo danh' : ', file không có cột số báo danh nên Mimi lấy số thứ tự') + '. Thầy xem lại rồi bấm Lưu lớp.'); });
     $$('#omrcsave').onclick = function(){
-      var k = $$('#omrcname').value.trim().toUpperCase().replace(/\s+/g, ''), txt = $$('#omrcnames').value, ns = txt.trim() ? C.parseNames(txt) : [], num = parseInt($$('#omrcnum').value, 10) || 0;
+      var k = $$('#omrcname').value.trim().toUpperCase().replace(/\s+/g, ''), txt = $$('#omrcnames').value, rows = txt.trim() ? C.clsParse(txt) : [], ns = rows.map(function(x){ return x.n; }), num = parseInt($$('#omrcnum').value, 10) || 0;
       if(!k){ alert('Thầy nhập tên lớp, ví dụ 9A5.'); return; }
-      if(!ns.length && num > 0) for(var i = 1; i <= Math.min(num, 99); i++) ns.push('Học sinh ' + (i < 10 ? '0' : '') + i);
+      if(!ns.length && num > 0) for(var i = 1; i <= Math.min(num, 99); i++){ var hn = 'Học sinh ' + (i < 10 ? '0' : '') + i; ns.push(hn); rows.push({n:hn, s:''}); }
       if(!ns.length){ alert('Thầy nhập danh sách học sinh, hoặc nhập sĩ số nếu chưa có danh sách.'); return; }
+      var seen = {}, dup = [], mx = 0, own = rows.some(function(x){ return x.s; }); rows.forEach(function(x){ if(x.s){ if(seen[x.s]) dup.push(x.s); seen[x.s] = 1; mx = Math.max(mx, +x.s); } });
+      if(dup.length){ alert('Số báo danh bị trùng: ' + dup.join(', ') + '. Thầy sửa lại rồi lưu.'); return; }
+      rows.forEach(function(x, i){ if(!x.s) x.s = C.sbdPad(own ? ++mx : i + 1); });
+      if(rows.some(function(x){ return !x.s; })){ alert('Số báo danh trên phiếu tối đa 6 chữ số.'); return; }
       var o = C.classes() || {}; if(o[k] && o[k].join('\n') !== ns.join('\n') && !confirm('Lớp ' + k + ' đã có ' + o[k].length + ' học sinh. Thay bằng danh sách mới ' + ns.length + ' học sinh?')) return;
-      o[k] = ns; C.saveClasses(o); C.setCur(k); omClasses($$('#omrcls')); $$('#omrcls').value = k; omTens(); $$('#omrcbox').hidden = true; omcInfo(); try { drawCls(); } catch(e){}
+      o[k] = ns; C.saveClasses(o); C.sbdSave(k, rows); C.setCur(k); omClasses($$('#omrcls')); $$('#omrcls').value = k; omTens(); $$('#omrcbox').hidden = true; omcInfo(); try { drawCls(); } catch(e){}
     };
     function omShowTest(w){ var t = OM.test; if(!t) return; $$('#omrscan').hidden = false; note('#omrtestinfo', t.ten + ' – lớp ' + t.cls + ': ' + t.nTN + ' câu TN × ' + String(+t.p1per.toFixed(3)).replace('.', ',') + ' đ, ' + t.nDS + ' câu Đ/S (' + t.p2lv.map(function(x){ return String(+x.toFixed(3)).replace('.', ','); }).join(' – ') + ')' + (t.p3max ? ', Phần III ' + t.p3max + ' đ' : '') + '. Tối đa ' + String(t.max).replace('.', ',') + ' điểm.' + (w ? ' ' + w : '')); omList(); }
     function omDraw(cv, rd, sc){
@@ -17410,21 +17478,22 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     var OMG = {p1X:[173.9,225.5,277.3,327.6], p1bX:[431.3,482.8,534.2,585.2], p1Y:[668.7,695.3,721.5,748.0,774.5,802.0,828.5,854.2,881.0,908.0], p2X:[[173.9,225.5],[277.3,327.6],[431.3,482.8],[534.2,585.2]], p2Y:[1053.0,1079.5,1105.5,1132.0]};
     function omScan(cv){
       var t = OM.test; if(!t){ alert('Thầy lưu bài kiểm tra trước.'); return; }
-      note('#omrinfo', 'Đang đọc phiếu…'); OM.img = cv; var rd = C.omrRead(omData(cv), t.tpl, t.nTN, t.nDS); OM.rd = rd; $$('#omrres').hidden = false;
+      note('#omrinfo', 'Đang đọc phiếu…'); OM.img = cv; var rd = C.omrRead(omData(cv), t.tpl, t.nTN, t.nDS); OM.rd = rd; if(rd.ok && rd.stt != null) rd.stt = C.sttOfSbd(t.cls, rd.sbd); $$('#omrres').hidden = false;
       if(!rd.ok){ omDraw(cv, null); note('#omrinfo', '⚠ ' + rd.err); $$('#omrfix').innerHTML = ''; OM.sc = null; $$('#omrrec').disabled = true; $$('#omrres').scrollIntoView({block:'start'}); return; }
       omCalc();
     }
     function omCalc(){
       var t = OM.test, rd = OM.rd, sc = C.omrScore(t, rd); OM.sc = sc; omDraw(OM.img, rd, sc);
       var fx = $$('#omrfix'); fx.innerHTML = '';
-      if(!sc.hs){ var p = document.createElement('p'); p.textContent = 'Chọn học sinh: '; var s1 = document.createElement('select'), list = C.loadJ('mimi_classes', {})[t.cls] || []; s1.append(new Option('— chọn —', '')); list.forEach(function(n, i){ s1.append(new Option((i + 1) + '. ' + n, i + 1)); }); s1.onchange = function(){ if(!s1.value) return; rd.stt = +s1.value; rd.sbd = ('00000' + s1.value).slice(-6); rd.flags = rd.flags.filter(function(f){ return !/Số báo danh/.test(f); }); omCalc(); }; p.append(s1); fx.append(p); }
+      if(!sc.hs){ var p = document.createElement('p'); p.textContent = 'Chọn học sinh: '; var s1 = document.createElement('select'), list = C.loadJ('mimi_classes', {})[t.cls] || []; s1.append(new Option('— chọn —', '')); list.forEach(function(n, i){ s1.append(new Option(C.sbdOf(t.cls, i) + ' – ' + n, i + 1)); }); s1.onchange = function(){ if(!s1.value) return; rd.stt = +s1.value; rd.sbd = C.sbdOf(t.cls, rd.stt - 1); rd.flags = rd.flags.filter(function(f){ return !/Số báo danh/.test(f); }); omCalc(); }; p.append(s1); fx.append(p); }
       if(!t.key[rd.made]){ var p2 = document.createElement('p'); p2.textContent = 'Chọn mã đề: '; var s2 = document.createElement('select'); s2.append(new Option('— chọn —', '')); Object.keys(t.key).forEach(function(k){ s2.append(new Option(k, k)); }); s2.onchange = function(){ if(!s2.value) return; rd.made = s2.value; rd.flags = rd.flags.filter(function(f){ return !/Mã đề/.test(f); }); omCalc(); }; p2.append(s2); fx.append(p2); }
       rd.p1.forEach(function(x, q){ if(x.st === 'ok') return; var p3 = document.createElement('p'); p3.textContent = 'Câu ' + (q + 1) + ' (' + ({double:'tô 2 ô', blank:'bỏ trống', faint:'tô mờ/tẩy'}[x.st]) + '): '; var s3 = document.createElement('select'); s3.append(new Option('— chọn —', '')); ['A', 'B', 'C', 'D'].forEach(function(a){ s3.append(new Option(a, a)); }); s3.append(new Option('Không tính (bỏ trống)', '-'));
         s3.onchange = function(){ if(!s3.value) return; x.a = s3.value === '-' ? null : s3.value; x.st = 'ok'; omCalc(); }; p3.append(s3); fx.append(p3); });
       rd.p2.forEach(function(row, c){ row.forEach(function(y, i){ if(y.st === 'ok') return; var p4 = document.createElement('p'); p4.textContent = 'Câu Đ/S ' + (c + 1) + ' ý ' + 'abcd'[i] + ': '; var s4 = document.createElement('select'); s4.append(new Option('— chọn —', '')); s4.append(new Option('Đúng', 'Đ')); s4.append(new Option('Sai', 'S')); s4.append(new Option('Không tính', '-')); s4.onchange = function(){ if(!s4.value) return; y.v = s4.value === '-' ? null : s4.value; y.st = 'ok'; omCalc(); }; p4.append(s4); fx.append(p4); }); });
       var vn = function(x){ return String(x).replace('.', ','); }; note('#omrinfo', (sc.hs ? sc.hs + ' (SBD ' + sc.sbd + ')' : 'SBD ' + sc.sbd) + ' · mã đề ' + (sc.made || '?') + ' · Phần I: ' + vn(sc.p1) + ' · Phần II: ' + vn(sc.p2) + (C.OMR_TPL[t.tpl].p3 ? ' · Phần III: ' + (omNum('#omrp3') != null ? vn(omNum('#omrp3')) : 'chưa nhập') : '') + ' · Tổng: ' + vn(C.bvRound(sc.p1 + sc.p2 + (omNum('#omrp3') || 0), t.round)) + (sc.need.length ? ' — Còn ' + sc.need.length + ' chỗ vàng cần thầy chọn.' : ''));
-      $$('#omrrec').disabled = !!sc.need.length;
+      $$('#omrsbd').value = /^\d{6}$/.test(rd.sbd) ? rd.sbd : ''; $$('#omrrec').disabled = !!sc.need.length;
     }
+    $$('#omrsbd').onchange = function(){ var rd = OM.rd, t = OM.test; if(!rd || !rd.ok) return; var k = C.sttOfSbd(t.cls, this.value); if(!k){ alert('Lớp ' + t.cls + ' không có số báo danh ' + this.value + '.'); this.value = /^\d{6}$/.test(rd.sbd) ? rd.sbd : ''; return; } rd.stt = k; rd.sbd = C.sbdOf(t.cls, k - 1); rd.flags = rd.flags.filter(function(f){ return !/Số báo danh/.test(f); }); omCalc(); };
     $$('#omrp3').oninput = function(){ if(OM.sc) omCalc(); };
     $$('#omrrec').onclick = function(){ var sc = OM.sc; if(!sc || sc.need.length) return; var p3 = omNum('#omrp3'); if(p3 != null){ sc.p3 = p3; sc.tot = C.bvRound(sc.p1 + sc.p2 + p3, OM.test.round); }
       var r = C.bvRecord(OM.test, sc); if(r.dup){ if(!confirm(sc.hs + ' đã có điểm ' + r.old.tot + ' cho bài này. Thay bằng điểm mới ' + sc.tot + '?')) return; r = C.bvRecord(OM.test, sc, {replace:true}); }
@@ -17435,7 +17504,8 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       recs.forEach(function(r){ var tr = document.createElement('tr'); [r.sbd, r.hs, r.made, r.p1, r.p2].forEach(function(v){ var td = document.createElement('td'); td.textContent = v; tr.append(td); });
         if(p3){ var td = document.createElement('td'), inp = document.createElement('input'); inp.type = 'number'; inp.step = '0.25'; inp.style.width = '4.5em'; inp.value = r.p3 == null ? '' : r.p3; inp.placeholder = 'chưa nhập'; inp.onchange = function(){ C.bvSetP3(t.id, r.stt, inp.value); omList(); }; td.append(inp); tr.append(td); }
         var tt = document.createElement('td'); tt.textContent = r.tot; tr.append(tt); tb.append(tr); }); box.append(tb); }
-    $$('#omrx').onclick = function(){ if(!OM.test) return; if(!C.bvAll().some(function(x){ return x.test === OM.test.id; })){ alert('Chưa có điểm.'); return; } saveBin('Diem-' + OM.test.cls + '-' + OM.test.ten.replace(/[^\w\u00C0-\u1EF9]+/g, '-') + '.xlsx', C.bvXlsx(OM.test.id)); };
+    $$('#omrx').onclick = function(){ if(!OM.test) return; if(!C.bvAll().some(function(x){ return x.test === OM.test.id; })){ alert('Chưa có điểm.'); return; } saveBin('Diem-' + OM.test.cls + '-' + OM.test.ten.replace(/[^\w\u00C0-\u1EF9]+/g, '-') + '.xlsx', C.bvXlsxAll(OM.test.id)); };
+    $$('#omrxall').onclick = function(){ var b = C.bvXlsxAll(); if(!b){ alert('Chưa có điểm nào để xuất.'); return; } saveBin('Diem-tat-ca-' + C.dKey() + '.xlsx', b); };
     $$('#omrshot').onchange = function(){ var f = this.files[0]; this.value = ''; if(f) omImg(f, omScan); };
     var OMV = null;
     $$('#omrnat').onchange = function(){ var f = this.files[0]; this.value = ''; if(f) omImg(f, omScan); };
@@ -17473,7 +17543,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       box.append(tb); $$('#aisave').hidden = false; }
     $$('#aisave').onclick = function(){ var r = AIU.res; if(!r) return; var tot = r.items.reduce(function(s, x){ return s + x.diem; }, 0), cls = $$('#aicls').value, stt = +$$('#aihs').value, ten = $$('#aiten').value.trim() || (OM.test ? OM.test.ten : 'Bài viết');
       var tid = cls + '|' + ten, has = C.bvAll().some(function(x){ return x.test === tid && x.stt === stt; });
-      if(has) C.bvSetP3(tid, stt, tot); else { var l = C.bvAll(), hs = (C.loadJ('mimi_classes', {})[cls] || [])[stt - 1] || ''; l.push({test:tid, cls:cls, ten:ten, stt:stt, sbd:('00000' + stt).slice(-6), hs:hs, made:'', p1:0, p2:0, p3:tot, tot:Math.round(tot * 100) / 100, d1:[], t:Date.now(), ai:r.items}); C.saveJ('mimi_bv', l); }
+      if(has) C.bvSetP3(tid, stt, tot); else { var l = C.bvAll(), hs = (C.loadJ('mimi_classes', {})[cls] || [])[stt - 1] || ''; l.push({test:tid, cls:cls, ten:ten, stt:stt, sbd:C.sbdOf(cls, stt - 1), hs:hs, made:'', p1:0, p2:0, p3:tot, tot:Math.round(tot * 100) / 100, d1:[], t:Date.now(), ai:r.items}); C.saveJ('mimi_bv', l); }
       note('#aiinfo', 'Đã ghi ' + (Math.round(tot * 100) / 100) + ' điểm Phần III/bài viết.'); $$('#aisave').hidden = true; AIU.res = null; $$('#aires').innerHTML = ''; omList(); };
     setInterval(function(){ var student = C.gtMode() === 'student'; ['#omrout', '#omrbox', '#aibox'].forEach(function(id){ $$(id).hidden = student; }); if(student){ $$('#omrout').open = false; if(AIU.open){ AIU.open = false; $$('#aimain').hidden = true; $$('#aipin').hidden = false; } } }, 2000);
     $$('#omrout').hidden = $$('#omrbox').hidden = $$('#aibox').hidden = C.gtMode() === 'student';
