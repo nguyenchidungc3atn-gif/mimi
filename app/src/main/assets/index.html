@@ -234,7 +234,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.20.2</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.21</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -273,8 +273,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
       <summary>Chấm phiếu trắc nghiệm</summary>
       <div class="inner">
           <div id="omrbox">
-            <div class="rowb" id="omrpin"><input type="password" inputmode="numeric" maxlength="4" id="omrp" placeholder="PIN của thầy"><button class="btn ghost" id="omropen" type="button">Mở khóa</button></div>
-            <div id="omrmain" hidden>
+            <div id="omrmain">
               <p class="live" id="omrcinfo"></p>
               <div class="rowb"><button class="btn ghost" id="omrcadd" type="button">Thêm lớp</button><button class="btn ghost" id="omrcedit" type="button">Sửa danh sách lớp</button></div>
               <div class="pkbox" id="omrcbox" hidden>
@@ -300,7 +299,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
               <div class="rowb"><button class="btn" id="omrsave" type="button">Lưu bài kiểm tra</button></div>
               <p class="live" id="omrtestinfo"></p>
               <div id="omrscan" hidden>
-                <div class="rowb"><button class="btn" id="omrcam" type="button">📷 Chụp phiếu</button><label class="btn ghost file">Chọn ảnh phiếu<input type="file" id="omrshot" accept="image/*"></label></div>
+                <div class="rowb"><button class="btn" id="omrcam" type="button">📷 Chụp phiếu</button><label class="btn ghost file">Chọn ảnh phiếu<input type="file" id="omrshot" accept="image/*"></label><input type="file" id="omrnat" accept="image/*" capture="environment" hidden></div>
                 <div class="omrcamw" id="omrcamw" hidden><video id="omrvid" playsinline muted></video><div class="omrguide"><i></i><i></i><i></i><i></i></div><div class="rowb"><button class="btn" id="omrsnap" type="button">Chụp</button><button class="btn ghost" id="omrcamx" type="button">Đóng</button></div></div>
                 <div id="omrres" hidden><canvas id="omrcv"></canvas><p class="live" id="omrinfo"></p><div id="omrfix"></div>
                   <div class="rowb"><label id="omrp3in">Điểm Phần III <input type="number" id="omrp3" step="0.25" min="0"></label><button class="btn" id="omrrec" type="button">Ghi điểm</button><button class="btn ghost" id="omrsaveimg" type="button">Lưu ảnh</button></div></div>
@@ -4310,21 +4309,25 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     for(var t = 0; t < 256; t++){ wB += hist[t]; if(!wB) continue; var wF = tot - wB; if(!wF) break; sB += t * hist[t]; var mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if(v > best){ best = v; th = t; } }
     return th;
   }
-  // Tìm các ô vuông đen đặc
+  // Ô đen định vị in trên phiếu (tọa độ mẫu): 8 ô lớn (4 ô đầu là 4 góc) và 10 ô nhỏ
+  var OMR_MARK = [[77.5,70],[1169.8,70],[77.5,1684],[1169.8,1684],[884.3,70],[886.8,547.5],[1169.8,547.5],[77.5,567.3]],
+    OMR_MARK2 = [[1064.5,344],[1064.5,516],[366.5,625.5],[623.5,625.5],[366.5,932.3],[623.5,932.3],[366.5,976],[623.5,976],[366.5,1156.8],[623.5,1156.8]];
+  // Tìm các ô vuông đen đặc; so với độ sáng quanh nó nên chịu được bóng đổ và nền bàn tối/sáng
   function omrSquares(G){
-    var w = G.w, h = G.h, g = G.g, th = Math.min(omrOtsu(g) * 0.75, 110), lab = new Int32Array(w * h), out = [], stack = new Int32Array(w * h), n = 0;
-    var minS = Math.max(8, Math.min(w, h) * 0.008), maxS = Math.min(w, h) * 0.06;
+    var w = G.w, h = G.h, g = G.g, I = new Float64Array((w + 1) * (h + 1)), x, y, R = Math.round(Math.min(w, h) * 0.035), bin = new Uint8Array(w * h);
+    for(y = 0; y < h; y++){ var rs = 0; for(x = 0; x < w; x++){ rs += g[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + rs; } }
+    for(y = 0; y < h; y++){ var ya = Math.max(0, y - R), yb = Math.min(h, y + R + 1); for(x = 0; x < w; x++){ var xa = Math.max(0, x - R), xb = Math.min(w, x + R + 1), m = (I[yb * (w + 1) + xb] - I[ya * (w + 1) + xb] - I[yb * (w + 1) + xa] + I[ya * (w + 1) + xa]) / ((yb - ya) * (xb - xa)); if(g[y * w + x] < m * 0.68) bin[y * w + x] = 1; } }
+    var lab = new Uint8Array(w * h), out = [], stack = new Int32Array(w * h), minS = Math.max(5, Math.min(w, h) * 0.005), maxS = Math.min(w, h) * 0.05;
     for(var p = 0; p < w * h; p++){
-      if(lab[p] || g[p] >= th) continue;
-      n++; var sp = 0, x0 = w, y0 = h, x1 = 0, y1 = 0, area = 0, sx = 0, sy = 0; stack[sp++] = p; lab[p] = n;
+      if(lab[p] || !bin[p]) continue;
+      var sp = 0, x0 = w, y0 = h, x1 = 0, y1 = 0, area = 0, sx = 0, sy = 0; stack[sp++] = p; lab[p] = 1;
       while(sp){ var q = stack[--sp], qx = q % w, qy = (q - qx) / w; area++; sx += qx; sy += qy; if(qx < x0) x0 = qx; if(qx > x1) x1 = qx; if(qy < y0) y0 = qy; if(qy > y1) y1 = qy;
-        if(area > maxS * maxS * 3){ /* vùng quá lớn (nền), vẫn loang hết để đánh dấu */ }
-        if(qx > 0 && !lab[q - 1] && g[q - 1] < th){ lab[q - 1] = n; stack[sp++] = q - 1; }
-        if(qx < w - 1 && !lab[q + 1] && g[q + 1] < th){ lab[q + 1] = n; stack[sp++] = q + 1; }
-        if(qy > 0 && !lab[q - w] && g[q - w] < th){ lab[q - w] = n; stack[sp++] = q - w; }
-        if(qy < h - 1 && !lab[q + w] && g[q + w] < th){ lab[q + w] = n; stack[sp++] = q + w; } }
+        if(qx > 0 && !lab[q - 1] && bin[q - 1]){ lab[q - 1] = 1; stack[sp++] = q - 1; }
+        if(qx < w - 1 && !lab[q + 1] && bin[q + 1]){ lab[q + 1] = 1; stack[sp++] = q + 1; }
+        if(qy > 0 && !lab[q - w] && bin[q - w]){ lab[q - w] = 1; stack[sp++] = q - w; }
+        if(qy < h - 1 && !lab[q + w] && bin[q + w]){ lab[q + w] = 1; stack[sp++] = q + w; } }
       var bw = x1 - x0 + 1, bh = y1 - y0 + 1, s = Math.sqrt(area);
-      if(s >= minS && s <= maxS && bw <= 2.2 * s && bh <= 2.2 * s && area / (bw * bh) > 0.5 && area > 0.8 * s * s) out.push({x:sx / area, y:sy / area, s:s, a:area, bw:bw, bh:bh});
+      if(s >= minS && s <= maxS && bw <= 1.6 * s && bh <= 1.6 * s && area / (bw * bh) > 0.45) out.push({x:sx / area, y:sy / area, s:s});
     }
     return out;
   }
@@ -4337,18 +4340,39 @@ body.big #txt{font-size:1.1rem;min-height:52px}
       A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
     var hh = omrSolve(A, b); if(!hh) return null;
     return function(x, y){ var z = hh[6] * x + hh[7] * y + 1; return [(hh[0] * x + hh[1] * y + hh[2]) / z, (hh[3] * x + hh[4] * y + hh[5]) / z]; }; }
-  function omrFindCorners(G){
-    var sq = omrSquares(G); if(sq.length < 4) return null;
-    var big = sq.slice().sort(function(a, b){ return b.s - a.s; }), ref = big[Math.min(3, big.length - 1)].s;
-    var c = sq.filter(function(q){ return q.s >= ref * 0.7 && q.s <= big[0].s * 1.3; }); if(c.length < 4) return null;
-    function pick(f){ return c.reduce(function(a, q){ return f(q) > f(a) ? q : a; }); }
-    var tl = pick(function(q){ return -(q.x + q.y); }), br = pick(function(q){ return q.x + q.y; }), tr = pick(function(q){ return q.x - q.y; }), bl = pick(function(q){ return q.y - q.x; });
-    var d = function(a, b){ return Math.hypot(a.x - b.x, a.y - b.y); }, top = d(tl, tr), bot = d(bl, br), lef = d(tl, bl), rig = d(tr, br), ratio = 1614 / 1092.5;
-    if(new Set([tl, tr, bl, br]).size < 4) return null;
-    if(Math.abs(top / bot - 1) > 0.25 || Math.abs(lef / rig - 1) > 0.25) return null;
-    var rr = (lef + rig) / (top + bot); if(Math.abs(rr / ratio - 1) > 0.2) return null;
-    var ms = (tl.s + tr.s + bl.s + br.s) / 4, exp = top / 1092.5 * 31; if(ms < exp * 0.55 || ms > exp * 1.6) return null;
-    return [[tl.x, tl.y], [tr.x, tr.y], [bl.x, bl.y], [br.x, br.y]];
+  // Phép chiếu tốt nhất qua nhiều điểm (bình phương tối thiểu)
+  function omrFit(src, dst){
+    var k = 1 / 1000, A = [], b = [], i, r, c; for(r = 0; r < 8; r++){ A.push([0,0,0,0,0,0,0,0]); b.push(0); }
+    function add(row, v){ for(r = 0; r < 8; r++){ b[r] += row[r] * v; for(c = 0; c < 8; c++) A[r][c] += row[r] * row[c]; } }
+    for(i = 0; i < src.length; i++){ var x = src[i][0] * k, y = src[i][1] * k, u = dst[i][0] * k, v = dst[i][1] * k; add([x, y, 1, 0, 0, 0, -u * x, -u * y], u); add([0, 0, 0, x, y, 1, -v * x, -v * y], v); }
+    var hh = omrSolve(A, b); if(!hh || hh.some(function(q){ return !isFinite(q); })) return null;
+    return function(X, Y){ X *= k; Y *= k; var z = hh[6] * X + hh[7] * Y + 1; return [(hh[0] * X + hh[1] * Y + hh[2]) / z / k, (hh[3] * X + hh[4] * Y + hh[5]) / z / k]; };
+  }
+  // Tìm phiếu: thử các bộ 4 ô làm 4 góc, theo cả 4 hướng xoay, chọn bộ khớp nhiều ô định vị in sẵn nhất
+  function omrLocate(G){
+    var sq = omrSquares(G), W = G.w, Hh = G.h, best = null; if(sq.length < 6) return null;
+    sq.sort(function(a, b){ return b.s - a.s; }); var C = sq.slice(0, 26), n = C.length, i, j, k, l;
+    function near(p, tol, list){ var b = null, bd = tol; for(var z = 0; z < list.length; z++){ var d = Math.hypot(list[z].x - p[0], list[z].y - p[1]); if(d < bd){ bd = d; b = list[z]; } } return b; }
+    for(i = 0; i < n; i++) for(j = i + 1; j < n; j++) for(k = j + 1; k < n; k++) for(l = k + 1; l < n; l++){
+      if(C[i].s > 1.7 * C[l].s) break;
+      var q = [C[i], C[j], C[k], C[l]], cx = (q[0].x + q[1].x + q[2].x + q[3].x) / 4, cy = (q[0].y + q[1].y + q[2].y + q[3].y) / 4;
+      q.sort(function(a, b){ return Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx); });
+      var e = [0, 1, 2, 3].map(function(t){ return Math.hypot(q[t].x - q[(t + 1) % 4].x, q[t].y - q[(t + 1) % 4].y); }), ms = (q[0].s + q[1].s + q[2].s + q[3].s) / 4;
+      var a02 = (e[0] + e[2]) / 2, a13 = (e[1] + e[3]) / 2, sh = Math.min(a02, a13), lo = Math.max(a02, a13);
+      if(sh < Math.min(W, Hh) * 0.25 || lo / sh < 1.1 || lo / sh > 1.95) continue;
+      if(Math.min(e[0], e[2]) < 0.7 * Math.max(e[0], e[2]) || Math.min(e[1], e[3]) < 0.7 * Math.max(e[1], e[3])) continue;
+      if(ms < sh / 1092 * 31 * 0.55 || ms > sh / 1092 * 31 * 1.5) continue;
+      for(var r = 0; r < 4; r++){ // q theo chiều kim đồng hồ: trên-trái, trên-phải, dưới-phải, dưới-trái
+        var tl = q[r], tr = q[(r + 1) % 4], br = q[(r + 2) % 4], bl = q[(r + 3) % 4]; if((r % 2 ? e[1] + e[3] : e[0] + e[2]) > (r % 2 ? e[0] + e[2] : e[1] + e[3])) continue;
+        var cs = [[tl.x, tl.y], [tr.x, tr.y], [bl.x, bl.y], [br.x, br.y]], H = omrHomo(OMR_MARK.slice(0, 4), cs); if(!H) continue;
+        var tol = sh / 1092 * 26, hit = 0; for(var m = 4; m < 8; m++) if(near(H(OMR_MARK[m][0], OMR_MARK[m][1]), tol, C)) hit++;
+        if(hit < 3 || (best && hit < best.hit)) continue;
+        var src = OMR_MARK.slice(0, 4), dst = cs.slice(), h2 = 0; OMR_MARK.slice(4).concat(OMR_MARK2).forEach(function(M, ix){ var f = near(H(M[0], M[1]), tol, sq); if(f && (ix < 4 ? f.s > ms * 0.6 : f.s < ms * 0.85)){ src.push(M); dst.push([f.x, f.y]); if(ix >= 4) h2++; } });
+        if(!best || hit * 3 + h2 > best.sc) best = {hit:hit, sc:hit * 3 + h2, src:src, dst:dst, cs:cs, wd:sh};
+      }
+    }
+    if(!best) return null;
+    var H2 = best.src.length > 5 ? omrFit(best.src, best.dst) : null; return {H:H2 || omrHomo(OMR_MARK.slice(0, 4), best.cs), cs:best.cs, scale:best.wd / 1092.3, marks:best.dst.length};
   }
   function omrDark(G, H, sc, x, y){
     var c = H(x, y), r = OMR_GEO.r * sc, ri = r * 0.55, ro1 = r * 1.45, ro2 = r * 1.85, w = G.w, h = G.h, g = G.g, si = 0, ni = 0, so = [], i, j;
@@ -4358,14 +4382,14 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     so.sort(function(a, b){ return a - b; }); var bg = so[Math.floor(so.length * 0.7)] || 1; // nền giấy (bỏ chữ, nét in)
     return Math.max(0, 1 - (si / ni) / bg);
   }
-  function omrRow(vals, labels){
-    var full = [], faint = [];
-    vals.forEach(function(v, i){ if(v >= OMR_FULL) full.push(i); else if(v >= OMR_FAINT) faint.push(i); });
+  function omrRow(vals, labels, th){
+    var full = [], faint = [], F = th ? th.full : OMR_FULL, f = th ? th.faint : OMR_FAINT;
+    vals.forEach(function(v, i){ if(v >= F) full.push(i); else if(v >= f) faint.push(i); });
     var st = full.length >= 2 ? 'double' : (full.length === 1 && !faint.length) ? 'ok' : (!full.length && !faint.length) ? 'blank' : 'faint';
     return {a:full.length === 1 ? labels[full[0]] : null, st:st, marks:full.map(function(i){ return labels[i]; }), faint:faint.map(function(i){ return labels[i]; }), v:vals.map(function(x){ return Math.round(x * 100) / 100; })};
   }
-  function omrDigits(G, H, sc, xs){
-    var cols = xs.map(function(x){ return omrRow(OMR_GEO.digY.map(function(y){ return omrDark(G, H, sc, x, y); }), ['0','1','2','3','4','5','6','7','8','9']); });
+  function omrDigits(G, H, sc, xs, th){
+    var cols = xs.map(function(x){ return omrRow(OMR_GEO.digY.map(function(y){ return omrDark(G, H, sc, x, y); }), ['0','1','2','3','4','5','6','7','8','9'], th); });
     var first = cols.findIndex(function(c){ return c.st !== 'blank'; }), s = '', bad = [];
     cols.forEach(function(c, i){ if(c.st === 'ok') s += c.a; else if(c.st === 'blank' && (first < 0 || i < first)) s += '0'; else { s += '?'; bad.push(i + 1); } });
     return {s:s, bad:bad, cols:cols, empty:first < 0};
@@ -4373,13 +4397,19 @@ body.big #txt{font-size:1.1rem;min-height:52px}
   function omrRead(img, tpl, nTN, nDS){
     var T = OMR_TPL[tpl]; if(!T) return {ok:false, err:'Không có mẫu phiếu này.'};
     nTN = Math.max(0, Math.min(T.p1, nTN == null ? T.p1 : nTN)); nDS = Math.max(0, Math.min(T.p2, nDS == null ? T.p2 : nDS));
-    var G = omrGray(img), cs = omrFindCorners(G);
-    if(!cs) return {ok:false, err:'Không thấy đủ 4 ô vuông góc của phiếu. Chụp lại, cần thấy đủ 4 ô vuông góc, phiếu phẳng, đủ sáng.'};
-    var H = omrHomo(OMR_GEO.corners, cs); if(!H) return {ok:false, err:'Ảnh bị nghiêng quá, chụp lại thẳng hơn.'};
-    var sc = Math.hypot(cs[1][0] - cs[0][0], cs[1][1] - cs[0][1]) / (OMR_GEO.corners[1][0] - OMR_GEO.corners[0][0]);
-    var sb = omrDigits(G, H, sc, OMR_GEO.sbdX), md = omrDigits(G, H, sc, OMR_GEO.madeX), p1 = [], p2 = [], flags = [];
-    for(var q = 0; q < nTN; q++){ var xs = q < 10 ? OMR_GEO.p1X : OMR_GEO.p1bX, y = OMR_GEO.p1Y[q % 10]; p1.push(omrRow(xs.map(function(x){ return omrDark(G, H, sc, x, y); }), ['A','B','C','D'])); }
-    for(var k = 0; k < nDS; k++){ var row = []; for(var i = 0; i < 4; i++){ var r2 = omrRow(OMR_GEO.p2X[k].map(function(x){ return omrDark(G, H, sc, x, OMR_GEO.p2Y[i]); }), ['Đ','S']); row.push({v:r2.a, st:r2.st, v2:r2.v}); } p2.push(row); }
+    var G = omrGray(img), L = omrLocate(G);
+    if(!L) return {ok:false, err:'Không thấy đủ 4 ô vuông đen ở góc phiếu. Chụp lại: thấy trọn tờ phiếu, đủ 4 ô vuông góc, phiếu phẳng, không bị tay che.'};
+    var H = L.H, cs = L.cs, sc = L.scale;
+    // Độ đậm tay tô của chính phiếu này: phiếu tô chì nhạt thì hạ ngưỡng theo
+    var mx = [], th; function rowMax(v){ mx.push(Math.max.apply(null, v)); }
+    OMR_GEO.sbdX.concat(OMR_GEO.madeX).forEach(function(x){ rowMax(OMR_GEO.digY.map(function(y){ return omrDark(G, H, sc, x, y); })); });
+    for(var a = 0; a < nTN; a++) rowMax((a < 10 ? OMR_GEO.p1X : OMR_GEO.p1bX).map(function(x){ return omrDark(G, H, sc, x, OMR_GEO.p1Y[a % 10]); }));
+    for(var b = 0; b < nDS; b++) for(var e = 0; e < 4; e++) rowMax(OMR_GEO.p2X[b].map(function(x){ return omrDark(G, H, sc, x, OMR_GEO.p2Y[e]); }));
+    mx = mx.filter(function(v){ return v >= 0.2; }).sort(function(x, y){ return x - y; });
+    var lv = mx.length >= 4 ? mx[Math.floor(mx.length / 2)] : 1; th = {full:Math.max(0.2, Math.min(OMR_FULL, lv * 0.55)), faint:Math.max(0.1, Math.min(OMR_FAINT, lv * 0.27))};
+    var sb = omrDigits(G, H, sc, OMR_GEO.sbdX, th), md = omrDigits(G, H, sc, OMR_GEO.madeX, th), p1 = [], p2 = [], flags = [];
+    for(var q = 0; q < nTN; q++){ var xs = q < 10 ? OMR_GEO.p1X : OMR_GEO.p1bX, y = OMR_GEO.p1Y[q % 10]; p1.push(omrRow(xs.map(function(x){ return omrDark(G, H, sc, x, y); }), ['A','B','C','D'], th)); }
+    for(var k = 0; k < nDS; k++){ var row = []; for(var i = 0; i < 4; i++){ var r2 = omrRow(OMR_GEO.p2X[k].map(function(x){ return omrDark(G, H, sc, x, OMR_GEO.p2Y[i]); }), ['Đ','S'], th); row.push({v:r2.a, st:r2.st, v2:r2.v}); } p2.push(row); }
     if(sb.bad.length || sb.empty) flags.push('Số báo danh chưa rõ' + (sb.bad.length ? ' (cột ' + sb.bad.join(', ') + ')' : ''));
     if(md.bad.length || md.empty) flags.push('Mã đề chưa rõ');
     var stt = /\?/.test(sb.s) || sb.empty ? null : parseInt(sb.s, 10);
@@ -17290,7 +17320,11 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#omrtpl').onchange = omTpl;
     $$('#omrten').onchange = function(){ var t = C.bvTestGet($$('#omrcls').value, $$('#omrten').value.trim()); if(t){ omFill(t); OM.test = t; omShowTest(''); } };
     $$('#omrcls').onchange = omTens;
-    $$('#omropen').onclick = function(){ var p = $$('#omrp').value; if(!C.pinHas()){ alert('Chưa có PIN. Thầy cô mở Lớp học của tôi → Menu của thầy để tạo PIN trước nhé.'); return; } if(!C.pinCheck(p)){ alert('PIN chưa đúng.'); return; } $$('#omrp').value = ''; OM.open = true; $$('#omrpin').hidden = true; $$('#omrmain').hidden = false; omClasses($$('#omrcls')); omTens(); omTpl(); omKeyInfo(); omcInfo(); if(!$$('#omrcls').value) omcOpen(''); };
+    function omOpen(){ if(OM.open) return; OM.open = true; omClasses($$('#omrcls')); omTens(); omTpl(); omKeyInfo(); omcInfo();
+      if(!$$('#omrcls').value){ $$('#omrcbox').hidden = false; return; }
+      if(OM.test) return; var ts = C.bvTests(), l = Object.keys(ts).map(function(k){ return ts[k]; }).filter(function(t){ return C.OMR_TPL[t.tpl]; }).sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
+      if(l[0]){ $$('#omrcls').value = l[0].cls; if($$('#omrcls').value === l[0].cls){ $$('#omrten').value = l[0].ten; omFill(l[0]); OM.test = l[0]; omTens(); omcInfo(); omShowTest('Đây là bài gần nhất.'); } else omClasses($$('#omrcls')); } }
+    $$('#omrout').addEventListener('toggle', function(){ if(this.open) omOpen(); else OM.open = false; });
     onFile('#omrda', function(t, f){ var r = C.daParse(t, f && f.name); if(!r.ok){ alert(r.err); return; }
       OM.key = r.made; if(r.cls){ omClasses($$('#omrcls')); var o = [].slice.call($$('#omrcls').options).some(function(x){ return x.value === r.cls; }); if(o) $$('#omrcls').value = r.cls; } if(r.ten && !$$('#omrten').value) $$('#omrten').value = r.ten;
       $$('#omrntn').value = r.nTN; $$('#omrnds').value = r.nDS; if(r.p1per != null){ $$('#omrp1per').value = r.p1per; $$('#omrp1tot').value = ''; } if(r.p2lv){ [1, 2, 3, 4].forEach(function(i){ $$('#omrlv' + i).value = r.p2lv[i - 1]; }); $$('#omrp2tot').value = ''; }
@@ -17376,8 +17410,8 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     var OMG = {p1X:[173.9,225.5,277.3,327.6], p1bX:[431.3,482.8,534.2,585.2], p1Y:[668.7,695.3,721.5,748.0,774.5,802.0,828.5,854.2,881.0,908.0], p2X:[[173.9,225.5],[277.3,327.6],[431.3,482.8],[534.2,585.2]], p2Y:[1053.0,1079.5,1105.5,1132.0]};
     function omScan(cv){
       var t = OM.test; if(!t){ alert('Thầy lưu bài kiểm tra trước.'); return; }
-      OM.img = cv; var rd = C.omrRead(omData(cv), t.tpl, t.nTN, t.nDS); OM.rd = rd; $$('#omrres').hidden = false;
-      if(!rd.ok){ omDraw(cv, null); note('#omrinfo', rd.err); $$('#omrfix').innerHTML = ''; return; }
+      note('#omrinfo', 'Đang đọc phiếu…'); OM.img = cv; var rd = C.omrRead(omData(cv), t.tpl, t.nTN, t.nDS); OM.rd = rd; $$('#omrres').hidden = false;
+      if(!rd.ok){ omDraw(cv, null); note('#omrinfo', '⚠ ' + rd.err); $$('#omrfix').innerHTML = ''; OM.sc = null; $$('#omrrec').disabled = true; $$('#omrres').scrollIntoView({block:'start'}); return; }
       omCalc();
     }
     function omCalc(){
@@ -17404,8 +17438,9 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#omrx').onclick = function(){ if(!OM.test) return; if(!C.bvAll().some(function(x){ return x.test === OM.test.id; })){ alert('Chưa có điểm.'); return; } saveBin('Diem-' + OM.test.cls + '-' + OM.test.ten.replace(/[^\w\u00C0-\u1EF9]+/g, '-') + '.xlsx', C.bvXlsx(OM.test.id)); };
     $$('#omrshot').onchange = function(){ var f = this.files[0]; this.value = ''; if(f) omImg(f, omScan); };
     var OMV = null;
-    $$('#omrcam').onclick = function(){ if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ $$('#omrshot').click(); return; }
-      navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:1920}, height:{ideal:2560}}, audio:false}).then(function(st){ OMV = st; var v = $$('#omrvid'); v.srcObject = st; v.play(); $$('#omrcamw').hidden = false; }).catch(function(){ $$('#omrshot').click(); }); };
+    $$('#omrnat').onchange = function(){ var f = this.files[0]; this.value = ''; if(f) omImg(f, omScan); };
+    $$('#omrcam').onclick = function(){ if(window.MimiAndroid){ $$('#omrnat').click(); return; } if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ $$('#omrshot').click(); return; }
+      navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:1920}, height:{ideal:2560}}, audio:false}).then(function(st){ OMV = st; var v = $$('#omrvid'); v.srcObject = st; v.play(); $$('#omrcamw').hidden = false; }).catch(function(){ alert('Không mở được camera. Thầy bấm "Chọn ảnh phiếu" để lấy ảnh đã chụp.'); }); };
     function omCamStop(){ if(OMV){ OMV.getTracks().forEach(function(t){ t.stop(); }); OMV = null; } $$('#omrcamw').hidden = true; }
     $$('#omrcamx').onclick = omCamStop;
     $$('#omrsnap').onclick = function(){ var v = $$('#omrvid'); if(!v.videoWidth) return; var k = Math.min(1, 1800 / Math.max(v.videoWidth, v.videoHeight)), cv = document.createElement('canvas'); cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k); cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height); omScan(cv); };
@@ -17440,7 +17475,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       var tid = cls + '|' + ten, has = C.bvAll().some(function(x){ return x.test === tid && x.stt === stt; });
       if(has) C.bvSetP3(tid, stt, tot); else { var l = C.bvAll(), hs = (C.loadJ('mimi_classes', {})[cls] || [])[stt - 1] || ''; l.push({test:tid, cls:cls, ten:ten, stt:stt, sbd:('00000' + stt).slice(-6), hs:hs, made:'', p1:0, p2:0, p3:tot, tot:Math.round(tot * 100) / 100, d1:[], t:Date.now(), ai:r.items}); C.saveJ('mimi_bv', l); }
       note('#aiinfo', 'Đã ghi ' + (Math.round(tot * 100) / 100) + ' điểm Phần III/bài viết.'); $$('#aisave').hidden = true; AIU.res = null; $$('#aires').innerHTML = ''; omList(); };
-    setInterval(function(){ var student = C.gtMode() === 'student'; ['#omrout', '#omrbox', '#aibox'].forEach(function(id){ $$(id).hidden = student; }); if(student){ if(OM.open){ OM.open = false; $$('#omrmain').hidden = true; $$('#omrpin').hidden = false; } if(AIU.open){ AIU.open = false; $$('#aimain').hidden = true; $$('#aipin').hidden = false; } } }, 2000);
+    setInterval(function(){ var student = C.gtMode() === 'student'; ['#omrout', '#omrbox', '#aibox'].forEach(function(id){ $$(id).hidden = student; }); if(student){ $$('#omrout').open = false; if(AIU.open){ AIU.open = false; $$('#aimain').hidden = true; $$('#aipin').hidden = false; } } }, 2000);
     $$('#omrout').hidden = $$('#omrbox').hidden = $$('#aibox').hidden = C.gtMode() === 'student';
     /* ---------- Đợt 5: thi đua nhóm ---------- */
     (function(){ var box = $$('#tdubox'), lastQ = null, deadline = 0;

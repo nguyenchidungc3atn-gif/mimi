@@ -92,7 +92,22 @@ public class MainActivity extends Activity {
     }
     private PermissionRequest camReq;
     private WebView printView;
-    private static final int REQ_FILE = 8;
+    private static final int REQ_FILE = 8, REQ_SHOT = 11, REQ_PHOTO = 12;
+    /** Mở ứng dụng máy ảnh, ảnh ghi vào bộ nhớ tạm của Mimi. */
+    private void openShot() {
+        try {
+            PhotoProvider.file(this).delete();
+            Uri u = PhotoProvider.uri(this);
+            Intent c = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, u);
+            c.setClipData(android.content.ClipData.newRawUri("", u));
+            c.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivityForResult(c, REQ_PHOTO);
+        } catch (Exception e) {
+            shotDone(null);
+            android.widget.Toast.makeText(this, "Không mở được máy ảnh. Thầy cô dùng nút Chọn ảnh phiếu.", android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+    private void shotDone(Uri u) { if (fileCb != null) { fileCb.onReceiveValue(u == null ? null : new Uri[]{u}); fileCb = null; } }
     private ValueCallback<Uri[]> fileCb;
     private WebView web;
     private SpeechRecognizer sr;
@@ -134,9 +149,16 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (fileCb != null) fileCb.onReceiveValue(null);
                 fileCb = cb;
+                if (params != null && params.isCaptureEnabled()) { // chụp phiếu: dùng ứng dụng máy ảnh của điện thoại (nét, tự lấy nét)
+                    if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_SHOT);
+                    else openShot();
+                    return true;
+                }
+                boolean img = false;
+                if (params != null && params.getAcceptTypes() != null) for (String t : params.getAcceptTypes()) if (t != null && t.startsWith("image/")) img = true;
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType("*/*");
+                i.setType(img ? "image/*" : "*/*");
                 try { startActivityForResult(Intent.createChooser(i, "Chọn file"), REQ_FILE); }
                 catch (Exception e) { fileCb = null; return false; }
                 return true;
@@ -170,6 +192,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_PHOTO) {
+            File f = PhotoProvider.file(this);
+            shotDone(f.length() > 0 && (res == RESULT_OK || f.length() > 10000) ? PhotoProvider.uri(this) : null);
+            return;
+        }
         if (req == REQ_FILE && fileCb != null) {
             Uri[] r = null;
             if (res == RESULT_OK && data != null && data.getData() != null) r = new Uri[]{data.getData()};
@@ -182,6 +209,10 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
         if (code == REQ_MIC && hasMic() && web != null) web.reload();
+        if (code == REQ_SHOT) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) openShot();
+            else { shotDone(null); android.widget.Toast.makeText(this, "Mimi cần quyền Máy ảnh để chụp phiếu. Vào Cài đặt → Ứng dụng → Mimi → Quyền để bật.", android.widget.Toast.LENGTH_LONG).show(); }
+        }
         if (code == REQ_CAM && camReq != null) {
             if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) camReq.grant(camReq.getResources()); else camReq.deny();
             camReq = null;
