@@ -233,12 +233,18 @@ body.big #txt{font-size:1.1rem;min-height:52px}
 .inner input::placeholder,.inner textarea::placeholder{color:#7A6420;opacity:1}
 .inner input:focus,.inner select:focus,.inner textarea:focus{outline:3px solid #0B7A75;outline-offset:1px;background-color:#fff}
 .inner .rowb label{min-width:0;max-width:100%}.inner .rowb label input[type=text],.inner .rowb label input[type=number]{width:100%;box-sizing:border-box}
+.omh{display:flex;align-items:center;gap:8px;margin:4px 0 8px}.omh b{flex:1;font-size:1.15em;min-width:0;overflow-wrap:anywhere}.omh .btn{min-height:40px;padding:4px 12px}
+.omgrp{font-weight:700;color:var(--a);margin:12px 0 4px}.omtest{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--a);border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer}.omtest b{font-size:1.1em}.omtest span{grid-column:1;color:var(--muted);font-size:.9em}.omtest em{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-weight:700;color:var(--amber);white-space:nowrap}.omtest em.du{color:var(--a)}
+.omsec{font-weight:700;margin:16px 0 4px;padding-top:10px;border-top:1px solid var(--line)}.omone{display:flex;flex-direction:column;gap:4px;font-size:.9em}.omone[hidden]{display:none}.omone select{min-height:42px;border-radius:10px;font:inherit}
+.ombig{width:100%;min-height:58px;font-size:1.15em;margin:6px 0}.omcount{font-size:1.1em;font-weight:700;margin:4px 0}.omleg{font-size:.85em;color:var(--muted);margin:4px 0}.omleg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 4px 0 8px;vertical-align:-1px}
+.omcam{position:fixed;inset:0;z-index:70;background:#000;color:#fff;display:flex;flex-direction:column}.omcam[hidden]{display:none}.omct{display:flex;align-items:center;gap:8px;padding:8px 12px}.omct b{flex:1}.omcv{position:relative;flex:1;min-height:0}.omcv video,.omcv canvas{position:absolute;inset:0;width:100%;height:100%}.omcv video{object-fit:contain}
+.omst{text-align:center;font-size:1.1em;font-weight:700;padding:8px;background:#5b4a00}.omst.ok{background:#0b6b3f}.omcb{display:flex;align-items:center;gap:10px;padding:8px 12px 14px}.omcb .ombig{flex:1;margin:0}.omcam .btn.ghost{color:#fff;border-color:#889;background:transparent}.omcb .chk{color:#fff;white-space:nowrap}
 </style>
 </head>
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.23</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.24</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -278,17 +284,21 @@ body.big #txt{font-size:1.1rem;min-height:52px}
       <div class="inner">
           <div id="omrbox">
             <div id="omrmain">
-              <p class="live" id="omrcinfo"></p>
-              <div class="rowb"><button class="btn ghost" id="omrcadd" type="button">Thêm lớp</button><button class="btn ghost" id="omrcedit" type="button">Sửa danh sách lớp</button></div>
-              <div class="pkbox" id="omrcbox" hidden>
+              <div id="omrp-home"><div class="omh"><b>Các bài kiểm tra</b></div><div id="omrtests"></div>
+                <div class="rowb"><button class="btn" id="omrnew" type="button">＋ Tạo bài mới</button><button class="btn ghost" id="omrgocls" type="button">Danh sách lớp</button><button class="btn ghost" id="omrxall" type="button">Xuất tất cả ra Excel</button></div></div>
+              <div id="omrp-cls" hidden><div class="omh"><button class="btn ghost" id="omrbk2" type="button">‹ Quay lại</button><b>Danh sách lớp</b></div>
+                <div id="omrclist"></div><div class="rowb"><button class="btn" id="omrcnew" type="button">＋ Thêm lớp</button></div>
+                <div class="pkbox" id="omrcbox" hidden>
                 <div class="omrg"><label>Tên lớp <input type="text" id="omrcname" placeholder="VD: 9A5" autocomplete="off"></label><label>Sĩ số (nếu chưa có danh sách) <input type="number" id="omrcnum" min="1" max="99"></label></div>
                 <textarea id="omrcnames" rows="6" placeholder="Mỗi dòng một học sinh. Có số báo danh riêng thì gõ:&#10;000101 | Nguyễn Văn An" aria-label="Danh sách học sinh"></textarea>
                 <div class="rowb"><label>Số báo danh đầu tiên <input type="text" inputmode="numeric" maxlength="6" id="omrcfrom" placeholder="VD: 101" autocomplete="off"></label><button class="btn ghost" id="omrcauto" type="button">Tự đánh số báo danh</button></div>
                 <div class="rowb"><button class="btn" id="omrcsave" type="button">Lưu lớp</button><label class="btn ghost file">Lấy từ file Excel, Word<input type="file" id="omrcfile" accept="*/*"></label><button class="btn ghost" id="omrcx" type="button">Đóng</button></div>
               </div>
-              <div class="omrg"><label>Lớp <select id="omrcls"></select></label><label>Mẫu phiếu <select id="omrtpl"><option value="15p">Phiếu 15 phút (12 TN + 4 Đ/S)</option><option value="2m">Phiếu 2 mặt (20 TN + 4 Đ/S + tự luận)</option></select></label>
-                <label>Tên bài <input type="text" id="omrten" placeholder="VD: Lần 4" list="omrtens"></label><datalist id="omrtens"></datalist><label>Số câu TN <input type="number" id="omrntn" min="1" max="20" value="12"></label><label>Số câu Đ/S <input type="number" id="omrnds" min="0" max="4" value="4"></label></div>
-              <div class="rowb"><button class="btn ghost" id="omrkman" type="button">Nhập đáp án bằng tay</button><label class="btn ghost file">Nạp file đáp án (Word)<input type="file" id="omrda" accept="*/*"></label><label class="btn ghost file">Quét phiếu đáp án mẫu<input type="file" id="omrkeyimg" accept="image/*"></label></div>
+              </div>
+              <div id="omrp-setup" hidden><div class="omh"><button class="btn ghost" id="omrbk1" type="button">‹ Quay lại</button><b id="omrsettitle">Tạo bài mới</b></div>
+                <div class="omsec">1. Lớp, tên bài, số câu</div><div class="omrg"><label>Lớp <select id="omrcls"></select></label><label>Mẫu phiếu <select id="omrtpl"><option value="15p">Phiếu 15 phút (12 TN + 4 Đ/S)</option><option value="2m">Phiếu 2 mặt (20 TN + 4 Đ/S + tự luận)</option></select></label>
+                <label>Tên bài <input type="text" id="omrten" placeholder="VD: Lần 4" list="omrtens"></label><datalist id="omrtens"></datalist><label>Số câu TN <input type="number" id="omrntn" min="1" max="20" value="12"></label><label>Số câu Đ/S <input type="number" id="omrnds" min="0" max="4" value="4"></label></div><p class="live" id="omrcinfo"></p><div class="rowb"><button class="btn ghost" id="omrcadd" type="button">Thêm lớp</button><button class="btn ghost" id="omrcedit" type="button">Sửa danh sách lớp</button></div>
+                <div class="omsec">2. Đáp án</div><label id="omrkfroml" class="omone">Lấy đáp án và thang điểm từ bài đã có <select id="omrkfrom"></select></label><div class="rowb"><button class="btn ghost" id="omrkman" type="button">Nhập đáp án bằng tay</button><label class="btn ghost file">Nạp file đáp án (Word)<input type="file" id="omrda" accept="*/*"></label><label class="btn ghost file">Quét phiếu đáp án mẫu<input type="file" id="omrkeyimg" accept="image/*"></label></div>
               <p class="live" id="omrkeyinfo">Chưa có đáp án.</p>
               <div class="pkbox" id="omrkbox" hidden>
                 <div class="omrg"><label>Mã đề (3 chữ số) <input type="text" inputmode="numeric" maxlength="3" id="omrkmade" placeholder="VD: 901" autocomplete="off"></label><label>Gõ nhanh Phần I <input type="text" id="omrkq" placeholder="VD: BDACDA" autocomplete="off" autocapitalize="characters" spellcheck="false"></label></div>
@@ -297,21 +307,21 @@ body.big #txt{font-size:1.1rem;min-height:52px}
                 <div id="omrkgrid"></div>
                 <div class="rowb"><button class="btn" id="omrksave" type="button">Lưu mã đề này</button><button class="btn ghost" id="omrkdel" type="button" hidden>Xóa mã đề</button><button class="btn ghost" id="omrkx" type="button">Xong</button></div>
               </div>
-              <div class="omrg"><label>Điểm 1 câu TN <input type="number" id="omrp1per" step="0.05" min="0" placeholder="0,25"></label><label>hoặc tổng Phần I <input type="number" id="omrp1tot" step="0.05" min="0"></label>
+              
+                <div class="omsec">3. Thang điểm</div><div class="omrg"><label>Điểm 1 câu TN <input type="number" id="omrp1per" step="0.05" min="0" placeholder="0,25"></label><label>hoặc tổng Phần I <input type="number" id="omrp1tot" step="0.05" min="0"></label>
                 <label class="w1">Đ/S đúng 1–2–3–4 ý <span class="omrlv"><input type="number" id="omrlv1" step="0.05" placeholder="0,25"><input type="number" id="omrlv2" step="0.05" placeholder="0,5"><input type="number" id="omrlv3" step="0.05" placeholder="0,75"><input type="number" id="omrlv4" step="0.05" placeholder="1"></span></label><label>hoặc tổng Phần II <input type="number" id="omrp2tot" step="0.05" min="0"></label>
                 <label id="omrp3row">Điểm tối đa Phần III <input type="number" id="omrp3max" step="0.25" min="0" value="0"></label>
-                <label>Làm tròn tổng <select id="omrround"><option value="none">Không làm tròn</option><option value="0.1">Đến 0,1</option><option value="0.25">Đến 0,25</option></select></label></div>
-              <div class="rowb"><button class="btn" id="omrsave" type="button">Lưu bài kiểm tra</button></div>
-              <p class="live" id="omrtestinfo"></p>
-              <div id="omrscan" hidden>
-                <div class="rowb"><button class="btn" id="omrcam" type="button">📷 Chụp phiếu</button><label class="btn ghost file">Chọn ảnh phiếu<input type="file" id="omrshot" accept="image/*"></label><input type="file" id="omrnat" accept="image/*" capture="environment" hidden></div>
-                <div class="omrcamw" id="omrcamw" hidden><video id="omrvid" playsinline muted></video><div class="omrguide"><i></i><i></i><i></i><i></i></div><div class="rowb"><button class="btn" id="omrsnap" type="button">Chụp</button><button class="btn ghost" id="omrcamx" type="button">Đóng</button></div></div>
-                <div id="omrres" hidden><canvas id="omrcv"></canvas><p class="live" id="omrinfo"></p><div id="omrfix"></div>
-                  <div class="rowb"><label>Số báo danh <input type="text" inputmode="numeric" maxlength="6" id="omrsbd" autocomplete="off"></label><label>Ghi chú <input type="text" id="omrnote" maxlength="80" placeholder="VD: nộp muộn" autocomplete="off"></label><label id="omrp3in">Điểm Phần III <input type="number" id="omrp3" step="0.25" min="0"></label><button class="btn" id="omrrec" type="button">Ghi điểm</button><button class="btn ghost" id="omrsaveimg" type="button">Lưu ảnh</button></div></div>
+                <label>Làm tròn tổng <select id="omrround"><option value="none">Không làm tròn</option><option value="0.1">Đến 0,1</option><option value="0.25">Đến 0,25</option></select></label></div><div class="rowb"><button class="btn" id="omrsave" type="button">Lưu bài kiểm tra</button></div><div class="rowb"><button class="btn ghost" id="omrdelt" type="button">Xóa bài này</button></div></div>
+              <div id="omrp-scan" hidden><div class="omh"><button class="btn ghost" id="omrbk3" type="button">‹ Các bài</button><b id="omrtitle"></b><button class="btn ghost" id="omredit" type="button">Sửa bài</button></div>
+              <div id="omrscan"><p class="omcount" id="omrcount"></p><p class="live" id="omrtestinfo"></p>
+                <button class="btn ombig" id="omrcam" type="button">📷 Chụp phiếu</button>
+                <div class="rowb"><button class="btn ghost" id="omrnatb" type="button">Máy ảnh điện thoại</button><label class="btn ghost file">Chọn ảnh phiếu<input type="file" id="omrshot" accept="image/*"></label><input type="file" id="omrnat" accept="image/*" capture="environment" hidden></div>
+                <div id="omrres" hidden><canvas id="omrcv"></canvas><p class="omleg"><i style="background:#2f6fed"></i>SBD, mã đề <i style="background:#18a058"></i>đúng <i style="background:#d33"></i>sai <i style="background:#f0b400"></i>chưa rõ</p><p class="live" id="omrinfo"></p><div id="omrfix"></div>
+                  <div class="rowb"><label>Số báo danh <input type="text" inputmode="numeric" maxlength="6" id="omrsbd" autocomplete="off"></label><label>Ghi chú <input type="text" id="omrnote" maxlength="80" placeholder="VD: nộp muộn" autocomplete="off"></label><label id="omrp3in">Điểm Phần III <input type="number" id="omrp3" step="0.25" min="0"></label><button class="btn" id="omrrec" type="button">Ghi điểm</button><label class="chk"><input type="checkbox" id="omrcont" checked> Ghi xong chụp phiếu tiếp theo</label><button class="btn ghost" id="omrsaveimg" type="button">Lưu ảnh</button></div></div>
                 <div class="qtw" id="omrlist"></div>
                 <div class="rowb"><button class="btn ghost" id="omrx" type="button">Xuất Excel bài này</button></div>
-              </div>
-              <div class="rowb"><button class="btn" id="omrxall" type="button">Xuất tất cả ra Excel</button></div>
+              </div></div>
+              <div class="omcam" id="omrcamw" hidden><div class="omct"><b id="omrcamt"></b><button class="btn ghost" id="omrcamx" type="button">Đóng</button></div><div class="omcv"><video id="omrvid" playsinline muted></video><canvas id="omrov"></canvas></div><div class="omst" id="omrst"></div><div class="omcb"><label class="chk"><input type="checkbox" id="omrauto" checked> Tự chụp</label><button class="btn ombig" id="omrsnap" type="button">Chụp</button><button class="btn ghost" id="omrlight" type="button" hidden>Đèn</button></div></div>
             </div>
           </div>
       </div>
@@ -2892,7 +2902,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     return say(lbl + ' thầy có ' + l.length + ' tiết: ' + l.map(function(x){ return tietName(x.p) + ' lớp ' + classOf(x.txt); }).join('; ') + '.', null, 'explain', ['Tiết sau dạy gì?']);
   }
 
-  root.MimiClass = {OMR_TPL:{'15p':{name:'Phiếu 15 phút', p1:12, p2:4, p3:false}, '2m':{name:'Phiếu 2 mặt', p1:20, p2:4, p3:true}}, omrRead:omrRead, daParse:daParse, bvTestNew:bvTestNew, bvTestGet:bvTestGet, bvTests:bvTests, bvRound:bvRound, omrScore:omrScore, omrKeyFromSheet:omrKeyFromSheet, bvRecord:bvRecord, bvAll:bvAll, bvSetP3:bvSetP3, bvXlsx:bvXlsx, bvXlsxAll:bvXlsxAll, bvSheets:bvSheets, sbdOf:sbdOf, sttOfSbd:sttOfSbd, sbdSave:sbdSave, sbdPad:sbdPad, clsParse:clsParse, srsGet:srsGet, srsDue:srsDue, srsClassDue:srsClassDue, srsNightly:srsNightly, ttsRate:ttsRate, mathSegments:mathSegments, tduState:tduState, tduTimeout:tduTimeout, tduPick:tduPick, aiSet:aiSet, aiGet:aiGet, aiMask:aiMask, aiReq:aiReq, aiParse:aiParse, aiGrade:aiGrade, aiTest:aiTest, mathSpeech:mathSpeech, ideaKeys:ideaKeys, ideaScore:ideaScore, qlogAll:qlogAll, qlogAdd:qlogAdd, qStats:qStats, qXlsx:qXlsx, QLOG_MAX:5000, dtState:function(){ return DT; }, pkParse:pkParse, pkCur:pkCur, pkDiff:pkDiff, pkApply:pkApply, pkRemove:pkRemove, pkFetch:pkFetch, pkDaily:pkDaily, pkExportList:pkExportList, pkExport:pkExport, PK_URL:PK_URL, loadJ:loadJ, saveJ:saveJ, gtMode:gtMode, gtSetMode:gtSetMode, gtTalk:gtTalk, gtPeople:gtPeople, gtSavePeople:gtSavePeople, gtCur:gtCur, gtEmo:gtEmo, gtIntro:gtIntro, gtScore:gtScore, gtResumeAsk:gtResumeAsk, gtMerge:gtMerge, gtState:function(){ return GT; }, tdTok:tdTok, tkbVoice:tkbVoice, tdBells:tdBells, tdWhen:tdWhen, tdTitle:tdTitle, tdAll:tdAll, tdAdd:tdAdd, tdDone:tdDone, tdDel:tdDel, tdMove:tdMove, tdUpdate:tdUpdate, tdSnooze:tdSnooze, tdList:tdList, tdOn:tdOn, tdOcc:tdOcc, tdOverdue:tdOverdue, tdFmt:tdFmt, todoPlan:todoPlan, todoDue:todoDue, inLesson:inLesson, briefDue:briefDue, brief:brief, todayBox:todayBox, slQFull:slQFull, slAliasMap:slAliasMap, slUnkList:slUnkList, slUnkDel:slUnkDel, slUnkTeach:slUnkTeach, slPending:slPending, slApprove:slApprove, slDrop:slDrop, slApproveAll:slApproveAll, slExtract:slExtract, slExtractQueue:slExtractQueue, slClassList:slClassList, slCurGet:slCurGet, slCurSet:slCurSet, slClass:slClass, slNowClass:slNowClass, slStats:slStats, slTop:slTop, slTopQ:slTopQ, slNewTerm:slNewTerm, slQAdd:slQAdd, slQ:slQ, readFile:readFile, kbAll:kbAll, kbAdd:kbAdd, kbSave:kbSave, kbParse:kbParse, bankAll:bankAll, bankParse:bankParse, saveBank:function(l){ return saveJ('mimi_bank', l); },
+  root.MimiClass = {OMR_TPL:{'15p':{name:'Phiếu 15 phút', p1:12, p2:4, p3:false}, '2m':{name:'Phiếu 2 mặt', p1:20, p2:4, p3:true}}, omrRead:omrRead, omrSeek:omrSeek, omrSig:omrSig, omrVote:omrVote, bvRegrade:bvRegrade, bvDelete:bvDelete, daParse:daParse, bvTestNew:bvTestNew, bvTestGet:bvTestGet, bvTests:bvTests, bvRound:bvRound, omrScore:omrScore, omrKeyFromSheet:omrKeyFromSheet, bvRecord:bvRecord, bvAll:bvAll, bvSetP3:bvSetP3, bvXlsx:bvXlsx, bvXlsxAll:bvXlsxAll, bvSheets:bvSheets, sbdOf:sbdOf, sttOfSbd:sttOfSbd, sbdSave:sbdSave, sbdPad:sbdPad, clsParse:clsParse, srsGet:srsGet, srsDue:srsDue, srsClassDue:srsClassDue, srsNightly:srsNightly, ttsRate:ttsRate, mathSegments:mathSegments, tduState:tduState, tduTimeout:tduTimeout, tduPick:tduPick, aiSet:aiSet, aiGet:aiGet, aiMask:aiMask, aiReq:aiReq, aiParse:aiParse, aiGrade:aiGrade, aiTest:aiTest, mathSpeech:mathSpeech, ideaKeys:ideaKeys, ideaScore:ideaScore, qlogAll:qlogAll, qlogAdd:qlogAdd, qStats:qStats, qXlsx:qXlsx, QLOG_MAX:5000, dtState:function(){ return DT; }, pkParse:pkParse, pkCur:pkCur, pkDiff:pkDiff, pkApply:pkApply, pkRemove:pkRemove, pkFetch:pkFetch, pkDaily:pkDaily, pkExportList:pkExportList, pkExport:pkExport, PK_URL:PK_URL, loadJ:loadJ, saveJ:saveJ, gtMode:gtMode, gtSetMode:gtSetMode, gtTalk:gtTalk, gtPeople:gtPeople, gtSavePeople:gtSavePeople, gtCur:gtCur, gtEmo:gtEmo, gtIntro:gtIntro, gtScore:gtScore, gtResumeAsk:gtResumeAsk, gtMerge:gtMerge, gtState:function(){ return GT; }, tdTok:tdTok, tkbVoice:tkbVoice, tdBells:tdBells, tdWhen:tdWhen, tdTitle:tdTitle, tdAll:tdAll, tdAdd:tdAdd, tdDone:tdDone, tdDel:tdDel, tdMove:tdMove, tdUpdate:tdUpdate, tdSnooze:tdSnooze, tdList:tdList, tdOn:tdOn, tdOcc:tdOcc, tdOverdue:tdOverdue, tdFmt:tdFmt, todoPlan:todoPlan, todoDue:todoDue, inLesson:inLesson, briefDue:briefDue, brief:brief, todayBox:todayBox, slQFull:slQFull, slAliasMap:slAliasMap, slUnkList:slUnkList, slUnkDel:slUnkDel, slUnkTeach:slUnkTeach, slPending:slPending, slApprove:slApprove, slDrop:slDrop, slApproveAll:slApproveAll, slExtract:slExtract, slExtractQueue:slExtractQueue, slClassList:slClassList, slCurGet:slCurGet, slCurSet:slCurSet, slClass:slClass, slNowClass:slNowClass, slStats:slStats, slTop:slTop, slTopQ:slTopQ, slNewTerm:slNewTerm, slQAdd:slQAdd, slQ:slQ, readFile:readFile, kbAll:kbAll, kbAdd:kbAdd, kbSave:kbSave, kbParse:kbParse, bankAll:bankAll, bankParse:bankParse, saveBank:function(l){ return saveJ('mimi_bank', l); },
     classes:classes, saveClasses:function(o){ return saveJ('mimi_classes', o); }, parseNames:parseNames, setCur:function(k){ store('mimi_curclass', k); }, curClass:curClass,
     tkbAll:tkbAll, parseTkb:parseTkb, saveTkb:function(l){ return saveJ('mimi_tkb', l); }, parseBells:parseBells, saveBells:function(b){ return saveJ('mimi_bells', b); }, bells:bells, bellAlert:bellAlert,
     backup:function(){ return JSON.stringify({kb:kbAll(), bank:bankAll(), classes:classes(), tkb:tkbAll(), bells:bells(), name:store('mimi_user') || ''}); },
@@ -4356,8 +4366,8 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     return function(X, Y){ X *= k; Y *= k; var z = hh[6] * X + hh[7] * Y + 1; return [(hh[0] * X + hh[1] * Y + hh[2]) / z / k, (hh[3] * X + hh[4] * Y + hh[5]) / z / k]; };
   }
   // Tìm phiếu: thử các bộ 4 ô làm 4 góc, theo cả 4 hướng xoay, chọn bộ khớp nhiều ô định vị in sẵn nhất
-  function omrLocate(G){
-    var sq = omrSquares(G), W = G.w, Hh = G.h, best = null; if(sq.length < 6) return null;
+  function omrLocate(G, sq){
+    sq = sq || omrSquares(G); var W = G.w, Hh = G.h, best = null; if(sq.length < 6) return null;
     sq.sort(function(a, b){ return b.s - a.s; }); var C = sq.slice(0, 26), n = C.length, i, j, k, l;
     function near(p, tol, list){ var b = null, bd = tol; for(var z = 0; z < list.length; z++){ var d = Math.hypot(list[z].x - p[0], list[z].y - p[1]); if(d < bd){ bd = d; b = list[z]; } } return b; }
     for(i = 0; i < n; i++) for(j = i + 1; j < n; j++) for(k = j + 1; k < n; k++) for(l = k + 1; l < n; l++){
@@ -4379,8 +4389,29 @@ body.big #txt{font-size:1.1rem;min-height:52px}
       }
     }
     if(!best) return null;
-    var H2 = best.src.length > 5 ? omrFit(best.src, best.dst) : null; return {H:H2 || omrHomo(OMR_MARK.slice(0, 4), best.cs), cs:best.cs, scale:best.wd / 1092.3, marks:best.dst.length};
+    var H2 = best.src.length > 5 ? omrFit(best.src, best.dst) : null; return {H:H2 || omrHomo(OMR_MARK.slice(0, 4), best.cs), cs:best.cs, scale:best.wd / 1092.3, marks:best.dst.length, src:best.src, dst:best.dst};
   }
+  function omrShrink(G, maxL){
+    var k = Math.max(G.w, G.h) / maxL; if(k <= 1.05) return {G:G, k:1};
+    var w = Math.floor(G.w / k), h = Math.floor(G.h / k), o = new Uint8Array(w * h);
+    for(var y = 0; y < h; y++){ var y0 = Math.floor(y * k), y1 = Math.max(y0 + 1, Math.floor((y + 1) * k)); for(var x = 0; x < w; x++){ var x0 = Math.floor(x * k), x1 = Math.max(x0 + 1, Math.floor((x + 1) * k)), s = 0, n = 0; for(var j = y0; j < y1; j++) for(var i = x0; i < x1; i++){ s += G.g[j * G.w + i]; n++; } o[y * w + x] = s / n; } }
+    return {G:{w:w, h:h, g:o}, k:k};
+  }
+  // Phép chiếu chung + bù độ cong của giấy theo sai lệch đo được ở các ô định vị gần đó
+  function omrWarp(L, k){
+    var R = L.src.map(function(M, i){ var p = L.H(M[0], M[1]); return [M[0], M[1], L.dst[i][0] - p[0], L.dst[i][1] - p[1]]; });
+    return function(X, Y){ var p = L.H(X, Y), sw = 0, dx = 0, dy = 0; for(var i = 0; i < R.length; i++){ var d = (X - R[i][0]) * (X - R[i][0]) + (Y - R[i][1]) * (Y - R[i][1]) + 400, w = 1 / (d * d); sw += w; dx += w * R[i][2]; dy += w * R[i][3]; } return [(p[0] + dx / sw) * k, (p[1] + dy / sw) * k]; };
+  }
+  // Canh một cụm ô theo các vòng tròn in sẵn: dời cụm tới chỗ viền tròn khớp nhất
+  function omrAlign(G, H, sc, pts){
+    var r = OMR_GEO.r * sc, P = pts.map(function(p){ return H(p[0], p[1]); }), best = -1e9, bx = 0, by = 0, w = G.w, h = G.h, g = G.g, D = [], k; for(k = 0; k < 12; k++) D.push([Math.cos(k * Math.PI / 6), Math.sin(k * Math.PI / 6)]);
+    function at(x, y){ x = Math.round(x); y = Math.round(y); return x < 0 || y < 0 || x >= w || y >= h ? 255 : g[y * w + x]; }
+    function score(dx, dy){ var s = 0; for(var i = 0; i < P.length; i++){ var V = [], out = 0; for(var k = 0; k < 12; k++){ V.push(Math.min(at(P[i][0] + dx + D[k][0] * r * 0.9, P[i][1] + dy + D[k][1] * r * 0.9), at(P[i][0] + dx + D[k][0] * r * 1.04, P[i][1] + dy + D[k][1] * r * 1.04))); out += at(P[i][0] + dx + D[k][0] * r * 1.45, P[i][1] + dy + D[k][1] * r * 1.45); } V.sort(function(a, b){ return a - b; }); s += Math.max(-60, Math.min(80, out / 12 - (V[6] + V[8] + V[9]) / 3)); } /* phải tối đều quanh vòng mới tính là khớp */ return s - (dx * dx + dy * dy) / (r * r) * P.length * 4; }
+    var M = Math.round(r * 1.05), st = Math.max(1, r / 4), dx, dy, v; for(dx = -M; dx <= M; dx += st) for(dy = -M; dy <= M; dy += st){ v = score(dx, dy); if(v > best){ best = v; bx = dx; by = dy; } }
+    var cx = bx, cy = by; for(dx = cx - st; dx <= cx + st; dx += st / 3) for(dy = cy - st; dy <= cy + st; dy += st / 3){ v = score(dx, dy); if(v > best){ best = v; bx = dx; by = dy; } }
+    return function(X, Y){ var p = H(X, Y); return [p[0] + bx, p[1] + by]; };
+  }
+  function omrCross(xs, ys){ var o = []; xs.forEach(function(x){ ys.forEach(function(y){ o.push([x, y]); }); }); return o; }
   function omrDark(G, H, sc, x, y){
     var c = H(x, y), r = OMR_GEO.r * sc, ri = r * 0.55, ro1 = r * 1.45, ro2 = r * 1.85, w = G.w, h = G.h, g = G.g, si = 0, ni = 0, so = [], i, j;
     var x0 = Math.max(0, Math.floor(c[0] - ro2)), x1 = Math.min(w - 1, Math.ceil(c[0] + ro2)), y0 = Math.max(0, Math.floor(c[1] - ro2)), y1 = Math.min(h - 1, Math.ceil(c[1] + ro2));
@@ -4392,35 +4423,59 @@ body.big #txt{font-size:1.1rem;min-height:52px}
   function omrRow(vals, labels, th){
     var full = [], faint = [], F = th ? th.full : OMR_FULL, f = th ? th.faint : OMR_FAINT;
     vals.forEach(function(v, i){ if(v >= F) full.push(i); else if(v >= f) faint.push(i); });
+    if(!full.length && faint.length){ // chỉ một ô có dấu tô, các ô khác trắng hẳn: đó là câu trả lời (tô nhạt, tô lệch)
+      var so = vals.slice().sort(function(x, y){ return y - x; }), lo = Math.max(0.2, (th ? th.lv : 1) * 0.28); if(so[0] >= lo && so[1] <= 0.06 && so[1] <= so[0] * 0.25){ full = [vals.indexOf(so[0])]; faint = []; }
+    }
     var st = full.length >= 2 ? 'double' : (full.length === 1 && !faint.length) ? 'ok' : (!full.length && !faint.length) ? 'blank' : 'faint';
     return {a:full.length === 1 ? labels[full[0]] : null, st:st, marks:full.map(function(i){ return labels[i]; }), faint:faint.map(function(i){ return labels[i]; }), v:vals.map(function(x){ return Math.round(x * 100) / 100; })};
   }
-  function omrDigits(G, H, sc, xs, th){
+  function omrDigits(G, H, sc, xs, th, all){
     var cols = xs.map(function(x){ return omrRow(OMR_GEO.digY.map(function(y){ return omrDark(G, H, sc, x, y); }), ['0','1','2','3','4','5','6','7','8','9'], th); });
     var first = cols.findIndex(function(c){ return c.st !== 'blank'; }), s = '', bad = [];
-    cols.forEach(function(c, i){ if(c.st === 'ok') s += c.a; else if(c.st === 'blank' && (first < 0 || i < first)) s += '0'; else { s += '?'; bad.push(i + 1); } });
+    cols.forEach(function(c, i){ if(c.st === 'ok') s += c.a; else if(!all && c.st === 'blank' && (first < 0 || i < first)) s += '0'; else { s += '?'; bad.push(i + 1); } });
     return {s:s, bad:bad, cols:cols, empty:first < 0};
   }
   function omrRead(img, tpl, nTN, nDS){
     var T = OMR_TPL[tpl]; if(!T) return {ok:false, err:'Không có mẫu phiếu này.'};
     nTN = Math.max(0, Math.min(T.p1, nTN == null ? T.p1 : nTN)); nDS = Math.max(0, Math.min(T.p2, nDS == null ? T.p2 : nDS));
-    var G = omrGray(img), L = omrLocate(G);
+    var G = img.g ? img : omrGray(img), Z = omrShrink(G, 1300), L = omrLocate(Z.G);
     if(!L) return {ok:false, err:'Không thấy đủ 4 ô vuông đen ở góc phiếu. Chụp lại: thấy trọn tờ phiếu, đủ 4 ô vuông góc, phiếu phẳng, không bị tay che.'};
-    var H = L.H, cs = L.cs, sc = L.scale;
+    var H = omrWarp(L, Z.k), cs = L.cs.map(function(p){ return [p[0] * Z.k, p[1] * Z.k]; }), sc = L.scale * Z.k;
+    // mỗi cụm một phép canh riêng
+    var Y1 = OMR_GEO.p1Y, hs = [0, 1, 2, 3].map(function(i){ return omrAlign(G, H, sc, omrCross(OMR_GEO.sbdX.slice(i < 2 ? 0 : 3, i < 2 ? 3 : 6), i % 2 ? OMR_GEO.digY.slice(5) : OMR_GEO.digY.slice(0, 5))); }), hm = [0, 1].map(function(i){ return omrAlign(G, H, sc, omrCross(OMR_GEO.madeX, i ? OMR_GEO.digY.slice(5) : OMR_GEO.digY.slice(0, 5))); }),
+      h1 = [0, 1, 2, 3].map(function(i){ var n = i < 2 ? Math.min(10, T.p1) : T.p1 - 10, ys = Y1.slice(0, n), a = n > 5 ? (i % 2 ? ys.slice(5) : ys.slice(0, 5)) : ys; return a.length ? omrAlign(G, H, sc, omrCross(i < 2 ? OMR_GEO.p1X : OMR_GEO.p1bX, a)) : H; }), h2 = OMR_GEO.p2X.map(function(xs){ return omrAlign(G, H, sc, omrCross(xs, OMR_GEO.p2Y)); });
+    var H0 = H; H = function(x, y){ // chọn phép canh của cụm chứa ô (x, y)
+      if(y < 530 && x > 890) return (x > 1065 ? hm[y > 345 ? 1 : 0] : hs[(x > 974 ? 2 : 0) + (y > 345 ? 1 : 0)])(x, y);
+      if(y > 640 && y < 935) return h1[(x > 380 ? 2 : 0) + (y > 788 ? 1 : 0)](x, y);
+      if(y > 1030 && y < 1155) return h2[x < 250 ? 0 : x < 380 ? 1 : x < 508 ? 2 : 3](x, y);
+      return H0(x, y); };
     // Độ đậm tay tô của chính phiếu này: phiếu tô chì nhạt thì hạ ngưỡng theo
     var mx = [], th; function rowMax(v){ mx.push(Math.max.apply(null, v)); }
     OMR_GEO.sbdX.concat(OMR_GEO.madeX).forEach(function(x){ rowMax(OMR_GEO.digY.map(function(y){ return omrDark(G, H, sc, x, y); })); });
     for(var a = 0; a < nTN; a++) rowMax((a < 10 ? OMR_GEO.p1X : OMR_GEO.p1bX).map(function(x){ return omrDark(G, H, sc, x, OMR_GEO.p1Y[a % 10]); }));
     for(var b = 0; b < nDS; b++) for(var e = 0; e < 4; e++) rowMax(OMR_GEO.p2X[b].map(function(x){ return omrDark(G, H, sc, x, OMR_GEO.p2Y[e]); }));
     mx = mx.filter(function(v){ return v >= 0.2; }).sort(function(x, y){ return x - y; });
-    var lv = mx.length >= 4 ? mx[Math.floor(mx.length / 2)] : 1; th = {full:Math.max(0.2, Math.min(OMR_FULL, lv * 0.55)), faint:Math.max(0.1, Math.min(OMR_FAINT, lv * 0.27))};
-    var sb = omrDigits(G, H, sc, OMR_GEO.sbdX, th), md = omrDigits(G, H, sc, OMR_GEO.madeX, th), p1 = [], p2 = [], flags = [];
+    var lv = mx.length >= 4 ? mx[Math.floor(mx.length / 2)] : 1; th = {lv:Math.min(1, lv), full:Math.max(0.2, Math.min(OMR_FULL, lv * 0.55)), faint:Math.max(0.1, Math.min(OMR_FAINT, lv * 0.27))};
+    var sb = omrDigits(G, H, sc, OMR_GEO.sbdX, th), md = omrDigits(G, H, sc, OMR_GEO.madeX, th, true), p1 = [], p2 = [], flags = [];
     for(var q = 0; q < nTN; q++){ var xs = q < 10 ? OMR_GEO.p1X : OMR_GEO.p1bX, y = OMR_GEO.p1Y[q % 10]; p1.push(omrRow(xs.map(function(x){ return omrDark(G, H, sc, x, y); }), ['A','B','C','D'], th)); }
     for(var k = 0; k < nDS; k++){ var row = []; for(var i = 0; i < 4; i++){ var r2 = omrRow(OMR_GEO.p2X[k].map(function(x){ return omrDark(G, H, sc, x, OMR_GEO.p2Y[i]); }), ['Đ','S'], th); row.push({v:r2.a, st:r2.st, v2:r2.v}); } p2.push(row); }
     if(sb.bad.length || sb.empty) flags.push('Số báo danh chưa rõ' + (sb.bad.length ? ' (cột ' + sb.bad.join(', ') + ')' : ''));
     if(md.bad.length || md.empty) flags.push('Mã đề chưa rõ');
     var stt = /\?/.test(sb.s) || sb.empty ? null : parseInt(sb.s, 10);
-    return {ok:true, tpl:tpl, sbd:sb.s, stt:stt, made:md.empty ? '' : md.s, p1:p1, p2:p2, flags:flags, corners:cs, map:function(x, y){ return H(x, y); }, sc:sc};
+    return {ok:true, tpl:tpl, sbd:sb.s, stt:stt, made:md.empty ? '' : md.s, p1:p1, p2:p2, flags:flags, corners:cs, G:G, base:H0, map:function(x, y){ return H(x, y); }, sc:sc};
+  }
+  // Dò nhanh khi đang canh camera: các ô vuông thấy được và vị trí 4 góc nếu đã nhận ra phiếu
+  function omrSeek(img){ var G = omrGray(img), sq = omrSquares(G), L = sq.length >= 6 ? omrLocate(G, sq) : null; return {sq:sq, L:L ? {cs:L.cs, marks:L.marks, sc:L.scale} : null}; }
+  function omrSig(r){ return [r.sbd, r.made, r.p1.map(function(x){ return (x.a || '-') + x.st; }).join(), r.p2.map(function(w){ return w.map(function(y){ return (y.v || '-') + y.st; }).join(); }).join('|')].join('/'); }
+  // Gộp nhiều lần đọc cùng một phiếu: ô nào đa số lần đọc giống nhau thì lấy, không thì để vàng cho thầy chọn
+  function omrVote(L){
+    var b = L[L.length - 1], n = L.length; if(n < 2) return b; var half = Math.floor(n / 2) + 1;
+    function pick(vals){ var c = {}; vals.forEach(function(v){ c[v] = (c[v] || 0) + 1; }); var k = Object.keys(c).sort(function(x, y){ return c[y] - c[x]; })[0]; return c[k] >= half ? k : null; }
+    b.p1 = b.p1.map(function(x, q){ var k = pick(L.map(function(r){ return r.p1[q].st + ':' + (r.p1[q].a || ''); })); if(!k) return {a:null, st:'faint', marks:[], faint:[], v:x.v}; var r = L.filter(function(r){ return r.p1[q].st + ':' + (r.p1[q].a || '') === k; }); return r[r.length - 1].p1[q]; });
+    b.p2 = b.p2.map(function(w, c){ return w.map(function(y, i){ var k = pick(L.map(function(r){ return r.p2[c][i].st + ':' + (r.p2[c][i].v || ''); })); if(!k) return {v:null, st:'faint', v2:y.v2}; var r = L.filter(function(r){ return r.p2[c][i].st + ':' + (r.p2[c][i].v || '') === k; }); return r[r.length - 1].p2[c][i]; }); });
+    var s = pick(L.map(function(r){ return r.sbd; })), m = pick(L.map(function(r){ return r.made; }));
+    b.sbd = s == null ? '??????' : s; b.made = m == null ? '' : m; b.stt = /\?/.test(b.sbd) ? null : parseInt(b.sbd, 10); b.flags = [];
+    if(/\?/.test(b.sbd)) b.flags.push('Số báo danh chưa rõ'); if(!b.made || /\?/.test(b.made)) b.flags.push('Mã đề chưa rõ'); return b;
   }
 
   /* ---- Đáp án 4 mã đề từ file Word (bảng đáp án + đối chiếu "Chọn X.") ---- */
@@ -4573,6 +4628,15 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     return (only ? form : sum.concat(form)).concat(det, [{name:'Đáp án', rows:keys, widths:[8, 18, 10, 44, 36]}, {name:'Thống kê câu', rows:st, widths:[8, 18, 10, 8, 10, 12, 12, 14, 28]}]);
   }
   function bvXlsxAll(only){ var s = bvSheets(only); return s ? xlsxBuild(s) : null; }
+  /* ---- 2.24: đổi đáp án hoặc thang điểm thì tính lại điểm các phiếu đã chấm; xóa bài ---- */
+  function bvRegrade(test){
+    var n = 0; bvAll().filter(function(r){ return r.test === test.id && r.d1 && r.d1.length; }).forEach(function(r){
+      if(!test.key[r.made]) return; var rd = {ok:true, sbd:r.sbd, stt:r.stt, made:r.made, flags:[], p1:r.d1.map(function(d){ return {a:d.a, st:'ok'}; }), p2:(r.d2 || []).map(function(d){ return (d.a || [null, null, null, null]).map(function(v){ return {v:v, st:'ok'}; }); })}, s = omrScore(test, rd);
+      if(!(r.d2 && r.d2[0] && r.d2[0].a)){ s.p2 = r.p2; s.d2 = r.d2; }
+      s.hs = r.hs; s.stt = r.stt; s.sbd = r.sbd; s.p3 = r.p3; s.note = r.note; s.tot = bvRound(s.p1 + s.p2 + (r.p3 || 0), test.round); if(s.tot !== r.tot) n++; bvRecord(test, s, {replace:true}); });
+    return n;
+  }
+  function bvDelete(id){ var a = bvTests(); delete a[id]; saveJ('mimi_bvtest', a); saveJ('mimi_bv', bvAll().filter(function(x){ return x.test !== id; })); saveJ('mimi_qlog', qlogAll().filter(function(x){ return String(x.id).indexOf('omr:' + id + ':') !== 0; })); }
   /* ---- Nhắc ôn đúng lúc: 1 → 3 → 7 ngày ---- */
   var SRS_GAP = [1, 3, 7];
   function srsGet(hs){
@@ -16741,7 +16805,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       renderer.render(scene, cam);
     };
     var loop3 = function(ts){
-      requestAnimationFrame(loop3);
+      if(window.__mimiPause){ setTimeout(function(){ loop3(performance.now()); }, 300); return; } requestAnimationFrame(loop3);
       if(saver && ts - lastDraw < 33) return;
       lastDraw = ts; var dt = Math.min((ts - prev)/1000 || 0.016, 0.05); prev = ts; T0 += dt;
       updatePose(dt, T0); draw(T0);
@@ -16774,7 +16838,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       ell(cx, cy + u*0.75, u*(0.42 - K.mouth*0.12), u*(0.06 + K.mouth*0.34), '#47C7BC');
     };
     var loop2 = function(ts){
-      requestAnimationFrame(loop2);
+      if(window.__mimiPause){ setTimeout(function(){ loop2(performance.now()); }, 300); return; } requestAnimationFrame(loop2);
       if(saver && ts - lastDraw < 33) return;
       lastDraw = ts; var dt = Math.min((ts - prev)/1000 || 0.016, 0.05); prev = ts; T0 += dt;
       updatePose(dt, T0); draw2(T0);
@@ -17391,12 +17455,9 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     function omTpl(){ var t = C.OMR_TPL[$$('#omrtpl').value]; $$('#omrntn').max = t.p1; $$('#omrp3row').hidden = !t.p3; $$('#omrp3in').hidden = !t.p3; }
     function omKeyInfo(){ var ks = Object.keys(OM.key || {}); note('#omrkeyinfo', ks.length ? 'Đáp án các mã đề: ' + ks.join(', ') + '.' : 'Chưa có đáp án. Thầy nhập bằng tay, nạp file Word hoặc quét phiếu đáp án mẫu.'); }
     $$('#omrtpl').onchange = omTpl;
-    $$('#omrten').onchange = function(){ var t = C.bvTestGet($$('#omrcls').value, $$('#omrten').value.trim()); if(t){ omFill(t); OM.test = t; omShowTest(''); return; } if(OM.test && OM.key === OM.test.key){ var old = OM.test, keep = Object.keys(OM.key).length && confirm('Đây là bài mới. Dùng lại đáp án của bài "' + old.ten + '"?\nBấm Hủy để nhập đáp án mới.'); OM.key = keep ? JSON.parse(JSON.stringify(old.key)) : {}; omKeyInfo(); } OM.test = null; $$('#omrscan').hidden = true; $$('#omrres').hidden = true; note('#omrtestinfo', 'Bài mới, thầy bấm Lưu bài kiểm tra trước khi chụp.'); };
+    $$('#omrten').onchange = function(){ var t = !OM.edit && C.bvTestGet($$('#omrcls').value, $$('#omrten').value.trim()); if(t){ if(confirm('Lớp ' + t.cls + ' đã có bài "' + t.ten + '". Mở bài đó?')) omGo(t); else $$('#omrten').value = ''; } };
     $$('#omrcls').onchange = omTens;
-    function omOpen(){ if(OM.open) return; OM.open = true; omClasses($$('#omrcls')); omTens(); omTpl(); omKeyInfo(); omcInfo();
-      if(!$$('#omrcls').value){ $$('#omrcbox').hidden = false; return; }
-      if(OM.test) return; var ts = C.bvTests(), l = Object.keys(ts).map(function(k){ return ts[k]; }).filter(function(t){ return C.OMR_TPL[t.tpl]; }).sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
-      if(l[0]){ $$('#omrcls').value = l[0].cls; if($$('#omrcls').value === l[0].cls){ $$('#omrten').value = l[0].ten; omFill(l[0]); OM.test = l[0]; omTens(); omcInfo(); omShowTest('Đây là bài gần nhất.'); } else omClasses($$('#omrcls')); } }
+    function omOpen(){ if(OM.open) return; OM.open = true; omClasses($$('#omrcls')); omTpl(); omPage('home'); }
     $$('#omrout').addEventListener('toggle', function(){ if(this.open) omOpen(); else OM.open = false; });
     onFile('#omrda', function(t, f){ var r = C.daParse(t, f && f.name); if(!r.ok){ alert(r.err); return; }
       OM.key = r.made; if(r.cls){ omClasses($$('#omrcls')); var o = [].slice.call($$('#omrcls').options).some(function(x){ return x.value === r.cls; }); if(o) $$('#omrcls').value = r.cls; } if(r.ten && !$$('#omrten').value) $$('#omrten').value = r.ten;
@@ -17411,8 +17472,12 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       var o = {cls:$$('#omrcls').value, tpl:$$('#omrtpl').value, ten:$$('#omrten').value.trim() || 'Bài kiểm tra', nTN:+$$('#omrntn').value, nDS:+$$('#omrnds').value, round:$$('#omrround').value, key:OM.key, p3max:omNum('#omrp3max') || 0};
       o.p1 = omNum('#omrp1tot') != null ? {tot:omNum('#omrp1tot')} : {per:omNum('#omrp1per') != null ? omNum('#omrp1per') : 0.25};
       var lv = [1, 2, 3, 4].map(function(i){ return omNum('#omrlv' + i); }); o.p2 = omNum('#omrp2tot') != null ? {tot:omNum('#omrp2tot')} : lv.every(function(x){ return x != null; }) ? {lv:lv} : {lv:[0.25, 0.5, 0.75, 1]};
-      var r = C.bvTestNew(o); if(!r.ok){ alert(r.err); return; }
-      if(r.warn && /khác 10/.test(r.warn) && !confirm(r.warn)) return;
+      if(!$$('#omrten').value.trim()){ alert('Thầy đặt tên bài, ví dụ: Lần 4.'); return; }
+      if(!OM.edit && C.bvTestGet(o.cls, o.ten)){ alert('Lớp ' + o.cls + ' đã có bài tên này. Thầy đặt tên khác.'); return; }
+      var prev = OM.edit ? C.bvTestGet(o.cls, o.ten) : null, r = C.bvTestNew(o); if(!r.ok){ alert(r.err); return; }
+      if(prev){ r.test.at = prev.at; var aa = C.bvTests(); aa[r.test.id] = r.test; C.saveJ('mimi_bvtest', aa); var ng = C.bvRegrade(r.test); if(ng) alert('Đã tính lại điểm ' + ng + ' phiếu theo đáp án và thang điểm mới.'); }
+      OM.edit = false;
+      if(r.warn && /khác 10/.test(r.warn)) alert(r.warn.replace(/ Thầy có muốn giữ không\?/, ' Muốn đổi thì bấm Sửa bài.'));
       OM.test = r.test; omFill(r.test); omTens(); omShowTest(r.warn && !/khác 10/.test(r.warn) ? r.warn : (r.warn.replace(/Tổng điểm[^.]*\.[^?]*\?/, '') || ''));
     };
     /* ---------- 2.20.2: nhập đáp án bằng tay ---------- */
@@ -17433,12 +17498,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       $$('#omrkdel').hidden = ks.indexOf($$('#omrkmade').value.trim()) < 0;
     }
     function omkLoad(k){ var x = OM.key[k]; $$('#omrkmade').value = k; OMK.p1 = (x.p1 || []).slice(); OMK.p2 = (x.p2 || []).map(function(r){ return (r || []).slice(); }); omkQuick(); omkDraw(); note('#omrkmsg', 'Đang sửa đáp án mã đề ' + k + '.'); }
-    function omkPersist(){ // bài đã lưu thì cập nhật luôn đáp án của bài đó
-      var t = OM.test; if(!t || t.cls !== $$('#omrcls').value || t.ten !== $$('#omrten').value.trim()) return '';
-      t.key = OM.key; var all = C.bvTests(); if(all[t.id]){ all[t.id].key = OM.key; C.saveJ('mimi_bvtest', all); }
-      var n = C.bvAll().filter(function(x){ return x.test === t.id && x.p1 + x.p2 > 0; }).length;
-      return n ? ' Bài này đã ghi điểm ' + n + ' phiếu theo đáp án cũ, thầy chấm lại các phiếu bị ảnh hưởng.' : '';
-    }
+    function omkPersist(){ return OM.edit ? ' Nhớ bấm Lưu bài kiểm tra để tính lại điểm các phiếu đã chấm.' : ''; }
     $$('#omrkman').onclick = function(){ var b = $$('#omrkbox'); b.hidden = !b.hidden; if(!b.hidden){ omkDraw(); b.scrollIntoView({block:'start'}); } };
     $$('#omrkx').onclick = function(){ $$('#omrkbox').hidden = true; };
     $$('#omrkq').oninput = function(){ var L = this.value.toUpperCase().replace(/[0-9.,;:\s]/g, '').split(''), bad = L.filter(function(a){ return !/[ABCD\-]/.test(a); }); OMK.p1 = L.map(function(a){ return /[ABCD]/.test(a) ? a : null; }); var n = omkN().tn; note('#omrkmsg', bad.length ? 'Phần I chỉ gõ A, B, C, D.' : L.length > n ? 'Đã gõ ' + L.length + ' đáp án nhưng bài chỉ có ' + n + ' câu.' : 'Đã gõ ' + L.length + '/' + n + ' câu.'); omkDraw(); };
@@ -17457,17 +17517,17 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#omrkdel').onclick = function(){ var k = $$('#omrkmade').value.trim(); if(!OM.key[k] || !confirm('Xóa đáp án mã đề ' + k + '?')) return; delete OM.key[k]; omkPersist(); omKeyInfo(); OMK = {p1:[], p2:[]}; $$('#omrkmade').value = ''; $$('#omrkq').value = ''; omkDraw(); note('#omrkmsg', 'Đã xóa mã đề ' + k + '.'); };
     /* ---------- 2.20.2: nhập lớp ngay trong mục chấm phiếu ---------- */
     function omcInfo(){ var k = $$('#omrcls').value, l = (C.classes() || {})[k]; note('#omrcinfo', k && l ? 'Lớp ' + k + ': ' + l.length + ' học sinh, số báo danh từ ' + (function(){ var a = l.map(function(n, i){ return C.sbdOf(k, i); }).sort(); return a[0] + ' đến ' + a[a.length - 1]; })() + '.' : 'Chưa có lớp nào. Thầy bấm "Thêm lớp" để nhập.'); $$('#omrcedit').hidden = !(k && l); }
-    function omcOpen(k){ $$('#omrcbox').hidden = false; $$('#omrcname').value = k || ''; $$('#omrcnum').value = ''; $$('#omrcnames').value = k ? (C.classes()[k] || []).map(function(n, i){ return C.sbdOf(k, i) + ' | ' + n; }).join('\n') : ''; $$('#omrcbox').scrollIntoView({block:'nearest'}); }
+    function omcOpen(k){ if(OM.page !== 'cls'){ OM.back = OM.page; omPage('cls'); } $$('#omrcbox').hidden = false; $$('#omrcname').value = k || ''; $$('#omrcnum').value = ''; $$('#omrcnames').value = k ? (C.classes()[k] || []).map(function(n, i){ return C.sbdOf(k, i) + ' | ' + n; }).join('\n') : ''; $$('#omrcbox').scrollIntoView({block:'nearest'}); }
     $$('#omrcadd').onclick = function(){ omcOpen(''); };
     $$('#omrcedit').onclick = function(){ omcOpen($$('#omrcls').value); };
     $$('#omrcauto').onclick = function(){ var f = $$('#omrcfrom').value.trim() || '1', l = C.clsParse($$('#omrcnames').value); if(!/^\d{1,6}$/.test(f)){ alert('Số báo danh chỉ gồm chữ số, tối đa 6 chữ số.'); return; } if(!l.length){ alert('Thầy nhập danh sách học sinh trước.'); return; } if(+f + l.length - 1 > 999999){ alert('Số báo danh vượt quá 6 chữ số.'); return; } $$('#omrcnames').value = l.map(function(x, i){ return C.sbdPad(+f + i) + ' | ' + x.n; }).join('\n'); };
-    $$('#omrcx').onclick = function(){ $$('#omrcbox').hidden = true; };
+    $$('#omrcx').onclick = function(){ $$('#omrcbox').hidden = true; omcDone(); };
     $$('#omrcls').addEventListener('change', omcInfo);
     onFile('#omrcfile', function(t, f){ var ns = C.clsParse(t), by = {}; ns.forEach(function(x){ if(x.c) (by[x.c] = by[x.c] || []).push({n:x.n, s:x.s}); }); var ck = Object.keys(by);
       if(ck.length > 1 && confirm('File có ' + ck.length + ' lớp: ' + ck.map(function(k){ return k + ' (' + by[k].length + ' em)'; }).join(', ') + '. Lưu tất cả các lớp này?')){
         var bad = []; ck = ck.filter(function(k){ var se = {}, own = by[k].some(function(x){ return x.s; }); var ok = by[k].every(function(x, i){ if(!own) x.s = C.sbdPad(i + 1); if(!x.s || se[x.s]) return false; se[x.s] = 1; return true; }); if(!ok) bad.push(k); return ok; });
         var oo = C.classes() || {}; ck.forEach(function(k){ oo[k] = by[k].map(function(x){ return x.n; }); }); C.saveClasses(oo); ck.forEach(function(k){ C.sbdSave(k, by[k]); });
-        if(ck.length){ C.setCur(ck[0]); omClasses($$('#omrcls')); $$('#omrcls').value = ck[0]; omTens(); $$('#omrcbox').hidden = true; omcInfo(); try { drawCls(); } catch(e){} }
+        if(ck.length){ C.setCur(ck[0]); omClasses($$('#omrcls')); $$('#omrcls').value = ck[0]; omTens(); $$('#omrcbox').hidden = true; omcInfo(); omcDone(); try { drawCls(); } catch(e){} }
         alert('Đã lưu ' + ck.length + ' lớp.' + (bad.length ? ' Chưa lưu ' + bad.join(', ') + ' vì số báo danh thiếu hoặc trùng.' : '')); return; }
       if(ck.length === 1) $$('#omrcname').value = ck[0]; var hs = ns.some(function(x){ return x.s; }); if(!ns.length){ alert('Không đọc được họ tên trong file.'); return; } $$('#omrcnames').value = ns.map(function(x){ return (x.s ? x.s + ' | ' : '') + x.n; }).join('\n'); var m = /(\d{1,2}[A-Za-z]\d{0,2})(?![A-Za-z])/.exec((f && f.name) || ''); if(m && !$$('#omrcname').value.trim()) $$('#omrcname').value = m[1].toUpperCase(); alert('Đã đọc ' + ns.length + ' học sinh' + (hs ? ', có cột số báo danh' : ', file không có cột số báo danh nên Mimi lấy số thứ tự') + '. Thầy xem lại rồi bấm Lưu lớp.'); });
     $$('#omrcsave').onclick = function(){
@@ -17480,21 +17540,25 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       rows.forEach(function(x, i){ if(!x.s) x.s = C.sbdPad(own ? ++mx : i + 1); });
       if(rows.some(function(x){ return !x.s; })){ alert('Số báo danh trên phiếu tối đa 6 chữ số.'); return; }
       var o = C.classes() || {}; if(o[k] && o[k].join('\n') !== ns.join('\n') && !confirm('Lớp ' + k + ' đã có ' + o[k].length + ' học sinh. Thay bằng danh sách mới ' + ns.length + ' học sinh?')) return;
-      o[k] = ns; C.saveClasses(o); C.sbdSave(k, rows); C.setCur(k); omClasses($$('#omrcls')); $$('#omrcls').value = k; omTens(); $$('#omrcbox').hidden = true; omcInfo(); try { drawCls(); } catch(e){}
+      o[k] = ns; C.saveClasses(o); C.sbdSave(k, rows); C.setCur(k); omClasses($$('#omrcls')); $$('#omrcls').value = k; omTens(); $$('#omrcbox').hidden = true; omcInfo(); omcDone(); try { drawCls(); } catch(e){}
     };
-    function omShowTest(w){ var t = OM.test; if(!t) return; $$('#omrscan').hidden = false; note('#omrtestinfo', t.ten + ' – lớp ' + t.cls + ': ' + t.nTN + ' câu TN × ' + String(+t.p1per.toFixed(3)).replace('.', ',') + ' đ, ' + t.nDS + ' câu Đ/S (' + t.p2lv.map(function(x){ return String(+x.toFixed(3)).replace('.', ','); }).join(' – ') + ')' + (t.p3max ? ', Phần III ' + t.p3max + ' đ' : '') + '. Tối đa ' + String(t.max).replace('.', ',') + ' điểm.' + (w ? ' ' + w : '')); omList(); }
+    function omShowTest(w){ var t = OM.test; if(!t) return; if(OM.page !== 'scan') omPage('scan'); $$('#omrtitle').textContent = t.ten + ' – lớp ' + t.cls; note('#omrtestinfo', t.nTN + ' câu TN × ' + String(+t.p1per.toFixed(3)).replace('.', ',') + ' đ, ' + t.nDS + ' câu Đ/S (' + t.p2lv.map(function(x){ return String(+x.toFixed(3)).replace('.', ','); }).join(' – ') + ')' + (t.p3max ? ', Phần III ' + t.p3max + ' đ' : '') + '. Tối đa ' + String(t.max).replace('.', ',') + ' điểm.' + (w ? ' ' + w : '')); omList(); }
     function omDraw(cv, rd, sc){
-      var g = $$('#omrcv'); g.width = cv.width; g.height = cv.height; var x = g.getContext('2d'); x.drawImage(cv, 0, 0); if(!rd || !rd.ok) return;
-      var G = {r:9}, t = OM.test, key = t && t.key && t.key[rd.made];
-      function dot(cx, cy, col){ var p = rd.map(cx, cy); x.beginPath(); x.lineWidth = Math.max(2, 3 * rd.sc); x.strokeStyle = col; x.arc(p[0], p[1], 13 * rd.sc, 0, 7); x.stroke(); }
-      var geo = C.OMR_GEO || null;
+      var g = $$('#omrcv'), x = g.getContext('2d'); if(!rd || !rd.ok){ g.width = cv.width; g.height = cv.height; x.drawImage(cv, 0, 0); return; }
+      var X0 = 50, Y0 = 45, W = 1150, Hh = 1135, st = 25, t = OM.test, key = t && t.key && t.key[rd.made], im, G = rd.G, i, j, nx = Math.ceil(W / st) + 1, ny = Math.ceil(Hh / st) + 1, P = [];
+      g.width = W; g.height = Hh; im = x.createImageData(W, Hh); for(j = 0; j < ny; j++) for(i = 0; i < nx; i++) P.push(rd.base(X0 + i * st, Y0 + j * st));
+      for(j = 0; j < Hh; j++){ var cj = Math.floor(j / st), fj = j / st - cj; for(i = 0; i < W; i++){ var ci = Math.floor(i / st), fi = i / st - ci, a = P[cj * nx + ci], b = P[cj * nx + ci + 1], c = P[(cj + 1) * nx + ci], d = P[(cj + 1) * nx + ci + 1]; var px = (a[0] * (1 - fi) + b[0] * fi) * (1 - fj) + (c[0] * (1 - fi) + d[0] * fi) * fj, py = (a[1] * (1 - fi) + b[1] * fi) * (1 - fj) + (c[1] * (1 - fi) + d[1] * fi) * fj, qx = Math.round(px), qy = Math.round(py), v = qx < 0 || qy < 0 || qx >= G.w || qy >= G.h ? 255 : G.g[qy * G.w + qx], o = (j * W + i) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = v; im.data[o + 3] = 255; } }
+      x.putImageData(im, 0, 0);
+      function dot(cx, cy, col){ x.beginPath(); x.lineWidth = 5; x.strokeStyle = col; x.arc(cx - X0, cy - Y0, 14, 0, 7); x.stroke(); }
+      var SX = [915.5,939.5,962.5,986.5,1010,1033.5], MX = [1093.5,1116.5,1140.5], DY = [190.7,225.1,259.6,293.6,327.7,362.5,396.5,430.6,464.7,499.5];
+      String(rd.sbd).split('').forEach(function(d, q){ if(/\d/.test(d)) dot(SX[q], DY[+d], '#2f6fed'); }); String(rd.made || '').split('').forEach(function(d, q){ if(/\d/.test(d) && q < 3) dot(MX[q], DY[+d], '#2f6fed'); });
       (sc && sc.d1 || []).forEach(function(d, q){ var xs = q < 10 ? OMG.p1X : OMG.p1bX, y = OMG.p1Y[q % 10]; if(d.a) dot(xs['ABCD'.indexOf(d.a)], y, d.st !== 'ok' ? '#f0b400' : d.ok ? '#18a058' : '#d33'); else dot(xs[0] - 22, y, '#f0b400'); if(key && !d.ok && d.key) dot(xs['ABCD'.indexOf(d.key)], y, '#18a058'); });
       rd.p2.forEach(function(row, c){ row.forEach(function(y2, i){ var k2 = key && key.p2[c] && key.p2[c][i]; if(y2.v) dot(OMG.p2X[c][y2.v === 'Đ' ? 0 : 1], OMG.p2Y[i], y2.st !== 'ok' ? '#f0b400' : y2.v === k2 ? '#18a058' : '#d33'); else dot(OMG.p2X[c][0] - 20, OMG.p2Y[i], '#f0b400'); }); });
     }
     var OMG = {p1X:[173.9,225.5,277.3,327.6], p1bX:[431.3,482.8,534.2,585.2], p1Y:[668.7,695.3,721.5,748.0,774.5,802.0,828.5,854.2,881.0,908.0], p2X:[[173.9,225.5],[277.3,327.6],[431.3,482.8],[534.2,585.2]], p2Y:[1053.0,1079.5,1105.5,1132.0]};
-    function omScan(cv){
+    function omScan(cv, rd0){
       var t = OM.test; if(!t){ alert('Thầy lưu bài kiểm tra trước.'); return; }
-      note('#omrinfo', 'Đang đọc phiếu…'); OM.img = cv; var rd = C.omrRead(omData(cv), t.tpl, t.nTN, t.nDS); OM.rd = rd; if(rd.ok && rd.stt != null) rd.stt = C.sttOfSbd(t.cls, rd.sbd); $$('#omrres').hidden = false;
+      note('#omrinfo', 'Đang đọc phiếu…'); OM.img = cv; $$('#omrnote').value = ''; $$('#omrp3').value = ''; var rd = rd0 || C.omrRead(omData(cv), t.tpl, t.nTN, t.nDS); OM.rd = rd; if(rd.ok && rd.stt != null) rd.stt = C.sttOfSbd(t.cls, rd.sbd); $$('#omrres').hidden = false;
       if(!rd.ok){ omDraw(cv, null); note('#omrinfo', '⚠ ' + rd.err); $$('#omrfix').innerHTML = ''; OM.sc = null; $$('#omrrec').disabled = true; $$('#omrres').scrollIntoView({block:'start'}); return; }
       omCalc();
     }
@@ -17513,9 +17577,9 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#omrp3').oninput = function(){ if(OM.sc) omCalc(); };
     $$('#omrrec').onclick = function(){ var sc = OM.sc; if(!sc || sc.need.length) return; sc.note = $$('#omrnote').value.trim(); var p3 = omNum('#omrp3'); if(p3 != null){ sc.p3 = p3; sc.tot = C.bvRound(sc.p1 + sc.p2 + p3, OM.test.round); }
       var r = C.bvRecord(OM.test, sc); if(r.dup){ if(!confirm(sc.hs + ' đã có điểm ' + r.old.tot + ' cho bài này. Thay bằng điểm mới ' + sc.tot + '?')) return; r = C.bvRecord(OM.test, sc, {replace:true}); }
-      if(r.ok){ note('#omrinfo', 'Đã ghi điểm ' + sc.tot + ' cho ' + sc.hs + '. Chụp phiếu tiếp theo.'); $$('#omrp3').value = ''; $$('#omrnote').value = ''; OM.sc = null; $$('#omrrec').disabled = true; omList(); } };
+      if(r.ok){ note('#omrinfo', 'Đã ghi điểm ' + sc.tot + ' cho ' + sc.hs + '. Chụp phiếu tiếp theo.'); $$('#omrp3').value = ''; $$('#omrnote').value = ''; OM.sc = null; $$('#omrrec').disabled = true; omList(); if($$('#omrcont').checked && OM.cam) setTimeout(camStart, 500); } };
     $$('#omrsaveimg').onclick = function(){ var g = $$('#omrcv'); try { g.toBlob(function(b){ if(!b) return; var fr = new FileReader(); fr.onload = function(){ saveBin('Phieu-' + (OM.sc && OM.sc.sbd || 'x') + '.jpg', new Uint8Array(fr.result)); }; fr.readAsArrayBuffer(b); }, 'image/jpeg', 0.85); } catch(e){ alert('Không lưu được ảnh.'); } };
-    function omList(){ var t = OM.test, box = $$('#omrlist'); box.innerHTML = ''; if(!t) return; var recs = C.bvAll().filter(function(x){ return x.test === t.id; }).sort(function(a, b){ return (a.stt || 999) - (b.stt || 999); }); if(!recs.length){ box.textContent = 'Chưa chấm phiếu nào.'; return; }
+    function omList(){ var t = OM.test, box = $$('#omrlist'); box.innerHTML = ''; if(!t) return; var al = ((C.classes() || {})[t.cls] || []).length; $$('#omrcount').textContent = 'Đã chấm ' + omDone(t) + (al ? '/' + al : '') + ' phiếu'; var recs = C.bvAll().filter(function(x){ return x.test === t.id; }).sort(function(a, b){ return (a.stt || 999) - (b.stt || 999); }); if(!recs.length){ box.textContent = 'Chưa chấm phiếu nào.'; return; }
       var tb = document.createElement('table'), p3 = C.OMR_TPL[t.tpl].p3, hd = document.createElement('tr'); ['SBD', 'Họ tên', 'Mã', 'P.I', 'P.II'].concat(p3 ? ['P.III'] : []).concat(['Tổng']).forEach(function(h){ var th = document.createElement('th'); th.textContent = h; hd.append(th); }); tb.append(hd);
       recs.forEach(function(r){ var tr = document.createElement('tr'); [r.sbd, r.hs, r.made, r.p1, r.p2].forEach(function(v){ var td = document.createElement('td'); td.textContent = v; tr.append(td); });
         if(p3){ var td = document.createElement('td'), inp = document.createElement('input'); inp.type = 'number'; inp.step = '0.25'; inp.style.width = '4.5em'; inp.value = r.p3 == null ? '' : r.p3; inp.placeholder = 'chưa nhập'; inp.onchange = function(){ C.bvSetP3(t.id, r.stt, inp.value); omList(); }; td.append(inp); tr.append(td); }
@@ -17525,11 +17589,89 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#omrshot').onchange = function(){ var f = this.files[0]; this.value = ''; if(f) omImg(f, omScan); };
     var OMV = null;
     $$('#omrnat').onchange = function(){ var f = this.files[0]; this.value = ''; if(f) omImg(f, omScan); };
-    $$('#omrcam').onclick = function(){ if(window.MimiAndroid){ $$('#omrnat').click(); return; } if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ $$('#omrshot').click(); return; }
-      navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:1920}, height:{ideal:2560}}, audio:false}).then(function(st){ OMV = st; var v = $$('#omrvid'); v.srcObject = st; v.play(); $$('#omrcamw').hidden = false; }).catch(function(){ alert('Không mở được camera. Thầy bấm "Chọn ảnh phiếu" để lấy ảnh đã chụp.'); }); };
-    function omCamStop(){ if(OMV){ OMV.getTracks().forEach(function(t){ t.stop(); }); OMV = null; } $$('#omrcamw').hidden = true; }
-    $$('#omrcamx').onclick = omCamStop;
-    $$('#omrsnap').onclick = function(){ var v = $$('#omrvid'); if(!v.videoWidth) return; var k = Math.min(1, 1800 / Math.max(v.videoWidth, v.videoHeight)), cv = document.createElement('canvas'); cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k); cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height); omScan(cv); };
+    /* ---------- 2.24: menu bài kiểm tra, từng trang riêng ---------- */
+    OM.page = 'home'; OM.back = 'home'; OM.edit = false;
+    function omPage(p){ OM.page = p; ['home', 'setup', 'cls', 'scan'].forEach(function(k){ $$('#omrp-' + k).hidden = k !== p; }); if(p === 'home') omHome(); if(p === 'cls') omcList(); try { $$('#omrout').scrollIntoView({block:'start'}); } catch(e){} }
+    function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; }
+    function omTests(){ var ts = C.bvTests(); return Object.keys(ts).map(function(k){ return ts[k]; }).filter(function(t){ return C.OMR_TPL[t.tpl]; }).sort(function(a, b){ return (b.at || 0) - (a.at || 0); }); }
+    function omDone(t){ return C.bvAll().filter(function(x){ return x.test === t.id; }).length; }
+    function omHome(){
+      var box = $$('#omrtests'), l = omTests(), cs = C.classes() || {}; box.innerHTML = '';
+      if(!l.length) box.append(el('p', 'live', Object.keys(cs).length ? 'Chưa có bài kiểm tra nào. Thầy bấm "Tạo bài mới".' : 'Bắt đầu: bấm "Danh sách lớp" để nhập lớp, rồi bấm "Tạo bài mới".'));
+      var by = {}, ord = []; l.forEach(function(t){ if(!by[t.cls]){ by[t.cls] = []; ord.push(t.cls); } by[t.cls].push(t); });
+      ord.forEach(function(k){ box.append(el('div', 'omgrp', 'Lớp ' + k)); by[k].forEach(function(t){
+        var b = el('button', 'omtest'), n = omDone(t), all = (cs[k] || []).length; b.type = 'button'; b.append(el('b', '', t.ten)); var m = Object.keys(t.key || {});
+        b.append(el('span', '', t.nTN + ' câu TN' + (t.nDS ? ', ' + t.nDS + ' câu Đ/S' : '') + ' · ' + (m.length ? 'mã đề ' + m.join(', ') : 'chưa có đáp án')));
+        b.append(el('em', n && n >= all ? 'du' : '', 'Đã chấm ' + n + (all ? '/' + all : ''))); b.onclick = function(){ omGo(t); }; box.append(b); }); });
+      $$('#omrxall').hidden = !C.bvAll().length;
+    }
+    function omGo(t){ omClasses($$('#omrcls')); $$('#omrcls').value = t.cls; $$('#omrten').value = t.ten; omFill(t); OM.test = t; OM.sc = null; OM.rd = null; $$('#omrres').hidden = true; omShowTest(''); }
+    function omForm(t){ // null: bài mới
+      OM.edit = !!t; omClasses($$('#omrcls')); omTens(); $$('#omrkbox').hidden = true; $$('#omrcls').disabled = $$('#omrten').disabled = OM.edit; $$('#omrtpl').disabled = OM.edit && omDone(t) > 0; $$('#omrsettitle').textContent = t ? 'Sửa bài: ' + t.ten + ' – lớp ' + t.cls : 'Tạo bài mới'; $$('#omrdelt').hidden = !t;
+      if(t){ $$('#omrcls').value = t.cls; $$('#omrten').value = t.ten; omFill(t); }
+      else { OM.test = null; OM.key = {}; $$('#omrten').value = ''; $$('#omrtpl').value = '15p'; $$('#omrntn').value = 12; $$('#omrnds').value = 4; ['#omrp1per', '#omrp1tot', '#omrlv1', '#omrlv2', '#omrlv3', '#omrlv4', '#omrp2tot'].forEach(function(i){ $$(i).value = ''; }); $$('#omrp3max').value = 0; $$('#omrround').value = 'none'; omTpl(); omKeyInfo(); }
+      var s = $$('#omrkfrom'); s.innerHTML = ''; s.append(new Option('— chọn bài —', '')); omTests().forEach(function(x){ if(Object.keys(x.key || {}).length && (!t || x.id !== t.id)) s.append(new Option(x.ten + ' – ' + x.cls, x.id)); }); $$('#omrkfroml').hidden = s.options.length < 2;
+      omcInfo(); omPage('setup');
+    }
+    $$('#omrkfrom').onchange = function(){ var x = C.bvTests()[this.value]; if(!x) return; var c = $$('#omrcls').value, n = $$('#omrten').value, d = $$('#omrtpl').disabled, tp = $$('#omrtpl').value; omFill(JSON.parse(JSON.stringify(x))); $$('#omrcls').value = c; $$('#omrten').value = n || (OM.edit ? n : x.ten); if(d){ $$('#omrtpl').value = tp; omTpl(); } };
+    $$('#omrnew').onclick = function(){ if(!Object.keys(C.classes() || {}).length){ alert('Chưa có lớp nào. Thầy nhập danh sách lớp trước.'); OM.back = 'new'; omPage('cls'); omcOpen(''); return; } omForm(null); };
+    $$('#omrgocls').onclick = function(){ OM.back = 'home'; $$('#omrcbox').hidden = true; omPage('cls'); };
+    $$('#omredit').onclick = function(){ if(OM.test) omForm(C.bvTests()[OM.test.id] || OM.test); };
+    $$('#omrdelt').onclick = function(){ var t = OM.edit && C.bvTestGet($$('#omrcls').value, $$('#omrten').value); if(!t) return; var n = omDone(t); if(!confirm('Xóa bài "' + t.ten + '" lớp ' + t.cls + (n ? ' cùng điểm của ' + n + ' phiếu đã chấm' : '') + '? Không lấy lại được.')) return; C.bvDelete(t.id); OM.test = null; omPage('home'); };
+    ['#omrbk1', '#omrbk3'].forEach(function(i){ $$(i).onclick = function(){ omPage(i === '#omrbk1' && OM.edit && OM.test ? 'scan' : 'home'); if(OM.page === 'scan') omGo(C.bvTests()[OM.test.id] || OM.test); }; });
+    $$('#omrbk2').onclick = function(){ $$('#omrcbox').hidden = true; if(OM.back === 'new') OM.back = 'home'; omcDone(); };
+    function omcDone(){ if(OM.page !== 'cls') return; if(OM.back === 'new' && Object.keys(C.classes() || {}).length){ OM.back = 'home'; omForm(null); return; } if(OM.back === 'setup'){ omPage('setup'); omcInfo(); } else if($$('#omrcbox').hidden) omcList(); }
+    $$('#omrbk2').addEventListener('click', function(){ if(OM.back !== 'setup') omPage('home'); });
+    function omcList(){ var u = $$('#omrclist'), cs = C.classes() || {}; u.innerHTML = ''; var ks = Object.keys(cs); if(!ks.length) u.append(el('p', 'live', 'Chưa có lớp nào. Bấm "Thêm lớp" để nhập, hoặc lấy từ file Excel.'));
+      ks.forEach(function(k){ var b = el('button', 'omtest'); b.type = 'button'; b.append(el('b', '', 'Lớp ' + k)); b.append(el('span', '', cs[k].length + ' học sinh' + (cs[k].length ? ' · SBD ' + C.sbdOf(k, 0) + ' …' : ''))); b.append(el('em', '', 'Sửa')); b.onclick = function(){ omcOpen(k); }; u.append(b); }); }
+    $$('#omrcnew').onclick = function(){ omcOpen(''); };
+    /* ---------- camera có 4 ô góc ---------- */
+    var CAM = {on:false, tries:[], last:null, hit:0, busy:false, light:false};
+    function camMsg(t, c){ var e = $$('#omrst'); if(e.textContent !== t) e.textContent = t; e.className = 'omst ' + (c || ''); }
+    function camStart(){
+      if(!OM.test) return; if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ alert('Máy này không mở được camera trong Mimi. Thầy bấm "Máy ảnh điện thoại" hoặc "Chọn ảnh phiếu".'); return; }
+      window.__mimiPause = true; $$('#omrcamw').hidden = false; $$('#omrcamt').textContent = OM.test.ten + ' – lớp ' + OM.test.cls; camMsg('Đang mở camera…'); CAM.on = true; CAM.tries = []; CAM.last = null; CAM.hit = 0; CAM.busy = false;
+      navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:2560}, height:{ideal:1440}}, audio:false}).then(function(st){
+        if(!CAM.on){ st.getTracks().forEach(function(t){ t.stop(); }); return; } OMV = st; var v = $$('#omrvid'), tr = st.getVideoTracks()[0]; v.srcObject = st; v.play();
+        try { var cp = tr.getCapabilities ? tr.getCapabilities() : {}; if(cp.focusMode && cp.focusMode.indexOf('continuous') >= 0) tr.applyConstraints({advanced:[{focusMode:'continuous'}]}); $$('#omrlight').hidden = !cp.torch; } catch(e){ $$('#omrlight').hidden = true; }
+        setTimeout(camTick, 400);
+      }).catch(function(){ omCamStop(); alert('Không mở được camera. Thầy cho phép Mimi dùng Máy ảnh trong Cài đặt của điện thoại, hoặc bấm "Máy ảnh điện thoại".'); });
+    }
+    function omCamStop(){ CAM.on = false; window.__mimiPause = false; if(OMV){ OMV.getTracks().forEach(function(t){ t.stop(); }); OMV = null; } $$('#omrcamw').hidden = true; }
+    function camGrab(maxL){ var v = $$('#omrvid'), k = Math.min(1, maxL / Math.max(v.videoWidth, v.videoHeight)), cv = document.createElement('canvas'); cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k); cv.getContext('2d', {willReadFrequently:true}).drawImage(v, 0, 0, cv.width, cv.height); return cv; }
+    function camGuide(w, h){ var gw = Math.min(w * 0.84, h * 0.8 / 1.477), gh = gw * 1.477, x = (w - gw) / 2, y = (h - gh) / 2; return {w:gw, p:[[x, y], [x + gw, y], [x, y + gh], [x + gw, y + gh]]}; }
+    function camDraw(w, h, S){ // vẽ 4 ô góc: vàng là chưa thấy, xanh là đã bắt được
+      var o = $$('#omrov'), R = o.getBoundingClientRect(), q = window.devicePixelRatio || 1; o.width = R.width * q; o.height = R.height * q; var x = o.getContext('2d'), k = Math.min(o.width / w, o.height / h), ox = (o.width - w * k) / 2, oy = (o.height - h * k) / 2, g = camGuide(w, h), bs = g.w * 0.15, n = 0;
+      g.p.forEach(function(c, i){ var got = null; if(S.L) got = S.L.cs[i]; else S.sq.forEach(function(s){ if(Math.abs(s.x - c[0]) < bs / 2 && Math.abs(s.y - c[1]) < bs / 2 && s.s > g.w * 0.016 && s.s < g.w * 0.05) got = [s.x, s.y]; });
+        if(got) n++; x.lineWidth = 4 * q; x.strokeStyle = got ? '#21d07a' : '#ffd400'; var a = S.L ? S.L.sc * 31 * 1.9 : bs, cx = S.L ? got[0] : c[0], cy = S.L ? got[1] : c[1]; x.strokeRect(ox + (cx - a / 2) * k, oy + (cy - a / 2) * k, a * k, a * k); if(got){ x.fillStyle = 'rgba(33,208,122,.35)'; x.fillRect(ox + (cx - a / 2) * k, oy + (cy - a / 2) * k, a * k, a * k); } });
+      if(S.L){ var c = S.L.cs; x.beginPath(); [c[0], c[1], c[3], c[2], c[0]].forEach(function(p, i){ x[i ? 'lineTo' : 'moveTo'](ox + p[0] * k, oy + p[1] * k); }); x.lineWidth = 2 * q; x.strokeStyle = '#21d07a'; x.stroke(); }
+      return n;
+    }
+    function camTick(){
+      if(!CAM.on) return; var v = $$('#omrvid'); if(!v.videoWidth || CAM.busy){ setTimeout(camTick, 200); return; }
+      var cv = camGrab(1000), S = {sq:[], L:null}; try { S = C.omrSeek(omData(cv)); } catch(e){} if(!CAM.on) return;
+      var n = camDraw(cv.width, cv.height, S), auto = $$('#omrauto').checked;
+      if(!S.L){ CAM.hit = 0; CAM.last = null; CAM.tries = []; camMsg(n >= 4 ? 'Giữ yên, phiếu phẳng và đủ sáng' : 'Đưa 4 ô vuông đen của phiếu vào 4 khung (thấy ' + n + '/4)'); }
+      else { var w = Math.hypot(S.L.cs[1][0] - S.L.cs[0][0], S.L.cs[1][1] - S.L.cs[0][1]), mv = CAM.last ? Math.max.apply(null, S.L.cs.map(function(p, i){ return Math.hypot(p[0] - CAM.last[i][0], p[1] - CAM.last[i][1]); })) : 1e9; CAM.last = S.L.cs; CAM.hit = mv < w * 0.03 ? CAM.hit + 1 : 0;
+        if(w < Math.min(cv.width, cv.height) * 0.5) camMsg('Đưa máy lại gần hơn một chút', 'ok'); else if(!CAM.hit) camMsg('Đã thấy đủ 4 ô góc, giữ yên…', 'ok'); else if(auto){ camMsg('Đang đọc phiếu…', 'ok'); CAM.busy = true; setTimeout(function(){ camRead(false); }, 30); return; } else camMsg('Đủ 4 ô góc, bấm Chụp', 'ok'); }
+      setTimeout(camTick, 120);
+    }
+    function camRead(force){ // đọc nhiều khung hình liên tiếp, hai lần giống hệt nhau mới nhận
+      if(!CAM.on) return; var t = OM.test, cv = camGrab(2200), rd = null; try { rd = C.omrRead(omData(cv), t.tpl, t.nTN, t.nDS); } catch(e){ rd = {ok:false, err:'Không đọc được ảnh.'}; }
+      if(rd.ok){ CAM.tries.push(rd); var sg = C.omrSig(rd), same = CAM.tries.filter(function(r){ return C.omrSig(r) === sg; }).length; if(same >= 2){ camOk(cv, rd); return; } if(CAM.tries.length >= 5){ camOk(cv, C.omrVote(CAM.tries)); return; } }
+      else if(force && ++CAM.miss > 4){ CAM.busy = false; camMsg('Chưa thấy đủ 4 ô góc, canh lại phiếu'); setTimeout(camTick, 900); return; }
+      if(!rd.ok && !force){ CAM.busy = false; setTimeout(camTick, 100); return; }
+      setTimeout(function(){ camRead(force); }, 60);
+    }
+    function camOk(cv, rd){ try { if(navigator.vibrate) navigator.vibrate(70); } catch(e){} omCamStop(); OM.cam = true; omScan(cv, rd); $$('#omrres').scrollIntoView({block:'start'}); }
+    $$('#omrcam').onclick = camStart; $$('#omrcamx').onclick = omCamStop;
+    $$('#omrsnap').onclick = function(){ if(!CAM.on || CAM.busy || !$$('#omrvid').videoWidth) return; CAM.busy = true; CAM.tries = []; CAM.miss = 0; camMsg('Đang đọc phiếu…', 'ok'); setTimeout(function(){ camRead(true); }, 30); };
+    $$('#omrlight').onclick = function(){ CAM.light = !CAM.light; try { OMV.getVideoTracks()[0].applyConstraints({advanced:[{torch:CAM.light}]}); } catch(e){} };
+    $$('#omrnatb').onclick = function(){ $$('#omrnat').click(); };
+    $$('#omrout').addEventListener('toggle', function(){ if(!this.open) omCamStop(); });
+    // phím Quay lại của điện thoại
+    window.mimiBack = function(){ if(!$$('#omrcamw').hidden){ omCamStop(); return true; } if($$('#omrout').open && OM.page !== 'home'){ $$(OM.page === 'cls' ? '#omrbk2' : OM.page === 'setup' ? '#omrbk1' : '#omrbk3').click(); return true; } return false; };
+    document.addEventListener('visibilitychange', function(){ if(document.hidden && CAM.on) omCamStop(); });
     /* ---------- Đợt 5: chấm bài viết tay bằng AI ---------- */
     var AIU = {open:false, imgs:[], ansImg:null, res:null};
     function aiKeyInfo(){ var c = C.aiGet(); $$('#aiprov').value = c.prov || 'claude'; $$('#aikeyc').placeholder = C.aiMask('claude') ? 'Đã lưu ' + C.aiMask('claude') : 'sk-ant-…'; $$('#aikeyg').placeholder = C.aiMask('gemini') ? 'Đã lưu ' + C.aiMask('gemini') : 'AIza…'; $$('#aimodel').value = c[(c.prov || 'claude') + 'Model'] || ''; }

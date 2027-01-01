@@ -525,6 +525,12 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
+        if (web == null) { super.onBackPressed(); return; }
+        web.evaluateJavascript("(window.mimiBack && window.mimiBack()) ? 1 : 0", new android.webkit.ValueCallback<String>() {
+            @Override public void onReceiveValue(String r) {
+                if ("1".equals(r) || isFinishing()) return;
+                if (web.canGoBack()) web.goBack(); else finish();
+            }
+        });
     }
 }
