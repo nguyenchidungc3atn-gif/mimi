@@ -125,15 +125,15 @@ public class MainActivity extends Activity {
             android.widget.FrameLayout box = new android.widget.FrameLayout(this);
             box.setBackgroundColor(night ? 0xFF0F1A1C : 0xFFF2F5F6);
             box.addView(web, new android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
-            box.setOnApplyWindowInsetsListener((v, in) -> {
-                android.graphics.Insets b = in.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());
-                v.setPadding(b.left, b.top, b.right, b.bottom);
+            box.setOnApplyWindowInsetsListener((vw, ins) -> {
+                android.graphics.Insets pad = ins.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());
+                vw.setPadding(pad.left, pad.top, pad.right, pad.bottom);
                 return android.view.WindowInsets.CONSUMED;
             });
             setContentView(box);
-            android.view.WindowInsetsController ic = getWindow().getInsetsController();
-            int m = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-            if (ic != null) ic.setSystemBarsAppearance(night ? 0 : m, m);
+            android.view.WindowInsetsController barC = getWindow().getInsetsController();
+            int barM = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            if (barC != null) barC.setSystemBarsAppearance(night ? 0 : barM, barM);
         } else setContentView(web);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
