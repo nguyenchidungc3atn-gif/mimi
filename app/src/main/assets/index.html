@@ -225,7 +225,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
 .tdutimer{font-size:2em;text-align:center;font-weight:700}.tduq{font-size:1.35em;line-height:1.4;overflow-wrap:anywhere}
 .tdubtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tdub{font:inherit;font-size:2.2em;font-weight:700;min-height:80px;border:0;border-radius:18px;background:#0f7a6c;color:#fff}
 
-#omrout[hidden]{display:none}#omrout>summary{color:#0f7a6c;font-weight:700}
+#omrout[hidden]{display:none}
 .omkr{display:flex;align-items:center;gap:6px;margin:4px 0}.omkr span{flex:0 0 56px}.omkb{flex:1 1 0;min-width:0;min-height:44px;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;cursor:pointer}.omkb.on{background:#0f7a6c;border-color:#0f7a6c;color:#fff}
 .omkc{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.omkc .omkb{flex:0 0 auto;padding:0 14px}#omrkgrid b{margin-top:10px}#omrcnames{width:100%;box-sizing:border-box}.omrg label.w1{flex:1 1 100%}.omrlv input{padding:2px 6px}
 #omrlist th,#omrlist td{white-space:nowrap}#omrlist td:nth-child(2){white-space:normal;min-width:90px}
@@ -233,6 +233,14 @@ body.big #txt{font-size:1.1rem;min-height:52px}
 .inner input::placeholder,.inner textarea::placeholder{color:#7A6420;opacity:1}
 .inner input:focus,.inner select:focus,.inner textarea:focus{outline:3px solid #0B7A75;outline-offset:1px;background-color:#fff}
 .inner .rowb label{min-width:0;max-width:100%}.inner .rowb label input[type=text],.inner .rowb label input[type=number]{width:100%;box-sizing:border-box}
+.dock{counter-reset:m}.dock>.opt{counter-increment:m;padding:0 12px}.dock>.opt>summary{color:var(--ink);font-weight:700;min-height:50px;gap:10px;list-style:none}.dock>.opt>summary::-webkit-details-marker,.msub>summary::-webkit-details-marker{display:none}
+.dock>.opt>summary::before{content:counter(m);flex:0 0 28px;height:28px;line-height:28px;border-radius:8px;text-align:center;background:#0f7a6c;color:#fff}.dock>.opt>summary::after,.mtree>.tab::after,.msub>summary::after{content:"›";margin-left:auto;font-size:1.3em;color:var(--muted);transition:transform .15s}.dock>.opt[open]>summary::after,.mtree>.tab.on::after,.msub[open]>summary::after{transform:rotate(90deg)}.dock>.opt[open]{border-color:#0f7a6c}.dock>.opt[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+.mtree{counter-reset:s;display:flex;flex-direction:column;gap:6px;min-width:0}.mtree>.tab,.msub>summary{counter-increment:s;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:46px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;list-style:none}.mtree>.tab[hidden]{display:none}.mtree>.tab::before,.msub>summary::before{content:counter(m) "." counter(s);flex:0 0 34px;font-weight:700;color:#0f7a6c}
+.mtree>.tab.on,.msub[open]>summary{background:rgba(15,122,108,.12);border-color:#0f7a6c;color:inherit;font-weight:700;border-radius:12px 12px 0 0}.mtree>.pane,.mbody{border:1px solid #0f7a6c;border-top:0;border-radius:0 0 12px 12px;padding:10px;margin:-6px 0 4px;min-width:0;max-width:100%;box-sizing:border-box;overflow-x:auto}.mbody{margin-top:0;display:flex;flex-direction:column;gap:10px}.msub{min-width:0}
+.mtree table{width:100%;min-width:0;max-width:100%}.mtree .pkbox{padding:8px 10px}#belltbl{table-layout:fixed}#belltbl th:first-child{width:30%}#belltbl td,#belltbl th{min-width:0;padding:4px}#belltbl input{width:100%!important;min-width:0;box-sizing:border-box;padding:2px 4px}
+#omrnav{counter-reset:s}#omrnav button{counter-increment:s;line-height:1.25;font-size:.92em}#omrnav i{display:block;font-style:normal;font-size:.85em;opacity:.8}#omrnav i::before{content:counter(m) "." counter(s)}
+#belltbl input::-webkit-calendar-picker-indicator{display:none}#belltbl input{text-align:center}.mtree input[type=checkbox]{flex:0 0 20px!important;width:20px!important;height:20px;min-height:0!important;margin:0}
+@media (prefers-color-scheme:dark){.mtree>.tab::before,.msub>summary::before{color:#5fd0c0}}
 .omtabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(15,122,108,.1);margin:4px 0 10px}.omtabs[hidden]{display:none}.omtabs button{flex:1 1 auto;min-height:42px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:4px 6px}.omtabs button.on{background:#0f7a6c;color:#fff}
 .omsteps{display:flex;gap:4px;margin:4px 0 12px}.omsteps button{flex:1 1 0;min-width:0;border:0;border-top:4px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:.78em;white-space:nowrap;padding:8px 0 4px;cursor:pointer}.omsteps i{display:block;margin:0 auto 3px;width:24px;height:24px;line-height:24px;border-radius:50%;background:var(--line);font-style:normal;font-weight:700}.omsteps .ok{border-color:#7cc4b8}.omsteps .ok i{background:#7cc4b8;color:#04342d}.omsteps .on{border-color:#0f7a6c;color:#0f7a6c;font-weight:600}.omsteps .on i{background:#0f7a6c;color:#fff}
 .omg2,.omg3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.omg3{grid-template-columns:repeat(3,1fr)}.omg2 .btn,.omg3 .btn{margin:0;padding:6px 4px;text-align:center;justify-content:center;min-width:0;font-size:.95em}.omwide{display:block;width:100%;box-sizing:border-box;margin:8px 0;text-align:center;justify-content:center}label.omwide{display:flex}.omwide[hidden]{display:none}
@@ -256,7 +264,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.27</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.28</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -296,7 +304,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
       <div class="inner">
           <div id="omrbox">
             <div id="omrmain">
-              <div class="omtabs" id="omrnav"><button type="button" data-pg="home">Bài kiểm tra</button><button type="button" data-pg="cls">Lớp</button><button type="button" data-pg="more">Chấm bằng AI</button></div>
+              <div class="omtabs" id="omrnav"><button type="button" data-pg="home"><i></i>Bài kiểm tra</button><button type="button" data-pg="cls"><i></i>Lớp</button><button type="button" data-pg="more"><i></i>Chấm bằng AI</button></div>
 
               <div id="omrp-home"><button class="btn ombig" id="omrnew" type="button">＋ Tạo bài kiểm tra</button><div id="omrtests"></div>
                 <button class="btn ghost omwide" id="omrxall" type="button">Xuất điểm tất cả bài ra Excel</button></div>
@@ -316,12 +324,12 @@ body.big #txt{font-size:1.1rem;min-height:52px}
             <div class="rowb" id="aipin"><input type="password" inputmode="numeric" maxlength="4" id="aip" placeholder="PIN của thầy"><button class="btn ghost" id="aiopen" type="button">Mở khóa</button></div>
             <div id="aimain" hidden>
               <p class="live">Chỉ phần này dùng AI. Ảnh bài làm sẽ gửi lên dịch vụ AI thầy chọn bằng khóa của thầy; Mimi không gửi họ tên học sinh. Thầy duyệt điểm trước khi ghi.</p>
-              <div class="omsec">1. Khóa AI (nhập một lần)</div><div class="omrg"><label class="w1">Dịch vụ <select id="aiprov"><option value="claude">Claude (Anthropic) – khuyên dùng</option><option value="gemini">Gemini (Google)</option></select></label>
+              <div class="omsec">Khóa AI (nhập một lần)</div><div class="omrg"><label class="w1">Dịch vụ <select id="aiprov"><option value="claude">Claude (Anthropic) – khuyên dùng</option><option value="gemini">Gemini (Google)</option></select></label>
                 <label>Khóa Claude <input type="password" id="aikeyc" autocomplete="off" placeholder="sk-ant-…"></label><label>Khóa Gemini <input type="password" id="aikeyg" autocomplete="off" placeholder="AIza…"></label>
                 <label>Mô hình <input type="text" id="aimodel" placeholder="để trống = mặc định"></label></div>
               <div class="rowb"><button class="btn ghost" id="aikeysave" type="button">Lưu khóa</button><button class="btn ghost" id="aitest" type="button">Thử khóa</button></div>
               <p class="live" id="aikeyinfo"></p>
-              <details class="omd" id="aipaper"><summary>2. Chấm bài làm trên giấy thường</summary><p class="live">Bài làm trên phiếu chung thì chấm ngay sau khi chụp phiếu, không cần vào đây.</p><div class="omrg"><label>Lớp <select id="aicls"></select></label><label>Học sinh <select id="aihs"></select></label><label>Tên bài <input type="text" id="aiten" placeholder="VD: Giữa kì 1"></label></div>
+              <details class="omd" id="aipaper"><summary>Chấm bài làm trên giấy thường</summary><p class="live">Bài làm trên phiếu chung thì chấm ngay sau khi chụp phiếu, không cần vào đây.</p><div class="omrg"><label>Lớp <select id="aicls"></select></label><label>Học sinh <select id="aihs"></select></label><label>Tên bài <input type="text" id="aiten" placeholder="VD: Giữa kì 1"></label></div>
               <label class="chk">Đáp án và biểu điểm (dán, hoặc lấy từ ngân hàng) <textarea id="aians" rows="4" placeholder="Câu 1 (1 điểm): …"></textarea></label>
               <div class="rowb"><button class="btn ghost" id="aiansbank" type="button">Lấy đáp án từ ngân hàng (bài đang chọn)</button><label class="btn ghost file">Ảnh đáp án<input type="file" id="aiansimg" accept="image/*"></label></div>
               <div class="rowb"><label class="btn file">Ảnh bài làm (tối đa 4 trang)<input type="file" id="aiimg" accept="image/*" multiple></label><label class="chk"><input type="checkbox" id="aicrop" checked> Phiếu 2 mặt: chỉ gửi vùng Phần III (không lộ tên)</label></div>
@@ -393,42 +401,63 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     <details class="opt" id="mycls">
       <summary>Lớp học của tôi</summary>
       <div class="inner">
-        <div class="tabs" role="tablist">
-          <button type="button" class="tab on" data-p="p-kb">Dạy Mimi</button>
-          <button type="button" class="tab" data-p="p-bank">Ngân hàng câu hỏi</button>
-          <button type="button" class="tab" data-p="p-st">Học sinh</button>
-          <button type="button" class="tab" data-p="p-tkb">Thời khóa biểu</button>
-          <button type="button" class="tab" data-p="p-dd">Điểm danh</button>
-          <button type="button" class="tab" data-p="p-cs">Luyện Casio</button>
-          <button type="button" class="tab" data-p="p-um">Menu của thầy</button>
-          <button type="button" class="tab" data-p="p-sl">Mimi tự học</button>
-          <button type="button" class="tab" data-p="p-td">Việc cần làm</button>
-          <button type="button" class="tab" data-p="p-bf">Bạn của Mimi</button>
-          <button type="button" class="tab" data-p="p-bk">Sao lưu</button>
-        </div>
-        <section class="pane" id="p-kb">
-          <div class="pkbox" id="pkbox">
-            <b>Gói kiến thức của thầy</b>
-            <p class="live" id="pkinfo">Chưa nạp gói nào.</p>
-            <div class="rowb"><button class="btn" id="pkcheck" type="button">Kiểm tra cập nhật</button><label class="btn ghost file">Nạp gói từ file<input type="file" id="pkfile" accept="*/*"></label></div>
-            <div id="pkprev" hidden><p class="live" id="pkdiff"></p><ul class="mini tdl" id="pkconf"></ul><details><summary>Xem chi tiết</summary><ul class="mini" id="pkdet"></ul></details><div class="rowb"><button class="btn" id="pkapply" type="button">Cập nhật</button><button class="btn ghost" id="pkcancel" type="button">Để sau</button></div></div>
-            <div class="rowb"><button class="btn ghost" id="pkexp" type="button">Xuất gói kiến thức</button><button class="btn ghost" id="pkdel" type="button">Gỡ gói</button></div>
-            <div id="pkexpbox" hidden><p class="live">Bỏ chọn những câu không muốn đưa lên kho công khai. Câu có số điện thoại hoặc tên học sinh đã được bỏ chọn sẵn.</p><ul class="mini" id="pkexplist"></ul><div class="rowb"><button class="btn" id="pkexpok" type="button">Lưu file gói</button></div></div>
-          </div>
-          <p class="live">Dạy Mimi câu trả lời riêng của lớp, trường. Có thể nói: "Dạy Mimi, câu hỏi … trả lời …".</p>
-          <input type="text" id="kbq" placeholder="Câu hỏi, VD: Ai là hiệu trưởng?">
-          <input type="text" id="kba" placeholder="Câu trả lời">
-          <div class="rowb"><button class="btn" id="kbadd" type="button">Thêm</button>
-            <label class="btn ghost file">Nạp từ file<input type="file" id="kbfile" accept="*/*"></label></div>
-          <div class="rowb"><button class="btn ghost" id="kbtpl" type="button">Tải file mẫu</button><button class="btn ghost" id="kbexp" type="button">Xuất ra file</button></div>
-          <p class="live">File: mỗi dòng "câu hỏi | trả lời", hoặc Excel 2 cột Câu hỏi – Trả lời, hoặc Word theo cặp "Hỏi: …" / "Đáp: …".</p>
-          <ul class="mini" id="kblist"></ul>
-          <p class="live">Nhiều cách hỏi cho một câu: ngăn bằng dấu ";", VD: Hiệu trưởng là ai; ai làm hiệu trưởng.</p>
-          <b>Chờ duyệt (học sinh sửa Mimi)</b>
-          <div class="rowb" id="chopin"><input type="password" inputmode="numeric" maxlength="4" id="chop" placeholder="PIN của thầy"><button class="btn ghost" id="choopen" type="button">Mở khóa</button></div>
-          <p class="live" id="choinfo"></p>
-          <ul class="mini" id="cholist"></ul>
+        <div class="mtree">
+        <button type="button" class="tab" data-p="p-st" aria-expanded="false">Học sinh</button>
+        <section class="pane" id="p-st" hidden>
+          <input type="text" id="clsname" placeholder="Tên lớp, VD: 9A5">
+          <textarea id="clsnames" rows="4" placeholder="Dán danh sách, mỗi dòng một học sinh"></textarea>
+          <div class="rowb"><button class="btn" id="clssave" type="button">Lưu lớp</button>
+            <label class="btn ghost file">Nạp từ file<input type="file" id="clsfile" accept="*/*"></label></div>
+          <div class="rowb"><button class="btn ghost" id="clstpl" type="button">Tải file mẫu</button><button class="btn ghost" id="clsexp" type="button">Xuất lớp đang chọn</button></div>
+          <p class="live">Excel: Mimi tự lấy cột họ tên. Nói "gọi tên", "gọi bạn khác", "chia lớp thành 4 nhóm", "chọn lớp 9A5".</p>
+          <ul class="mini" id="clslist"></ul>
         </section>
+        <button type="button" class="tab" data-p="p-dd" aria-expanded="false">Điểm danh</button>
+        <section class="pane" id="p-dd" hidden>
+          <label class="f">Lớp <select id="ddcls"></select></label>
+          <p class="live" id="ddinfo"></p>
+          <div class="rowb" id="ddtime"><label class="f">Giờ bắt đầu (dạy bù, ôn tập) <input type="time" id="ddstart"></label><button class="btn ghost" id="ddsetstart" type="button">Đặt giờ</button></div>
+          <div class="rowb"><button class="btn big" id="ddscan" type="button">📷 Bắt đầu quét</button></div>
+          <label class="chk"><input type="checkbox" id="dddoor"> Đặt máy ở cửa lớp (học sinh tự đưa thẻ, chữ to, có chuông)</label>
+          <div id="ddcam" hidden><video id="ddvid" playsinline muted autoplay></video><div id="ddlast" class="ddlast"></div><div class="rowb"><button class="btn ghost" id="ddstop" type="button">Dừng quét</button></div></div>
+          <div class="ddcount"><button type="button" id="ddc-co">Có mặt<b>0</b></button><button type="button" id="ddc-muon">Muộn<b>0</b></button><button type="button" id="ddc-vang">Vắng<b>0</b></button></div>
+          <p class="live" id="ddc-chua"></p>
+          <ul class="mini" id="ddlist"></ul>
+          <div class="rowb"><button class="btn ghost" id="ddprint" type="button">In thẻ QR</button><button class="btn ghost" id="ddhist" type="button">Lịch sử</button><button class="btn ghost" id="ddxlsx" type="button">Xuất Excel</button></div>
+          <ul class="mini" id="ddhistlist" hidden></ul>
+          <p class="live">Bấm vào trạng thái cạnh tên để sửa tay. Hỏi Mimi: "lớp 9A5 hôm nay vắng ai".</p>
+        </section>
+        <button type="button" class="tab" data-p="p-tkb" aria-expanded="false">Thời khóa biểu</button>
+        <section class="pane" id="p-tkb" hidden>
+          <textarea id="tkbtxt" rows="5" placeholder="Thứ 2: 1 Toán 9A5; 2 Toán 9A5; 4 Toán 10A4&#10;Thứ 3: 1 Toán 11A1; 3 Toán 11A2"></textarea>
+          <input type="text" id="belltxt" placeholder="Giờ các tiết: 1=7:00-7:45, 2=7:50-8:35, 3=8:55-9:40">
+          <label class="chk"><input type="checkbox" id="bellon"> Mimi nhắc khi hết tiết</label>
+          <div class="rowb"><button class="btn" id="tkbsave" type="button">Lưu</button>
+            <label class="btn ghost file">Nạp từ file<input type="file" id="tkbfile" accept="*/*"></label></div>
+          <div class="rowb"><button class="btn ghost" id="tkbtpl" type="button">Tải file mẫu</button><button class="btn ghost" id="tkbexp" type="button">Xuất ra file</button></div>
+          <p class="live" id="tkbinfo">Nói "hôm nay dạy gì", "ngày mai dạy gì", "tiết sau là gì", "đang tiết mấy".</p>
+        </section>
+        <button type="button" class="tab" data-p="p-td" aria-expanded="false">Việc cần làm</button>
+        <section class="pane" id="p-td" hidden>
+          <p class="live">Nói với Mimi: "Mimi nhắc việc họp tổ lúc 14 giờ thứ năm", "hôm nay có việc gì", "xong việc họp tổ", "dời họp tổ sang 15 giờ". Mimi nhắc trước 30 phút và trước 5 phút.</p>
+          <div class="tdform">
+            <input type="text" id="tdtitle" placeholder="Tên việc, ví dụ: Họp tổ chuyên môn">
+            <input type="datetime-local" id="tdat">
+            <div class="rowb"><select id="tdoff"><option value="30,5">Nhắc trước 30 phút và 5 phút</option><option value="60,5">Trước 1 tiếng và 5 phút</option><option value="1440,30,5">Trước 1 ngày, 30 phút và 5 phút</option><option value="15,5">Trước 15 phút và 5 phút</option><option value="5">Chỉ trước 5 phút</option></select>
+            <select id="tdrep"><option value="">Không lặp lại</option><option value="d">Mỗi ngày</option><option value="w">Mỗi tuần</option></select></div>
+            <label class="ck"><input type="checkbox" id="tdimp"> Quan trọng (vẫn bật lên trong giờ dạy, không nói to)</label>
+            <div class="rowb"><button class="btn" id="tdadd" type="button">Thêm việc</button><button class="btn ghost" id="tdcancel" type="button" hidden>Hủy sửa</button></div>
+          </div>
+          <p class="live" id="tdinfo"></p>
+          <ul class="mini tdl" id="tdlist"></ul>
+          <label class="ck" id="tdnenrow" hidden><input type="checkbox" id="tdnen"> Mở Mimi khi bật máy để nhắc việc (máy tính Windows)</label>
+          <div id="tdperm" hidden>
+            <b>Cho Mimi tự bật lên khi nhắc việc</b>
+            <ul class="mini" id="tdpermlist"></ul>
+            <p class="live">Máy Oppo, Xiaomi, Vivo: mở "Thông tin ứng dụng" của Mimi, bật "Tự khởi chạy" và chọn pin "Không hạn chế".</p>
+          </div>
+        </section>
+        <button type="button" class="tab" data-p="p-bank" aria-expanded="false">Ngân hàng câu hỏi</button>
         <section class="pane" id="p-bank" hidden>
           <p class="live">Nạp file Word theo mẫu nhập kho: "Bài N.", "Câu k (NB).", "A. … B. … C. … D.", "Đáp án: …". Mimi đố trắc nghiệm, Đúng/Sai và tự luận, rồi chấm điểm.</p>
           <div class="rowb"><label class="btn file">Nạp file Word<input type="file" id="bankfile" accept="*/*"></label>
@@ -444,38 +473,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
             <p class="live" id="qrepinfo">Học sinh nói "Mimi đố Toán 9 chương 6", "ôn câu sai", "em yếu bài nào".</p>
           </div>
         </section>
-        <section class="pane" id="p-st" hidden>
-          <input type="text" id="clsname" placeholder="Tên lớp, VD: 9A5">
-          <textarea id="clsnames" rows="4" placeholder="Dán danh sách, mỗi dòng một học sinh"></textarea>
-          <div class="rowb"><button class="btn" id="clssave" type="button">Lưu lớp</button>
-            <label class="btn ghost file">Nạp từ file<input type="file" id="clsfile" accept="*/*"></label></div>
-          <div class="rowb"><button class="btn ghost" id="clstpl" type="button">Tải file mẫu</button><button class="btn ghost" id="clsexp" type="button">Xuất lớp đang chọn</button></div>
-          <p class="live">Excel: Mimi tự lấy cột họ tên. Nói "gọi tên", "gọi bạn khác", "chia lớp thành 4 nhóm", "chọn lớp 9A5".</p>
-          <ul class="mini" id="clslist"></ul>
-        </section>
-        <section class="pane" id="p-tkb" hidden>
-          <textarea id="tkbtxt" rows="5" placeholder="Thứ 2: 1 Toán 9A5; 2 Toán 9A5; 4 Toán 10A4&#10;Thứ 3: 1 Toán 11A1; 3 Toán 11A2"></textarea>
-          <input type="text" id="belltxt" placeholder="Giờ các tiết: 1=7:00-7:45, 2=7:50-8:35, 3=8:55-9:40">
-          <label class="chk"><input type="checkbox" id="bellon"> Mimi nhắc khi hết tiết</label>
-          <div class="rowb"><button class="btn" id="tkbsave" type="button">Lưu</button>
-            <label class="btn ghost file">Nạp từ file<input type="file" id="tkbfile" accept="*/*"></label></div>
-          <div class="rowb"><button class="btn ghost" id="tkbtpl" type="button">Tải file mẫu</button><button class="btn ghost" id="tkbexp" type="button">Xuất ra file</button></div>
-          <p class="live" id="tkbinfo">Nói "hôm nay dạy gì", "ngày mai dạy gì", "tiết sau là gì", "đang tiết mấy".</p>
-        </section>
-        <section class="pane" id="p-dd" hidden>
-          <label class="f">Lớp <select id="ddcls"></select></label>
-          <p class="live" id="ddinfo"></p>
-          <div class="rowb" id="ddtime"><label class="f">Giờ bắt đầu (dạy bù, ôn tập) <input type="time" id="ddstart"></label><button class="btn ghost" id="ddsetstart" type="button">Đặt giờ</button></div>
-          <div class="rowb"><button class="btn big" id="ddscan" type="button">📷 Bắt đầu quét</button></div>
-          <label class="chk"><input type="checkbox" id="dddoor"> Đặt máy ở cửa lớp (học sinh tự đưa thẻ, chữ to, có chuông)</label>
-          <div id="ddcam" hidden><video id="ddvid" playsinline muted autoplay></video><div id="ddlast" class="ddlast"></div><div class="rowb"><button class="btn ghost" id="ddstop" type="button">Dừng quét</button></div></div>
-          <div class="ddcount"><button type="button" id="ddc-co">Có mặt<b>0</b></button><button type="button" id="ddc-muon">Muộn<b>0</b></button><button type="button" id="ddc-vang">Vắng<b>0</b></button></div>
-          <p class="live" id="ddc-chua"></p>
-          <ul class="mini" id="ddlist"></ul>
-          <div class="rowb"><button class="btn ghost" id="ddprint" type="button">In thẻ QR</button><button class="btn ghost" id="ddhist" type="button">Lịch sử</button><button class="btn ghost" id="ddxlsx" type="button">Xuất Excel</button></div>
-          <ul class="mini" id="ddhistlist" hidden></ul>
-          <p class="live">Bấm vào trạng thái cạnh tên để sửa tay. Hỏi Mimi: "lớp 9A5 hôm nay vắng ai".</p>
-        </section>
+        <button type="button" class="tab" data-p="p-cs" aria-expanded="false">Luyện Casio</button>
         <section class="pane" id="p-cs" hidden>
           <label class="f">Cấp <select id="cscap"><option value="THCS">THCS</option><option value="THPT">THPT</option></select></label>
           <label class="f">Học sinh <select id="csname"></select></label>
@@ -498,29 +496,31 @@ body.big #txt{font-size:1.1rem;min-height:52px}
             <p class="live">Sửa cách bấm phím, xác nhận đã bấm thử trên máy: mở một bài, bấm "Gợi ý bấm phím".</p>
           </details>
         </section>
-        <section class="pane" id="p-bf" hidden>
-          <p class="live">Những bạn đã giới thiệu tên với Mimi. Mimi nhớ lớp, sở thích và huy hiệu của từng bạn (chỉ lưu trong máy này).</p>
-          <ul class="mini tdl" id="bflist"></ul>
-        </section>
-        <section class="pane" id="p-td" hidden>
-          <p class="live">Nói với Mimi: "Mimi nhắc việc họp tổ lúc 14 giờ thứ năm", "hôm nay có việc gì", "xong việc họp tổ", "dời họp tổ sang 15 giờ". Mimi nhắc trước 30 phút và trước 5 phút.</p>
-          <div class="tdform">
-            <input type="text" id="tdtitle" placeholder="Tên việc, ví dụ: Họp tổ chuyên môn">
-            <input type="datetime-local" id="tdat">
-            <div class="rowb"><select id="tdoff"><option value="30,5">Nhắc trước 30 phút và 5 phút</option><option value="60,5">Trước 1 tiếng và 5 phút</option><option value="1440,30,5">Trước 1 ngày, 30 phút và 5 phút</option><option value="15,5">Trước 15 phút và 5 phút</option><option value="5">Chỉ trước 5 phút</option></select>
-            <select id="tdrep"><option value="">Không lặp lại</option><option value="d">Mỗi ngày</option><option value="w">Mỗi tuần</option></select></div>
-            <label class="ck"><input type="checkbox" id="tdimp"> Quan trọng (vẫn bật lên trong giờ dạy, không nói to)</label>
-            <div class="rowb"><button class="btn" id="tdadd" type="button">Thêm việc</button><button class="btn ghost" id="tdcancel" type="button" hidden>Hủy sửa</button></div>
+        <button type="button" class="tab" data-p="p-kb" aria-expanded="false">Dạy Mimi</button>
+        <section class="pane" id="p-kb" hidden>
+          <div class="pkbox" id="pkbox">
+            <b>Gói kiến thức của thầy</b>
+            <p class="live" id="pkinfo">Chưa nạp gói nào.</p>
+            <div class="rowb"><button class="btn" id="pkcheck" type="button">Kiểm tra cập nhật</button><label class="btn ghost file">Nạp gói từ file<input type="file" id="pkfile" accept="*/*"></label></div>
+            <div id="pkprev" hidden><p class="live" id="pkdiff"></p><ul class="mini tdl" id="pkconf"></ul><details><summary>Xem chi tiết</summary><ul class="mini" id="pkdet"></ul></details><div class="rowb"><button class="btn" id="pkapply" type="button">Cập nhật</button><button class="btn ghost" id="pkcancel" type="button">Để sau</button></div></div>
+            <div class="rowb"><button class="btn ghost" id="pkexp" type="button">Xuất gói kiến thức</button><button class="btn ghost" id="pkdel" type="button">Gỡ gói</button></div>
+            <div id="pkexpbox" hidden><p class="live">Bỏ chọn những câu không muốn đưa lên kho công khai. Câu có số điện thoại hoặc tên học sinh đã được bỏ chọn sẵn.</p><ul class="mini" id="pkexplist"></ul><div class="rowb"><button class="btn" id="pkexpok" type="button">Lưu file gói</button></div></div>
           </div>
-          <p class="live" id="tdinfo"></p>
-          <ul class="mini tdl" id="tdlist"></ul>
-          <label class="ck" id="tdnenrow" hidden><input type="checkbox" id="tdnen"> Mở Mimi khi bật máy để nhắc việc (máy tính Windows)</label>
-          <div id="tdperm" hidden>
-            <b>Cho Mimi tự bật lên khi nhắc việc</b>
-            <ul class="mini" id="tdpermlist"></ul>
-            <p class="live">Máy Oppo, Xiaomi, Vivo: mở "Thông tin ứng dụng" của Mimi, bật "Tự khởi chạy" và chọn pin "Không hạn chế".</p>
-          </div>
+          <p class="live">Dạy Mimi câu trả lời riêng của lớp, trường. Có thể nói: "Dạy Mimi, câu hỏi … trả lời …".</p>
+          <input type="text" id="kbq" placeholder="Câu hỏi, VD: Ai là hiệu trưởng?">
+          <input type="text" id="kba" placeholder="Câu trả lời">
+          <div class="rowb"><button class="btn" id="kbadd" type="button">Thêm</button>
+            <label class="btn ghost file">Nạp từ file<input type="file" id="kbfile" accept="*/*"></label></div>
+          <div class="rowb"><button class="btn ghost" id="kbtpl" type="button">Tải file mẫu</button><button class="btn ghost" id="kbexp" type="button">Xuất ra file</button></div>
+          <p class="live">File: mỗi dòng "câu hỏi | trả lời", hoặc Excel 2 cột Câu hỏi – Trả lời, hoặc Word theo cặp "Hỏi: …" / "Đáp: …".</p>
+          <ul class="mini" id="kblist"></ul>
+          <p class="live">Nhiều cách hỏi cho một câu: ngăn bằng dấu ";", VD: Hiệu trưởng là ai; ai làm hiệu trưởng.</p>
+          <b>Chờ duyệt (học sinh sửa Mimi)</b>
+          <div class="rowb" id="chopin"><input type="password" inputmode="numeric" maxlength="4" id="chop" placeholder="PIN của thầy"><button class="btn ghost" id="choopen" type="button">Mở khóa</button></div>
+          <p class="live" id="choinfo"></p>
+          <ul class="mini" id="cholist"></ul>
         </section>
+        <button type="button" class="tab" data-p="p-sl" aria-expanded="false">Mimi tự học</button>
         <section class="pane" id="p-sl" hidden>
           <p class="live">Mimi tự ghi lại câu chưa biết, cách hỏi mới, câu tra được trên mạng và câu tách từ tài liệu. Thầy duyệt thì Mimi mới dùng.</p>
           <div id="slpin"><div class="rowb"><input type="password" inputmode="numeric" maxlength="4" id="slp" placeholder="PIN của thầy"><button class="btn" id="slopen" type="button">Mở khóa</button></div></div>
@@ -542,6 +542,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
             <div class="rowb"><button class="btn ghost" id="slterm" type="button">Bắt đầu học kì mới</button><button class="btn ghost" id="sllock" type="button">Khóa lại</button></div>
           </div>
         </section>
+        <button type="button" class="tab" data-p="p-um" aria-expanded="false">Menu của thầy</button>
         <section class="pane" id="p-um" hidden>
           <p class="live">Tạo nhóm menu riêng: mỗi nhóm có lời giới thiệu và tối đa 8 nút gợi ý (câu Mimi hiểu được, ví dụ "KTCK1", "Đố bài 3", câu thầy đã dạy). Nhóm hiện trong "Menu kiến thức".</p>
           <div id="umpinnew" hidden><div class="rowb"><input type="password" inputmode="numeric" maxlength="4" id="umpa" placeholder="Tạo PIN 4 số"><input type="password" inputmode="numeric" maxlength="4" id="umpb" placeholder="Nhập lại PIN"><button class="btn" id="umpset" type="button">Tạo PIN</button></div></div>
@@ -558,6 +559,12 @@ body.big #txt{font-size:1.1rem;min-height:52px}
           <p class="live" id="uminfo"></p>
           <ul class="mini" id="umlist"></ul>
         </section>
+        <button type="button" class="tab" data-p="p-bf" aria-expanded="false">Bạn của Mimi</button>
+        <section class="pane" id="p-bf" hidden>
+          <p class="live">Những bạn đã giới thiệu tên với Mimi. Mimi nhớ lớp, sở thích và huy hiệu của từng bạn (chỉ lưu trong máy này).</p>
+          <ul class="mini tdl" id="bflist"></ul>
+        </section>
+        <button type="button" class="tab" data-p="p-bk" aria-expanded="false">Sao lưu</button>
         <section class="pane" id="p-bk" hidden>
           <p class="live">Lưu toàn bộ câu đã dạy, ngân hàng câu hỏi, danh sách lớp và thời khóa biểu ra một file, để chép sang máy khác.</p>
           <div class="rowb"><button class="btn" id="bkout" type="button">Sao lưu ra file</button><button class="btn ghost" id="gtsend" type="button">Chuyển sang máy khác</button><label class="btn ghost file">Nhận dữ liệu<input type="file" id="gtrecv" accept="*/*"></label>
@@ -565,45 +572,18 @@ body.big #txt{font-size:1.1rem;min-height:52px}
           <p class="live" id="bkinfo"></p>
           <p class="live" id="outinfo"></p>
         </section>
-      </div>
+        </div></div>
     </details>
     <details class="opt" id="optbox">
       <summary>Tùy chọn</summary>
-      <div class="inner">
-        <b>Cách nói địa phương, viết tắt</b>
-        <textarea id="dialtxt" rows="3" placeholder="Mỗi dòng một cặp, VD: bik = biết"></textarea>
-        <div class="rowb"><button class="btn ghost" id="dialsave" type="button">Lưu cách nói</button></div>
-        <p class="live" id="dialinfo">Mimi đã hiểu sẵn khoảng 60 cách viết như: ko, hông, dc, bít, mún, nhiu, j, z, pt, hs, gv…</p>
-        <b>Giờ học và nhắc lịch dạy</b>
-        <table class="cstbl" id="belltbl"></table>
-        <label class="chk"><input type="checkbox" id="remon"> Nhắc trước giờ vào tiết có dạy</label>
-        <label class="f">Nhắc trước <input type="number" id="remmin" min="1" max="60" value="10"> phút</label>
-        <label class="f">Quét thẻ sau giờ vào tiết <input type="number" id="latemin" min="0" max="45" value="5"> phút thì tính muộn</label>
-        <textarea id="holi" rows="3" placeholder="Ngày nghỉ (Mimi không nhắc), mỗi dòng một ngày, VD: 01/01/2027"></textarea>
-        <div class="rowb"><button class="btn" id="setsave" type="button">Lưu giờ học</button></div>
-        <p class="live" id="setinfo"></p>
-        <p class="live" id="exacthint" hidden>Điện thoại chưa cho Mimi đặt báo thức chính xác, lời nhắc có thể đến trễ vài phút. <button class="btn ghost" id="exactbtn" type="button">Mở cài đặt</button></p>
-
-        <label class="f">Tôi nói bằng <select id="lang"></select><span id="detected"></span></label>
-        <label class="f">Nơi xem thời tiết <input type="text" id="city" placeholder="Cù Lao Dung" style="flex:1;min-width:0"></label>
-        <label class="chk"><input type="checkbox" id="saver"> Chế độ máy yếu</label>
-        <label class="chk"><input type="checkbox" id="gtbig"> Chữ to, nút micro to (dễ nhìn)</label>
-        <label class="chk"><input type="checkbox" id="gtit"> Mimi trò chuyện ít (chỉ trả lời, không hỏi thêm, không chen chuyện vui)</label>
-        <div class="rowb"><button class="btn ghost" id="gtmode" type="button">Chuyển sang chế độ học sinh</button></div>
-        <p class="live" id="gtmodeinfo"></p>
-        <button class="btn ghost" id="testv" type="button">Nghe thử giọng</button>
-        <label class="chk"><input type="checkbox" id="forcerobot"> Luôn dùng tiếng robot (bíp)</label>
-        <p class="live" id="vinfo"></p>
-        <p class="live">Muốn nghe giọng thật: tăng âm lượng phương tiện. Vào Cài đặt, mục Chuyển văn bản thành giọng nói, chọn "Dịch vụ giọng nói của Google" (cài từ Google Play nếu chưa có), rồi tải dữ liệu giọng tiếng Việt. Sau đó mở lại trang.</p>
-        <p class="live" id="diag" style="display:block;color:var(--err)"></p>
-        <label class="chk"><input type="checkbox" id="proactive" checked> Mimi chủ động chào và bắt chuyện</label>
-        <label class="chk"><input type="checkbox" id="handsfree"> Tự nghe liên tục (không cần bấm micro)</label>
-      <label class="chk">Tốc độ đọc <input type="range" id="ttsrate" min="0.7" max="1.3" step="0.1" style="flex:1"> <span id="ttsratev">1,0</span></label>
-      <label class="chk"><input type="checkbox" id="slowf"> Đọc chậm phần công thức</label>
-      <div id="lockrow" hidden><label class="chk"><input type="checkbox" id="lockmode"> Mimi hoạt động trên màn hình khóa (thông báo "Chạm để gọi Mimi")</label><button class="btn ghost" id="lockperm" type="button">Mở cài đặt quyền màn hình khóa</button></div>
-        <label class="chk"><input type="checkbox" id="wakeword"> Chỉ trả lời khi gọi "Mimi" (VD: "Mimi ơi, mấy giờ rồi?")</label>
-        <label class="chk" id="autosendw" hidden><input type="checkbox" id="autosend"> Tự gửi khi ngừng nói hoặc nhập 2 giây (dùng micro bàn phím)</label>
-      </div>
+      <div class="inner"><div class="mtree">
+        <details class="msub" id="og-voice"><summary>Giọng nói và micro</summary><div class="mbody"><label class="f">Tôi nói bằng <select id="lang"></select><span id="detected"></span></label><button class="btn ghost" id="testv" type="button">Nghe thử giọng</button><label class="chk">Tốc độ đọc <input type="range" id="ttsrate" min="0.7" max="1.3" step="0.1" style="flex:1"> <span id="ttsratev">1,0</span></label><label class="chk"><input type="checkbox" id="slowf"> Đọc chậm phần công thức</label><label class="chk"><input type="checkbox" id="handsfree"> Tự nghe liên tục (không cần bấm micro)</label><label class="chk"><input type="checkbox" id="wakeword"> Chỉ trả lời khi gọi "Mimi" (VD: "Mimi ơi, mấy giờ rồi?")</label><label class="chk" id="autosendw" hidden><input type="checkbox" id="autosend"> Tự gửi khi ngừng nói hoặc nhập 2 giây (dùng micro bàn phím)</label><label class="chk"><input type="checkbox" id="forcerobot"> Luôn dùng tiếng robot (bíp)</label><p class="live" id="vinfo"></p><p class="live">Muốn nghe giọng thật: tăng âm lượng phương tiện. Vào Cài đặt, mục Chuyển văn bản thành giọng nói, chọn "Dịch vụ giọng nói của Google" (cài từ Google Play nếu chưa có), rồi tải dữ liệu giọng tiếng Việt. Sau đó mở lại trang.</p><p class="live" id="diag" style="display:block;color:var(--err)"></p></div></details>
+        <details class="msub" id="og-talk"><summary>Cách trò chuyện</summary><div class="mbody"><label class="chk"><input type="checkbox" id="proactive" checked> Mimi chủ động chào và bắt chuyện</label><label class="chk"><input type="checkbox" id="gtit"> Mimi trò chuyện ít (chỉ trả lời, không hỏi thêm, không chen chuyện vui)</label><b>Cách nói địa phương, viết tắt</b>
+        <textarea id="dialtxt" rows="3" placeholder="Mỗi dòng một cặp, VD: bik = biết"></textarea><div class="rowb"><button class="btn ghost" id="dialsave" type="button">Lưu cách nói</button></div><p class="live" id="dialinfo">Mimi đã hiểu sẵn khoảng 60 cách viết như: ko, hông, dc, bít, mún, nhiu, j, z, pt, hs, gv…</p></div></details>
+        <details class="msub" id="og-time"><summary>Giờ học và nhắc lịch dạy</summary><div class="mbody"><table class="cstbl" id="belltbl"></table><label class="chk"><input type="checkbox" id="remon"> Nhắc trước giờ vào tiết có dạy</label><label class="f">Nhắc trước <input type="number" id="remmin" min="1" max="60" value="10"> phút</label><label class="f">Quét thẻ sau giờ vào tiết <input type="number" id="latemin" min="0" max="45" value="5"> phút thì tính muộn</label><textarea id="holi" rows="3" placeholder="Ngày nghỉ (Mimi không nhắc), mỗi dòng một ngày, VD: 01/01/2027"></textarea><div class="rowb"><button class="btn" id="setsave" type="button">Lưu giờ học</button></div><p class="live" id="setinfo"></p><p class="live" id="exacthint" hidden>Điện thoại chưa cho Mimi đặt báo thức chính xác, lời nhắc có thể đến trễ vài phút. <button class="btn ghost" id="exactbtn" type="button">Mở cài đặt</button></p></div></details>
+        <details class="msub" id="og-view"><summary>Hiển thị và máy</summary><div class="mbody"><label class="chk"><input type="checkbox" id="gtbig"> Chữ to, nút micro to (dễ nhìn)</label><label class="chk"><input type="checkbox" id="saver"> Chế độ máy yếu</label><label class="f">Nơi xem thời tiết <input type="text" id="city" placeholder="Cù Lao Dung" style="flex:1;min-width:0"></label><div id="lockrow" hidden><label class="chk"><input type="checkbox" id="lockmode"> Mimi hoạt động trên màn hình khóa (thông báo "Chạm để gọi Mimi")</label><button class="btn ghost" id="lockperm" type="button">Mở cài đặt quyền màn hình khóa</button></div></div></details>
+        <details class="msub" id="og-mode"><summary>Chế độ học sinh</summary><div class="mbody"><div class="rowb"><button class="btn ghost" id="gtmode" type="button">Chuyển sang chế độ học sinh</button></div><p class="live" id="gtmodeinfo"></p></div></details>
+      </div></div>
     </details>
   </div>
 </main>
@@ -16895,7 +16875,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     var C = window.MimiClass; if(!C) return;
     var $$ = function(s){ return document.querySelector(s); };
     document.querySelectorAll('#mycls .tab').forEach(function(t){ t.addEventListener('click', function(){
-      document.querySelectorAll('#mycls .tab').forEach(function(x){ x.classList.toggle('on', x === t); });
+      document.querySelectorAll('#mycls .tab').forEach(function(x){ x.classList.toggle('on', x === t); x.setAttribute('aria-expanded', x === t ? 'true' : 'false'); });
       document.querySelectorAll('#mycls .pane').forEach(function(p){ p.hidden = p.id !== t.dataset.p; }); }); });
     function li(text, onDel){ var l = document.createElement('li'), s = document.createElement('span'); s.textContent = text; l.append(s);
       if(onDel){ var b = document.createElement('button'); b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'Xóa'); b.onclick = onDel; l.append(b); } return l; }
@@ -17235,8 +17215,8 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     setFill(); syncRem();
 
     /* ---------- Mở bằng giọng nói, cập nhật khi đổi tab ---------- */
-    function openPane(id){ var d = $$('#mycls'); d.open = true; var t = document.querySelector('#mycls .tab[data-p="' + id + '"]'); if(t) t.click(); d.scrollIntoView({behavior:'smooth', block:'start'}); }
-    window.__mimiUI = function(k){ if(k === 'dd') openPane('p-dd'); else if(k === 'cs') openPane('p-cs'); else if(k === 'set'){ var o = $$('#optbox'); if(o){ o.open = true; o.scrollIntoView({behavior:'smooth'}); } } };
+    function openPane(id){ var d = $$('#mycls'); d.open = true; var t = document.querySelector('#mycls .tab[data-p="' + id + '"]'); if(t) t.click(); (t || d).scrollIntoView({behavior:'smooth', block:'start'}); }
+    window.__mimiUI = function(k){ if(k === 'dd') openPane('p-dd'); else if(k === 'cs') openPane('p-cs'); else if(k === 'set'){ var o = $$('#optbox'); if(o){ o.open = true; $$('#og-time').open = true; o = $$('#og-time'); o.scrollIntoView({behavior:'smooth'}); } } };
     document.querySelectorAll('#mycls .tab').forEach(function(t){ t.addEventListener('click', function(){ if(t.dataset.p === 'p-dd'){ ddFill(); ddDraw(); } if(t.dataset.p === 'p-cs') csFill(); }); });
     ddFill(); csFill();
 
@@ -17502,8 +17482,15 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#omrtpl').onchange = omTpl;
     $$('#omrten').onchange = function(){ var t = !OM.edit && C.bvTestGet($$('#omrcls').value, $$('#omrten').value.trim()); if(t){ if(confirm('Lớp ' + t.cls + ' đã có bài "' + t.ten + '". Mở bài đó?')) omGo(t); else $$('#omrten').value = ''; } };
     $$('#omrcls').onchange = omTens;
-    function omOpen(){ if(OM.open) return; OM.open = true; omClasses($$('#omrcls')); omTpl(); omPage('home'); }
-    $$('#omrout').addEventListener('toggle', function(){ if(this.open) omOpen(); else OM.open = false; });
+    function omOpen(){ if(OM.open){ if(OM.page === 'home') omHome(); return; } OM.open = true; omClasses($$('#omrcls')); omTpl(); omPage('home'); }
+    $$('#omrout').addEventListener('toggle', function(){ if(this.open) omOpen(); });
+    /* ---------- 2.28: menu lớn mở một mục một lúc; chạm lại mục con thì thu gọn ---------- */
+    (function(){ var big = [].slice.call(document.querySelectorAll('.dock>details.opt')), sub = [].slice.call(document.querySelectorAll('#optbox .msub'));
+      function one(l){ l.forEach(function(d){ d.addEventListener('toggle', function(){ if(d.open) l.forEach(function(x){ if(x !== d) x.open = false; }); }); }); } one(big); one(sub);
+      function top(e){ setTimeout(function(){ try { e.scrollIntoView({block:'start'}); } catch(x){} }, 60); }
+      big.concat(sub).forEach(function(d){ d.querySelector('summary').addEventListener('click', function(ev){ if(ev.isTrusted && !d.open) top(d); }); });
+      [].forEach.call(document.querySelectorAll('#mycls .tab'), function(t){ var was = false; t.addEventListener('pointerdown', function(){ was = t.classList.contains('on'); }); t.addEventListener('click', function(ev){ if(!ev.isTrusted) return; if(was && t.classList.contains('on')){ t.classList.remove('on'); t.setAttribute('aria-expanded', 'false'); document.getElementById(t.dataset.p).hidden = true; } else top(t); was = false; }); });
+    })();
     onFile('#omrda', function(t, f){ var r = C.daParse(t, f && f.name); if(!r.ok){ alert(r.err); return; }
       OM.key = r.made; if(r.cls){ omClasses($$('#omrcls')); var o = [].slice.call($$('#omrcls').options).some(function(x){ return x.value === r.cls; }); if(o) $$('#omrcls').value = r.cls; } if(r.ten && !$$('#omrten').value) $$('#omrten').value = r.ten;
       $$('#omrntn').value = r.nTN; $$('#omrnds').value = r.nDS; if(r.p1per != null){ $$('#omrp1per').value = r.p1per; $$('#omrp1tot').value = ''; } if(r.p2lv){ [1, 2, 3, 4].forEach(function(i){ $$('#omrlv' + i).value = r.p2lv[i - 1]; }); $$('#omrp2tot').value = ''; }
@@ -17758,7 +17745,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     function omDone(t){ return C.bvAll().filter(function(x){ return x.test === t.id; }).length; }
     function omHome(){
       var box = $$('#omrtests'), l = omTests(), cs = C.classes() || {}; box.innerHTML = '';
-      if(!l.length) box.append(el('p', 'live', Object.keys(cs).length ? 'Chưa có bài kiểm tra nào. Thầy bấm "Tạo bài mới".' : 'Bắt đầu: bấm "Danh sách lớp" để nhập lớp, rồi bấm "Tạo bài mới".'));
+      if(!l.length) box.append(el('p', 'live', Object.keys(cs).length ? 'Chưa có bài kiểm tra nào. Thầy bấm "Tạo bài kiểm tra".' : 'Chưa có lớp và bài kiểm tra. Thầy bấm "Tạo bài kiểm tra", Mimi sẽ hỏi danh sách lớp trước.'));
       var by = {}, ord = []; l.forEach(function(t){ if(!by[t.cls]){ by[t.cls] = []; ord.push(t.cls); } by[t.cls].push(t); });
       ord.forEach(function(k){ box.append(el('div', 'omgrp', 'Lớp ' + k)); by[k].forEach(function(t){
         var b = el('button', 'omtest'), n = omDone(t), all = (cs[k] || []).length; b.type = 'button'; b.append(el('b', '', t.ten)); var m = Object.keys(t.key || {});
