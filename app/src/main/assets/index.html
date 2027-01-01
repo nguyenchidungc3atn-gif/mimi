@@ -233,6 +233,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
 .inner input::placeholder,.inner textarea::placeholder{color:#7A6420;opacity:1}
 .inner input:focus,.inner select:focus,.inner textarea:focus{outline:3px solid #0B7A75;outline-offset:1px;background-color:#fff}
 .inner .rowb label{min-width:0;max-width:100%}.inner .rowb label input[type=text],.inner .rowb label input[type=number]{width:100%;box-sizing:border-box}
+.tlw{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff;margin:6px 0}.tlw canvas{display:block;width:100%;height:auto}.tlw.big{max-height:80vh}.tlw.big canvas{width:260%;max-width:none}#omrp3ans{width:100%;box-sizing:border-box;border-radius:10px;font:inherit;padding:8px}
 .omh{display:flex;align-items:center;gap:8px;margin:4px 0 8px}.omh b{flex:1;font-size:1.15em;min-width:0;overflow-wrap:anywhere}.omh .btn{min-height:40px;padding:4px 12px}
 .omgrp{font-weight:700;color:var(--a);margin:12px 0 4px}.omtest{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--a);border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer}.omtest b{font-size:1.1em}.omtest span{grid-column:1;color:var(--muted);font-size:.9em}.omtest em{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-weight:700;color:var(--amber);white-space:nowrap}.omtest em.du{color:var(--a)}
 .omsec{font-weight:700;margin:16px 0 4px;padding-top:10px;border-top:1px solid var(--line)}.omone{display:flex;flex-direction:column;gap:4px;font-size:.9em}.omone[hidden]{display:none}.omone select{min-height:42px;border-radius:10px;font:inherit}
@@ -244,7 +245,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.24</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.25</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -296,7 +297,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
               </div>
               </div>
               <div id="omrp-setup" hidden><div class="omh"><button class="btn ghost" id="omrbk1" type="button">‹ Quay lại</button><b id="omrsettitle">Tạo bài mới</b></div>
-                <div class="omsec">1. Lớp, tên bài, số câu</div><div class="omrg"><label>Lớp <select id="omrcls"></select></label><label>Mẫu phiếu <select id="omrtpl"><option value="15p">Phiếu 15 phút (12 TN + 4 Đ/S)</option><option value="2m">Phiếu 2 mặt (20 TN + 4 Đ/S + tự luận)</option></select></label>
+                <div class="omsec">1. Lớp, tên bài, số câu</div><div class="omrg"><label>Lớp <select id="omrcls"></select></label><label>Mẫu phiếu <select id="omrtpl"><option value="15p">Phiếu 15 phút (12 TN + 4 Đ/S)</option><option value="2m">Phiếu chung TN + tự luận (2 mặt)</option></select></label>
                 <label>Tên bài <input type="text" id="omrten" placeholder="VD: Lần 4" list="omrtens"></label><datalist id="omrtens"></datalist><label>Số câu TN <input type="number" id="omrntn" min="1" max="20" value="12"></label><label>Số câu Đ/S <input type="number" id="omrnds" min="0" max="4" value="4"></label></div><p class="live" id="omrcinfo"></p><div class="rowb"><button class="btn ghost" id="omrcadd" type="button">Thêm lớp</button><button class="btn ghost" id="omrcedit" type="button">Sửa danh sách lớp</button></div>
                 <div class="omsec">2. Đáp án</div><label id="omrkfroml" class="omone">Lấy đáp án và thang điểm từ bài đã có <select id="omrkfrom"></select></label><div class="rowb"><button class="btn ghost" id="omrkman" type="button">Nhập đáp án bằng tay</button><label class="btn ghost file">Nạp file đáp án (Word)<input type="file" id="omrda" accept="*/*"></label><label class="btn ghost file">Quét phiếu đáp án mẫu<input type="file" id="omrkeyimg" accept="image/*"></label></div>
               <p class="live" id="omrkeyinfo">Chưa có đáp án.</p>
@@ -311,12 +312,19 @@ body.big #txt{font-size:1.1rem;min-height:52px}
                 <div class="omsec">3. Thang điểm</div><div class="omrg"><label>Điểm 1 câu TN <input type="number" id="omrp1per" step="0.05" min="0" placeholder="0,25"></label><label>hoặc tổng Phần I <input type="number" id="omrp1tot" step="0.05" min="0"></label>
                 <label class="w1">Đ/S đúng 1–2–3–4 ý <span class="omrlv"><input type="number" id="omrlv1" step="0.05" placeholder="0,25"><input type="number" id="omrlv2" step="0.05" placeholder="0,5"><input type="number" id="omrlv3" step="0.05" placeholder="0,75"><input type="number" id="omrlv4" step="0.05" placeholder="1"></span></label><label>hoặc tổng Phần II <input type="number" id="omrp2tot" step="0.05" min="0"></label>
                 <label id="omrp3row">Điểm tối đa Phần III <input type="number" id="omrp3max" step="0.25" min="0" value="0"></label>
-                <label>Làm tròn tổng <select id="omrround"><option value="none">Không làm tròn</option><option value="0.1">Đến 0,1</option><option value="0.25">Đến 0,25</option></select></label></div><div class="rowb"><button class="btn" id="omrsave" type="button">Lưu bài kiểm tra</button></div><div class="rowb"><button class="btn ghost" id="omrdelt" type="button">Xóa bài này</button></div></div>
+                <label>Làm tròn tổng <select id="omrround"><option value="none">Không làm tròn</option><option value="0.1">Đến 0,1</option><option value="0.25">Đến 0,25</option></select></label></div><div id="omrp3box" hidden><div class="omsec">4. Đáp án tự luận (chỉ cần khi cho AI chấm)</div><label class="omone">Đáp án và biểu điểm từng câu <textarea id="omrp3ans" rows="5" placeholder="Câu 1 (1 điểm): …&#10;Câu 2 (2 điểm): …"></textarea></label>
+                  <div class="rowb"><label class="btn ghost file">Ảnh đáp án tự luận<input type="file" id="omrp3img" accept="image/*"></label><button class="btn ghost" id="omrp3imgx" type="button" hidden>Bỏ ảnh</button></div><p class="live" id="omrp3info"></p></div>
+                <div class="rowb"><button class="btn" id="omrsave" type="button">Lưu bài kiểm tra</button></div><div class="rowb"><button class="btn ghost" id="omrdelt" type="button">Xóa bài này</button></div></div>
               <div id="omrp-scan" hidden><div class="omh"><button class="btn ghost" id="omrbk3" type="button">‹ Các bài</button><b id="omrtitle"></b><button class="btn ghost" id="omredit" type="button">Sửa bài</button></div>
               <div id="omrscan"><p class="omcount" id="omrcount"></p><p class="live" id="omrtestinfo"></p>
                 <button class="btn ombig" id="omrcam" type="button">📷 Chụp phiếu</button>
                 <div class="rowb"><button class="btn ghost" id="omrnatb" type="button">Máy ảnh điện thoại</button><label class="btn ghost file">Chọn ảnh phiếu<input type="file" id="omrshot" accept="image/*"></label><input type="file" id="omrnat" accept="image/*" capture="environment" hidden></div>
                 <div id="omrres" hidden><canvas id="omrcv"></canvas><p class="omleg"><i style="background:#2f6fed"></i>SBD, mã đề <i style="background:#18a058"></i>đúng <i style="background:#d33"></i>sai <i style="background:#f0b400"></i>chưa rõ</p><p class="live" id="omrinfo"></p><div id="omrfix"></div>
+                  <div class="pkbox" id="omrtl" hidden><b>Phần III – Tự luận</b><p class="live" id="omrtlinfo"></p><div class="tlw" id="omrtlw"><canvas id="omrtlcv"></canvas></div><p class="omleg">Chạm vào ảnh để phóng to hoặc thu nhỏ.</p><div id="omrtlback"></div>
+                    <div class="rowb"><button class="btn ghost" id="omrtlb" type="button">📷 Chụp mặt sau</button><label class="btn ghost file">Chọn ảnh mặt sau<input type="file" id="omrtlbg" accept="image/*"></label><input type="file" id="omrtlbf" accept="image/*" capture="environment" hidden></div>
+                    <div class="rowb"><button class="btn" id="omrtlgo" type="button">Chấm bằng AI</button><button class="btn ghost" id="omrtlset" type="button" hidden>Cài khóa AI</button></div>
+                    <div class="rowb" id="omrtlpin" hidden><input type="password" inputmode="numeric" maxlength="4" id="omrtlp" placeholder="PIN của thầy"><button class="btn" id="omrtlpk" type="button">Chấm</button></div>
+                    <div class="qtw" id="omrtlres"></div></div>
                   <div class="rowb"><label>Số báo danh <input type="text" inputmode="numeric" maxlength="6" id="omrsbd" autocomplete="off"></label><label>Ghi chú <input type="text" id="omrnote" maxlength="80" placeholder="VD: nộp muộn" autocomplete="off"></label><label id="omrp3in">Điểm Phần III <input type="number" id="omrp3" step="0.25" min="0"></label><button class="btn" id="omrrec" type="button">Ghi điểm</button><label class="chk"><input type="checkbox" id="omrcont" checked> Ghi xong chụp phiếu tiếp theo</label><button class="btn ghost" id="omrsaveimg" type="button">Lưu ảnh</button></div></div>
                 <div class="qtw" id="omrlist"></div>
                 <div class="rowb"><button class="btn ghost" id="omrx" type="button">Xuất Excel bài này</button></div>
@@ -4545,7 +4553,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     opt = opt || {}; if(!sc || !sc.ok) return {ok:false, err:'Chưa có điểm.'};
     var l = bvAll(), i = l.findIndex(function(x){ return x.test === test.id && x.stt === sc.stt && x.hs === sc.hs; });
     if(i >= 0 && !opt.replace) return {ok:false, dup:true, old:l[i]};
-    var rec = {test:test.id, cls:test.cls, ten:test.ten, stt:sc.stt, sbd:sc.sbd, hs:sc.hs || ('SBD ' + sc.sbd), made:sc.made, p1:sc.p1, p2:sc.p2, p3:sc.p3, tot:sc.tot, note:sc.note || '', d1:sc.d1, d2:sc.d2, t:Date.now()};
+    var rec = {test:test.id, cls:test.cls, ten:test.ten, stt:sc.stt, sbd:sc.sbd, hs:sc.hs || ('SBD ' + sc.sbd), made:sc.made, p1:sc.p1, p2:sc.p2, p3:sc.p3, tot:sc.tot, note:sc.note || '', d1:sc.d1, d2:sc.d2, t:Date.now()}; if(sc.ai) rec.ai = sc.ai;
     if(i >= 0) l[i] = rec; else l.push(rec); saveJ('mimi_bv', l);
     var pre = 'omr:' + test.id + ':'; saveJ('mimi_qlog', qlogAll().filter(function(x){ return !(x.hs === rec.hs && String(x.id).indexOf(pre) === 0); }));
     (sc.d1 || []).forEach(function(d){ qlogAdd({id:pre + sc.made + ':' + d.q, cls:test.cls, hs:rec.hs, lop:'', bai:test.ten, q:'Mã ' + sc.made + ' câu ' + d.q, ok:d.ok, d:dKey(), t:Date.now()}); });
@@ -4633,7 +4641,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     var n = 0; bvAll().filter(function(r){ return r.test === test.id && r.d1 && r.d1.length; }).forEach(function(r){
       if(!test.key[r.made]) return; var rd = {ok:true, sbd:r.sbd, stt:r.stt, made:r.made, flags:[], p1:r.d1.map(function(d){ return {a:d.a, st:'ok'}; }), p2:(r.d2 || []).map(function(d){ return (d.a || [null, null, null, null]).map(function(v){ return {v:v, st:'ok'}; }); })}, s = omrScore(test, rd);
       if(!(r.d2 && r.d2[0] && r.d2[0].a)){ s.p2 = r.p2; s.d2 = r.d2; }
-      s.hs = r.hs; s.stt = r.stt; s.sbd = r.sbd; s.p3 = r.p3; s.note = r.note; s.tot = bvRound(s.p1 + s.p2 + (r.p3 || 0), test.round); if(s.tot !== r.tot) n++; bvRecord(test, s, {replace:true}); });
+      s.hs = r.hs; s.stt = r.stt; s.sbd = r.sbd; s.p3 = r.p3; s.note = r.note; if(r.ai) s.ai = r.ai; s.tot = bvRound(s.p1 + s.p2 + (r.p3 || 0), test.round); if(s.tot !== r.tot) n++; bvRecord(test, s, {replace:true}); });
     return n;
   }
   function bvDelete(id){ var a = bvTests(); delete a[id]; saveJ('mimi_bvtest', a); saveJ('mimi_bv', bvAll().filter(function(x){ return x.test !== id; })); saveJ('mimi_qlog', qlogAll().filter(function(x){ return String(x.id).indexOf('omr:' + id + ':') !== 0; })); }
@@ -4710,7 +4718,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
   function tduTimeout(){ if(!TDU || !TDU.active) return null; var r = tduPick('?'); if(r && r.parts) r.parts[0].text = 'Hết giờ! ' + r.parts[0].text; return r; }
   function tduState(){ return TDU; }
   /* ---- Chấm bài viết tay bằng AI (khóa của thầy, chỉ dùng cho việc này) ---- */
-  var AI_DEF = {claude:'claude-sonnet-5-5', gemini:'gemini-2.5-flash'};
+  var AI_DEF = {claude:'claude-sonnet-5-6', gemini:'gemini-3.6-flash'};
   function aiGet(){ var o = loadJ('mimi_ai', null); return o && typeof o === 'object' ? o : {}; }
   function aiSet(o){ var c = aiGet(); Object.keys(o || {}).forEach(function(k){ c[k] = o[k]; }); saveJ('mimi_ai', c); return true; }
   function aiMask(p){ var k = aiGet()[p]; return k ? '…' + String(k).slice(-4) : ''; }
@@ -4725,7 +4733,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     if(prov === 'gemini') return {url:'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', headers:{'content-type':'application/json', 'x-goog-api-key':key},
       body:JSON.stringify({contents:[{parts:imgs.map(function(m){ return {inline_data:{mime_type:m.mime || 'image/jpeg', data:m.b64}}; }).concat([{text:text}])}], generationConfig:{temperature:0, responseMimeType:'application/json'}})};
     return {url:'https://api.anthropic.com/v1/messages', headers:{'content-type':'application/json', 'x-api-key':key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:model, max_tokens:2000, temperature:0, messages:[{role:'user', content:imgs.map(function(m){ return {type:'image', source:{type:'base64', media_type:m.mime || 'image/jpeg', data:m.b64}}; }).concat([{type:'text', text:text}])}]})};
+      body:JSON.stringify({model:model, max_tokens:12000, messages:[{role:'user', content:imgs.map(function(m){ return {type:'image', source:{type:'base64', media_type:m.mime || 'image/jpeg', data:m.b64}}; }).concat([{type:'text', text:text}])}]})};
   }
   function aiText(prov, j){
     try { if(prov === 'gemini') return ((j.candidates || [])[0].content.parts || []).map(function(p){ return p.text || ''; }).join('');
@@ -4745,18 +4753,19 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     if(root.__MIMI_PROXY) return fetch('/aipost?u=' + encodeURIComponent(rq.url), {method:'POST', headers:{'X-Mimi-H':JSON.stringify(rq.headers), 'content-type':'application/json'}, body:rq.body});
     return fetch(rq.url, {method:'POST', headers:rq.headers, body:rq.body});
   }
+  function aiWhy(res){ try { return Promise.resolve(res.json()).then(function(j){ var m = j && j.error && j.error.message; return m ? ' (Dịch vụ báo: ' + String(m).slice(0, 160) + ')' : ''; }).catch(function(){ return ''; }); } catch(e){ return Promise.resolve(''); } }
   function aiErr(st){ return st === 401 || st === 403 ? 'Khóa AI không đúng, hết hạn hoặc chưa được cấp quyền. Thầy kiểm tra lại khóa trong Tùy chọn.' : st === 429 ? 'Dịch vụ AI báo đã dùng quá giới hạn, thầy thử lại sau ít phút.' : st === 400 ? 'Dịch vụ AI không nhận yêu cầu (ảnh quá lớn hoặc tên mô hình không đúng).' : 'Dịch vụ AI đang lỗi (mã ' + st + '), thầy thử lại sau.'; }
   function aiGrade(o){
     var c = aiGet(), prov = o.prov || c.prov || (c.claude ? 'claude' : 'gemini');
     if(!(o.key || c[prov])) return Promise.resolve({ok:false, err:'Chưa có khóa ' + (prov === 'gemini' ? 'Gemini' : 'Claude') + '. Thầy nhập khóa trong Tùy chọn → Chấm bài viết tay.'});
     var rq = aiReq(prov, o);
-    return aiFetch(rq).then(function(res){ if(!res.ok) return {ok:false, err:aiErr(res.status), status:res.status}; return res.json().then(function(j){ var p = aiParse(prov, j); p.prov = prov; return p; }); })
+    return aiFetch(rq).then(function(res){ if(!res.ok) return aiWhy(res).then(function(w){ return {ok:false, err:aiErr(res.status) + w, status:res.status}; }); return res.json().then(function(j){ var p = aiParse(prov, j); p.prov = prov; return p; }); })
       .catch(function(){ return {ok:false, err:'Không kết nối được mạng hoặc dịch vụ AI. Ảnh vẫn còn, thầy kiểm tra mạng rồi chấm lại.'}; });
   }
   function aiTest(prov){
     var c = aiGet(); prov = prov || c.prov || 'claude'; if(!c[prov]) return Promise.resolve({ok:false, err:'Chưa nhập khóa.'});
     var rq = aiReq(prov, {img:[], ans:'Thử kết nối', scale:''});
-    return aiFetch(rq).then(function(res){ return res.ok ? {ok:true} : {ok:false, err:aiErr(res.status)}; }).catch(function(){ return {ok:false, err:'Không kết nối được mạng.'}; });
+    return aiFetch(rq).then(function(res){ return res.ok ? {ok:true} : aiWhy(res).then(function(w){ return {ok:false, err:aiErr(res.status) + w}; }); }).catch(function(){ return {ok:false, err:'Không kết nối được mạng.'}; });
   }
 
   function slAfter(t, r){
@@ -17463,7 +17472,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       OM.key = r.made; if(r.cls){ omClasses($$('#omrcls')); var o = [].slice.call($$('#omrcls').options).some(function(x){ return x.value === r.cls; }); if(o) $$('#omrcls').value = r.cls; } if(r.ten && !$$('#omrten').value) $$('#omrten').value = r.ten;
       $$('#omrntn').value = r.nTN; $$('#omrnds').value = r.nDS; if(r.p1per != null){ $$('#omrp1per').value = r.p1per; $$('#omrp1tot').value = ''; } if(r.p2lv){ [1, 2, 3, 4].forEach(function(i){ $$('#omrlv' + i).value = r.p2lv[i - 1]; }); $$('#omrp2tot').value = ''; }
       omKeyInfo(); if(r.warn.length) alert('Cần kiểm tra:\n' + r.warn.join('\n')); });
-    function omImg(file, cb){ var u = URL.createObjectURL(file), im = new Image(); im.onload = function(){ var k = Math.min(1, 1800 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u); cb(cv); }; im.onerror = function(){ alert('Không mở được ảnh.'); }; im.src = u; }
+    function omImg(file, cb){ var u = URL.createObjectURL(file), im = new Image(); im.onload = function(){ var k = Math.min(1, 1800 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u); var k2 = Math.min(1, 3000 / Math.max(im.width, im.height)), hi = cv; if(k2 > k){ hi = document.createElement('canvas'); hi.width = Math.round(im.width * k2); hi.height = Math.round(im.height * k2); hi.getContext('2d').drawImage(im, 0, 0, hi.width, hi.height); } cb(cv, hi); }; im.onerror = function(){ alert('Không mở được ảnh.'); }; im.src = u; }
     function omData(cv){ return cv.getContext('2d').getImageData(0, 0, cv.width, cv.height); }
     $$('#omrkeyimg').onchange = function(){ var f = this.files[0]; this.value = ''; if(!f) return; omImg(f, function(cv){ var tp = $$('#omrtpl').value, rd = C.omrRead(omData(cv), tp, +$$('#omrntn').value || C.OMR_TPL[tp].p1, +$$('#omrnds').value); if(!rd.ok){ alert(rd.err); return; } var k = C.omrKeyFromSheet(rd); if(!k.made || /\?/.test(k.made)){ alert('Không đọc được mã đề trên phiếu đáp án mẫu.'); return; } if(k.need) alert('Phiếu đáp án mẫu có ' + k.need + ' ô chưa rõ, thầy kiểm tra lại.'); OM.key[k.made] = {p1:k.p1, p2:k.p2}; omKeyInfo(); }); };
     $$('#omrsave').onclick = function(){
@@ -17474,10 +17483,12 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       var lv = [1, 2, 3, 4].map(function(i){ return omNum('#omrlv' + i); }); o.p2 = omNum('#omrp2tot') != null ? {tot:omNum('#omrp2tot')} : lv.every(function(x){ return x != null; }) ? {lv:lv} : {lv:[0.25, 0.5, 0.75, 1]};
       if(!$$('#omrten').value.trim()){ alert('Thầy đặt tên bài, ví dụ: Lần 4.'); return; }
       if(!OM.edit && C.bvTestGet(o.cls, o.ten)){ alert('Lớp ' + o.cls + ' đã có bài tên này. Thầy đặt tên khác.'); return; }
+      if(C.OMR_TPL[o.tpl].p3 && !o.p3max && !confirm('Điểm tối đa Phần III (tự luận) đang là 0. Bài này không có tự luận?')) return;
       var prev = OM.edit ? C.bvTestGet(o.cls, o.ten) : null, r = C.bvTestNew(o); if(!r.ok){ alert(r.err); return; }
       if(prev){ r.test.at = prev.at; var aa = C.bvTests(); aa[r.test.id] = r.test; C.saveJ('mimi_bvtest', aa); var ng = C.bvRegrade(r.test); if(ng) alert('Đã tính lại điểm ' + ng + ' phiếu theo đáp án và thang điểm mới.'); }
       OM.edit = false;
       if(r.warn && /khác 10/.test(r.warn)) alert(r.warn.replace(/ Thầy có muốn giữ không\?/, ' Muốn đổi thì bấm Sửa bài.'));
+      if(C.OMR_TPL[r.test.tpl].p3 && !p3Save(r.test.id, {ans:$$('#omrp3ans').value.trim(), img:OM.p3img})) alert('Máy hết chỗ lưu nên chưa lưu được đáp án tự luận. Thầy dùng chữ thay cho ảnh.');
       OM.test = r.test; omFill(r.test); omTens(); omShowTest(r.warn && !/khác 10/.test(r.warn) ? r.warn : (r.warn.replace(/Tổng điểm[^.]*\.[^?]*\?/, '') || ''));
     };
     /* ---------- 2.20.2: nhập đáp án bằng tay ---------- */
@@ -17556,11 +17567,11 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       rd.p2.forEach(function(row, c){ row.forEach(function(y2, i){ var k2 = key && key.p2[c] && key.p2[c][i]; if(y2.v) dot(OMG.p2X[c][y2.v === 'Đ' ? 0 : 1], OMG.p2Y[i], y2.st !== 'ok' ? '#f0b400' : y2.v === k2 ? '#18a058' : '#d33'); else dot(OMG.p2X[c][0] - 20, OMG.p2Y[i], '#f0b400'); }); });
     }
     var OMG = {p1X:[173.9,225.5,277.3,327.6], p1bX:[431.3,482.8,534.2,585.2], p1Y:[668.7,695.3,721.5,748.0,774.5,802.0,828.5,854.2,881.0,908.0], p2X:[[173.9,225.5],[277.3,327.6],[431.3,482.8],[534.2,585.2]], p2Y:[1053.0,1079.5,1105.5,1132.0]};
-    function omScan(cv, rd0){
+    function omScan(cv, hi, rd0){ tlReset();
       var t = OM.test; if(!t){ alert('Thầy lưu bài kiểm tra trước.'); return; }
       note('#omrinfo', 'Đang đọc phiếu…'); OM.img = cv; $$('#omrnote').value = ''; $$('#omrp3').value = ''; var rd = rd0 || C.omrRead(omData(cv), t.tpl, t.nTN, t.nDS); OM.rd = rd; if(rd.ok && rd.stt != null) rd.stt = C.sttOfSbd(t.cls, rd.sbd); $$('#omrres').hidden = false;
       if(!rd.ok){ omDraw(cv, null); note('#omrinfo', '⚠ ' + rd.err); $$('#omrfix').innerHTML = ''; OM.sc = null; $$('#omrrec').disabled = true; $$('#omrres').scrollIntoView({block:'start'}); return; }
-      omCalc();
+      omCalc(); tlShow(cv, rd, hi);
     }
     function omCalc(){
       var t = OM.test, rd = OM.rd, sc = C.omrScore(t, rd); OM.sc = sc; omDraw(OM.img, rd, sc);
@@ -17575,9 +17586,9 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     }
     $$('#omrsbd').onchange = function(){ var rd = OM.rd, t = OM.test; if(!rd || !rd.ok) return; var k = C.sttOfSbd(t.cls, this.value); if(!k){ alert('Lớp ' + t.cls + ' không có số báo danh ' + this.value + '.'); this.value = /^\d{6}$/.test(rd.sbd) ? rd.sbd : ''; return; } rd.stt = k; rd.sbd = C.sbdOf(t.cls, k - 1); rd.flags = rd.flags.filter(function(f){ return !/Số báo danh/.test(f); }); omCalc(); };
     $$('#omrp3').oninput = function(){ if(OM.sc) omCalc(); };
-    $$('#omrrec').onclick = function(){ var sc = OM.sc; if(!sc || sc.need.length) return; sc.note = $$('#omrnote').value.trim(); var p3 = omNum('#omrp3'); if(p3 != null){ sc.p3 = p3; sc.tot = C.bvRound(sc.p1 + sc.p2 + p3, OM.test.round); }
+    $$('#omrrec').onclick = function(){ var sc = OM.sc; if(!sc || sc.need.length) return; if(C.OMR_TPL[OM.test.tpl].p3){ var pm = OM.test.p3max || 0, pv = omNum('#omrp3'); if(pv != null && pm && pv > pm){ alert('Điểm Phần III lớn hơn tối đa ' + pm + '.'); return; } if(pv == null && pm && !confirm('Chưa có điểm tự luận. Ghi điểm trắc nghiệm trước, nhập tự luận sau?')) return; if(TL.items) sc.ai = TL.items; } sc.note = $$('#omrnote').value.trim(); var p3 = omNum('#omrp3'); if(p3 != null){ sc.p3 = p3; sc.tot = C.bvRound(sc.p1 + sc.p2 + p3, OM.test.round); }
       var r = C.bvRecord(OM.test, sc); if(r.dup){ if(!confirm(sc.hs + ' đã có điểm ' + r.old.tot + ' cho bài này. Thay bằng điểm mới ' + sc.tot + '?')) return; r = C.bvRecord(OM.test, sc, {replace:true}); }
-      if(r.ok){ note('#omrinfo', 'Đã ghi điểm ' + sc.tot + ' cho ' + sc.hs + '. Chụp phiếu tiếp theo.'); $$('#omrp3').value = ''; $$('#omrnote').value = ''; OM.sc = null; $$('#omrrec').disabled = true; omList(); if($$('#omrcont').checked && OM.cam) setTimeout(camStart, 500); } };
+      if(r.ok){ note('#omrinfo', 'Đã ghi điểm ' + sc.tot + ' cho ' + sc.hs + '. Chụp phiếu tiếp theo.'); $$('#omrp3').value = ''; $$('#omrnote').value = ''; tlReset(); OM.sc = null; $$('#omrrec').disabled = true; omList(); if($$('#omrcont').checked && OM.cam) setTimeout(camStart, 500); } };
     $$('#omrsaveimg').onclick = function(){ var g = $$('#omrcv'); try { g.toBlob(function(b){ if(!b) return; var fr = new FileReader(); fr.onload = function(){ saveBin('Phieu-' + (OM.sc && OM.sc.sbd || 'x') + '.jpg', new Uint8Array(fr.result)); }; fr.readAsArrayBuffer(b); }, 'image/jpeg', 0.85); } catch(e){ alert('Không lưu được ảnh.'); } };
     function omList(){ var t = OM.test, box = $$('#omrlist'); box.innerHTML = ''; if(!t) return; var al = ((C.classes() || {})[t.cls] || []).length; $$('#omrcount').textContent = 'Đã chấm ' + omDone(t) + (al ? '/' + al : '') + ' phiếu'; var recs = C.bvAll().filter(function(x){ return x.test === t.id; }).sort(function(a, b){ return (a.stt || 999) - (b.stt || 999); }); if(!recs.length){ box.textContent = 'Chưa chấm phiếu nào.'; return; }
       var tb = document.createElement('table'), p3 = C.OMR_TPL[t.tpl].p3, hd = document.createElement('tr'); ['SBD', 'Họ tên', 'Mã', 'P.I', 'P.II'].concat(p3 ? ['P.III'] : []).concat(['Tổng']).forEach(function(h){ var th = document.createElement('th'); th.textContent = h; hd.append(th); }); tb.append(hd);
@@ -17589,6 +17600,53 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#omrshot').onchange = function(){ var f = this.files[0]; this.value = ''; if(f) omImg(f, omScan); };
     var OMV = null;
     $$('#omrnat').onchange = function(){ var f = this.files[0]; this.value = ''; if(f) omImg(f, omScan); };
+    /* ---------- 2.25: phiếu chung trắc nghiệm + tự luận ---------- */
+    var TL = {img:null, back:[], items:null, n:0}, P3BOX = [60, 572, 1155, 1070], P3CUT = [600, 612]; // vùng tự luận mặt trước; góc trên trái là ô trắc nghiệm nên xóa trắng
+    function p3All(){ return C.loadJ('mimi_p3', {}) || {}; }
+    function p3Get(id){ return p3All()[id] || {ans:'', img:null}; }
+    function p3Save(id, v){ var a = p3All(); if(v && (v.ans || v.img)) a[id] = v; else delete a[id]; try { localStorage.setItem('mimi_p3', JSON.stringify(a)); return true; } catch(e){ return false; } }
+    function p3Info(){ $$('#omrp3box').hidden = !C.OMR_TPL[$$('#omrtpl').value].p3; $$('#omrp3imgx').hidden = !OM.p3img; note('#omrp3info', OM.p3img ? 'Đã có ảnh đáp án tự luận.' : ''); }
+    function p3Fill(id){ var v = id ? p3Get(id) : {ans:'', img:null}; $$('#omrp3ans').value = v.ans || ''; OM.p3img = v.img || null; p3Info(); }
+    $$('#omrtpl').addEventListener('change', p3Info);
+    $$('#omrp3img').onchange = function(){ var f = this.files[0]; this.value = ''; if(f) omImg(f, function(cv){ OM.p3img = aiB64(cv); p3Info(); }); };
+    $$('#omrp3imgx').onclick = function(){ OM.p3img = null; p3Info(); };
+    // nắn thẳng vùng tự luận, giữ màu mực
+    function p3Crop(cv, rd, k0){
+      var s = Math.min(1.4, Math.max(0.8, rd.sc * k0)), W = Math.round(P3BOX[2] * s), H = Math.round(P3BOX[3] * s), src = cv.getContext('2d', {willReadFrequently:true}).getImageData(0, 0, cv.width, cv.height), sd = src.data, sw = cv.width, sh = cv.height;
+      var o = document.createElement('canvas'), x = o.getContext('2d'), im, st = 24, nx = Math.ceil(W / st) + 2, ny = Math.ceil(H / st) + 2, P = [], i, j; o.width = W; o.height = H; im = x.createImageData(W, H);
+      for(j = 0; j < ny; j++) for(i = 0; i < nx; i++){ var p = rd.base(P3BOX[0] + i * st / s, P3BOX[1] + j * st / s); P.push([p[0] * k0, p[1] * k0]); }
+      for(j = 0; j < H; j++){ var cj = Math.floor(j / st), fj = j / st - cj; for(i = 0; i < W; i++){ var ci = Math.floor(i / st), fi = i / st - ci, a = P[cj * nx + ci], b = P[cj * nx + ci + 1], c = P[(cj + 1) * nx + ci], d = P[(cj + 1) * nx + ci + 1], q = (j * W + i) * 4;
+        var px = (a[0] * (1 - fi) + b[0] * fi) * (1 - fj) + (c[0] * (1 - fi) + d[0] * fi) * fj, py = (a[1] * (1 - fi) + b[1] * fi) * (1 - fj) + (c[1] * (1 - fi) + d[1] * fi) * fj, X = Math.floor(px), Y = Math.floor(py), u = px - X, v = py - Y; im.data[q + 3] = 255;
+        if(X < 0 || Y < 0 || X + 1 >= sw || Y + 1 >= sh || (i < P3CUT[0] * s && j < P3CUT[1] * s)){ im.data[q] = im.data[q + 1] = im.data[q + 2] = 255; continue; }
+        var e = (Y * sw + X) * 4, f = e + sw * 4; for(var t = 0; t < 3; t++) im.data[q + t] = (sd[e + t] * (1 - u) + sd[e + 4 + t] * u) * (1 - v) + (sd[f + t] * (1 - u) + sd[f + 4 + t] * u) * v; } }
+      x.putImageData(im, 0, 0); return o;
+    }
+    function tlReset(){ TL.img = null; TL.back = []; TL.items = null; TL.n++; $$('#omrtl').hidden = true; $$('#omrtlres').innerHTML = ''; $$('#omrtlback').innerHTML = ''; $$('#omrtlgo').disabled = false; $$('#omrtlpin').hidden = true; note('#omrtlinfo', ''); }
+    function tlShow(cv, rd, hi){ tlReset(); if(!OM.test || !C.OMR_TPL[OM.test.tpl].p3) return; var src = hi && hi.width ? hi : cv; try { TL.img = p3Crop(src, rd, src.width / cv.width); } catch(e){ return; }
+      var g = $$('#omrtlcv'); g.width = TL.img.width; g.height = TL.img.height; g.getContext('2d').drawImage(TL.img, 0, 0); $$('#omrtl').hidden = false; $$('#omrtlw').className = 'tlw'; var v = p3Get(OM.test.id);
+      note('#omrtlinfo', 'Thầy đọc bài rồi gõ điểm vào ô "Điểm Phần III"' + (v.ans || v.img ? ', hoặc bấm "Chấm bằng AI".' : '. Muốn AI chấm: bấm Sửa bài, nhập đáp án tự luận.')); }
+    $$('#omrtlw').onclick = function(){ this.className = this.className === 'tlw' ? 'tlw big' : 'tlw'; };
+    $$('#omrtlb').onclick = function(){ $$('#omrtlbf').click(); };
+    function tlAdd(f){ if(!f) return; if(TL.back.length >= 3){ alert('Tối đa 3 ảnh mặt sau.'); return; } var n = TL.n; omImg(f, function(cv, hi){ if(n !== TL.n) return; TL.back.push(hi || cv); tlBack(); }); }
+    $$('#omrtlbf').onchange = $$('#omrtlbg').onchange = function(){ var f = this.files[0]; this.value = ''; tlAdd(f); };
+    function tlBack(){ var b = $$('#omrtlback'); b.innerHTML = ''; TL.back.forEach(function(cv, i){ var d = el('div', 'tlw'), c = document.createElement('canvas'), k = Math.min(1, 1400 / Math.max(cv.width, cv.height)); c.width = Math.round(cv.width * k); c.height = Math.round(cv.height * k); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); d.append(c); d.onclick = function(){ d.className = d.className === 'tlw' ? 'tlw big' : 'tlw'; }; var x = el('button', 'btn ghost', 'Bỏ ảnh mặt sau ' + (i + 1)); x.type = 'button'; x.onclick = function(){ TL.back.splice(i, 1); tlBack(); }; b.append(d, x); }); }
+    function tlSum(){ var m = OM.test.p3max || 0, s = Math.round(TL.items.reduce(function(a, x){ return a + (+x.diem || 0); }, 0) * 100) / 100, over = m && s > m; if(over) s = m; $$('#omrp3').value = s; if(OM.sc) omCalc(); return over; }
+    function tlTab(){ var box = $$('#omrtlres'), tb = el('table'), hd = el('tr'); box.innerHTML = ''; ['Câu', 'Học sinh viết', 'Điểm', 'Nhận xét'].forEach(function(h){ hd.append(el('th', '', h)); }); tb.append(hd);
+      TL.items.forEach(function(x){ var tr = el('tr'), c = el('td'), i = document.createElement('input'); i.type = 'number'; i.step = '0.25'; i.min = 0; i.style.width = '4.5em'; i.value = x.diem; i.setAttribute('aria-label', 'Điểm câu ' + x.so); i.oninput = function(){ x.diem = +i.value || 0; tlSum(); }; c.append(i); if(x.toida != null) c.append(' / ' + x.toida); tr.append(el('td', '', x.so), el('td', '', x.hs), c, el('td', '', x.nx)); tb.append(tr); }); box.append(tb); }
+    $$('#omrtlset').onclick = function(){ openPane('p-bank'); setTimeout(function(){ $$('#aibox').scrollIntoView({block:'start'}); }, 300); };
+    $$('#omrtlpk').onclick = function(){ if(!C.pinCheck($$('#omrtlp').value)){ alert('PIN chưa đúng.'); return; } $$('#omrtlp').value = ''; TL.pin = true; $$('#omrtlpin').hidden = true; tlGo(); };
+    $$('#omrtlgo').onclick = function(){ tlGo(); };
+    function tlGo(){
+      var t = OM.test, rd = OM.rd; if(!t || !TL.img || !rd) return; var v = p3Get(t.id), a = C.aiGet(), prov = a.prov || (a.claude ? 'claude' : a.gemini ? 'gemini' : 'claude'); $$('#omrtlset').hidden = !!a[prov];
+      if(!v.ans && !v.img){ alert('Bài này chưa có đáp án tự luận. Thầy bấm Sửa bài, dán đáp án kèm biểu điểm hoặc chọn ảnh đáp án.'); return; }
+      if(!a[prov]){ note('#omrtlinfo', 'Chưa có khóa AI. Thầy bấm "Cài khóa AI", nhập khóa của thầy một lần.'); return; }
+      if(!TL.pin && !AIU.open && C.pinHas()){ $$('#omrtlpin').hidden = false; $$('#omrtlp').focus(); return; }
+      if(!C.loadJ('mimi_ai_ok_' + prov, false)){ if(!confirm('Ảnh phần tự luận sẽ gửi lên ' + (prov === 'gemini' ? 'Google Gemini' : 'Claude (Anthropic)') + ' bằng khóa của thầy để chấm. Mimi không gửi họ tên học sinh. Đồng ý gửi?')) return; C.saveJ('mimi_ai_ok_' + prov, true); }
+      var n = TL.n, imgs = (v.img ? [v.img] : []).concat([TL.img].concat(TL.back).map(function(c){ return aiB64(c); })); $$('#omrtlgo').disabled = true; note('#omrtlinfo', 'AI đang chấm tự luận…');
+      C.aiGrade({prov:prov, img:imgs, ans:(v.img ? 'Ảnh đầu tiên là đáp án và biểu điểm của giáo viên; các ảnh sau là bài làm. ' : '') + (rd.made ? 'Bài làm thuộc mã đề ' + rd.made + '; nếu đáp án ghi riêng từng mã đề thì chỉ dùng phần của mã này.\n' : '') + (v.ans || ''), scale:t.p3max ? 'tổng phần tự luận tối đa ' + t.p3max + ' điểm' : ''}).then(function(r){
+        if(n !== TL.n) return; $$('#omrtlgo').disabled = false; if(!r.ok){ note('#omrtlinfo', '⚠ ' + r.err); return; }
+        TL.items = r.items.map(function(x){ x.diem = Math.max(0, x.toida != null && x.diem > x.toida ? x.toida : x.diem); return x; }); tlTab(); var over = tlSum(); note('#omrtlinfo', (over ? 'AI cho quá điểm tối đa nên Mimi lấy ' + t.p3max + ' điểm. ' : '') + 'AI mới gợi ý điểm. Thầy so với bài làm, sửa nếu cần rồi bấm Ghi điểm.'); });
+    }
     /* ---------- 2.24: menu bài kiểm tra, từng trang riêng ---------- */
     OM.page = 'home'; OM.back = 'home'; OM.edit = false;
     function omPage(p){ OM.page = p; ['home', 'setup', 'cls', 'scan'].forEach(function(k){ $$('#omrp-' + k).hidden = k !== p; }); if(p === 'home') omHome(); if(p === 'cls') omcList(); try { $$('#omrout').scrollIntoView({block:'start'}); } catch(e){} }
@@ -17605,19 +17663,19 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
         b.append(el('em', n && n >= all ? 'du' : '', 'Đã chấm ' + n + (all ? '/' + all : ''))); b.onclick = function(){ omGo(t); }; box.append(b); }); });
       $$('#omrxall').hidden = !C.bvAll().length;
     }
-    function omGo(t){ omClasses($$('#omrcls')); $$('#omrcls').value = t.cls; $$('#omrten').value = t.ten; omFill(t); OM.test = t; OM.sc = null; OM.rd = null; $$('#omrres').hidden = true; omShowTest(''); }
+    function omGo(t){ omClasses($$('#omrcls')); $$('#omrcls').value = t.cls; $$('#omrten').value = t.ten; omFill(t); OM.test = t; OM.sc = null; OM.rd = null; tlReset(); $$('#omrres').hidden = true; omShowTest(''); }
     function omForm(t){ // null: bài mới
       OM.edit = !!t; omClasses($$('#omrcls')); omTens(); $$('#omrkbox').hidden = true; $$('#omrcls').disabled = $$('#omrten').disabled = OM.edit; $$('#omrtpl').disabled = OM.edit && omDone(t) > 0; $$('#omrsettitle').textContent = t ? 'Sửa bài: ' + t.ten + ' – lớp ' + t.cls : 'Tạo bài mới'; $$('#omrdelt').hidden = !t;
       if(t){ $$('#omrcls').value = t.cls; $$('#omrten').value = t.ten; omFill(t); }
       else { OM.test = null; OM.key = {}; $$('#omrten').value = ''; $$('#omrtpl').value = '15p'; $$('#omrntn').value = 12; $$('#omrnds').value = 4; ['#omrp1per', '#omrp1tot', '#omrlv1', '#omrlv2', '#omrlv3', '#omrlv4', '#omrp2tot'].forEach(function(i){ $$(i).value = ''; }); $$('#omrp3max').value = 0; $$('#omrround').value = 'none'; omTpl(); omKeyInfo(); }
       var s = $$('#omrkfrom'); s.innerHTML = ''; s.append(new Option('— chọn bài —', '')); omTests().forEach(function(x){ if(Object.keys(x.key || {}).length && (!t || x.id !== t.id)) s.append(new Option(x.ten + ' – ' + x.cls, x.id)); }); $$('#omrkfroml').hidden = s.options.length < 2;
-      omcInfo(); omPage('setup');
+      p3Fill(t && t.id); omcInfo(); omPage('setup');
     }
-    $$('#omrkfrom').onchange = function(){ var x = C.bvTests()[this.value]; if(!x) return; var c = $$('#omrcls').value, n = $$('#omrten').value, d = $$('#omrtpl').disabled, tp = $$('#omrtpl').value; omFill(JSON.parse(JSON.stringify(x))); $$('#omrcls').value = c; $$('#omrten').value = n || (OM.edit ? n : x.ten); if(d){ $$('#omrtpl').value = tp; omTpl(); } };
+    $$('#omrkfrom').onchange = function(){ var x = C.bvTests()[this.value]; if(!x) return; var c = $$('#omrcls').value, n = $$('#omrten').value, d = $$('#omrtpl').disabled, tp = $$('#omrtpl').value; omFill(JSON.parse(JSON.stringify(x))); $$('#omrcls').value = c; $$('#omrten').value = n || (OM.edit ? n : x.ten); if(d){ $$('#omrtpl').value = tp; omTpl(); } p3Fill(x.id); };
     $$('#omrnew').onclick = function(){ if(!Object.keys(C.classes() || {}).length){ alert('Chưa có lớp nào. Thầy nhập danh sách lớp trước.'); OM.back = 'new'; omPage('cls'); omcOpen(''); return; } omForm(null); };
     $$('#omrgocls').onclick = function(){ OM.back = 'home'; $$('#omrcbox').hidden = true; omPage('cls'); };
     $$('#omredit').onclick = function(){ if(OM.test) omForm(C.bvTests()[OM.test.id] || OM.test); };
-    $$('#omrdelt').onclick = function(){ var t = OM.edit && C.bvTestGet($$('#omrcls').value, $$('#omrten').value); if(!t) return; var n = omDone(t); if(!confirm('Xóa bài "' + t.ten + '" lớp ' + t.cls + (n ? ' cùng điểm của ' + n + ' phiếu đã chấm' : '') + '? Không lấy lại được.')) return; C.bvDelete(t.id); OM.test = null; omPage('home'); };
+    $$('#omrdelt').onclick = function(){ var t = OM.edit && C.bvTestGet($$('#omrcls').value, $$('#omrten').value); if(!t) return; var n = omDone(t); if(!confirm('Xóa bài "' + t.ten + '" lớp ' + t.cls + (n ? ' cùng điểm của ' + n + ' phiếu đã chấm' : '') + '? Không lấy lại được.')) return; C.bvDelete(t.id); p3Save(t.id, null); OM.test = null; omPage('home'); };
     ['#omrbk1', '#omrbk3'].forEach(function(i){ $$(i).onclick = function(){ omPage(i === '#omrbk1' && OM.edit && OM.test ? 'scan' : 'home'); if(OM.page === 'scan') omGo(C.bvTests()[OM.test.id] || OM.test); }; });
     $$('#omrbk2').onclick = function(){ $$('#omrcbox').hidden = true; if(OM.back === 'new') OM.back = 'home'; omcDone(); };
     function omcDone(){ if(OM.page !== 'cls') return; if(OM.back === 'new' && Object.keys(C.classes() || {}).length){ OM.back = 'home'; omForm(null); return; } if(OM.back === 'setup'){ omPage('setup'); omcInfo(); } else if($$('#omrcbox').hidden) omcList(); }
@@ -17657,13 +17715,13 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       setTimeout(camTick, 120);
     }
     function camRead(force){ // đọc nhiều khung hình liên tiếp, hai lần giống hệt nhau mới nhận
-      if(!CAM.on) return; var t = OM.test, cv = camGrab(2200), rd = null; try { rd = C.omrRead(omData(cv), t.tpl, t.nTN, t.nDS); } catch(e){ rd = {ok:false, err:'Không đọc được ảnh.'}; }
+      if(!CAM.on) return; var t = OM.test, cv = camGrab(C.OMR_TPL[t.tpl].p3 ? 2600 : 2200), rd = null; try { rd = C.omrRead(omData(cv), t.tpl, t.nTN, t.nDS); } catch(e){ rd = {ok:false, err:'Không đọc được ảnh.'}; }
       if(rd.ok){ CAM.tries.push(rd); var sg = C.omrSig(rd), same = CAM.tries.filter(function(r){ return C.omrSig(r) === sg; }).length; if(same >= 2){ camOk(cv, rd); return; } if(CAM.tries.length >= 5){ camOk(cv, C.omrVote(CAM.tries)); return; } }
       else if(force && ++CAM.miss > 4){ CAM.busy = false; camMsg('Chưa thấy đủ 4 ô góc, canh lại phiếu'); setTimeout(camTick, 900); return; }
       if(!rd.ok && !force){ CAM.busy = false; setTimeout(camTick, 100); return; }
       setTimeout(function(){ camRead(force); }, 60);
     }
-    function camOk(cv, rd){ try { if(navigator.vibrate) navigator.vibrate(70); } catch(e){} omCamStop(); OM.cam = true; omScan(cv, rd); $$('#omrres').scrollIntoView({block:'start'}); }
+    function camOk(cv, rd){ try { if(navigator.vibrate) navigator.vibrate(70); } catch(e){} omCamStop(); OM.cam = true; omScan(cv, cv, rd); $$('#omrres').scrollIntoView({block:'start'}); }
     $$('#omrcam').onclick = camStart; $$('#omrcamx').onclick = omCamStop;
     $$('#omrsnap').onclick = function(){ if(!CAM.on || CAM.busy || !$$('#omrvid').videoWidth) return; CAM.busy = true; CAM.tries = []; CAM.miss = 0; camMsg('Đang đọc phiếu…', 'ok'); setTimeout(function(){ camRead(true); }, 30); };
     $$('#omrlight').onclick = function(){ CAM.light = !CAM.light; try { OMV.getVideoTracks()[0].applyConstraints({advanced:[{torch:CAM.light}]}); } catch(e){} };
@@ -17685,10 +17743,9 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     function aiB64(cv, box){ var c2 = cv; if(box){ c2 = document.createElement('canvas'); c2.width = Math.max(1, Math.round(box[2] - box[0])); c2.height = Math.max(1, Math.round(box[3] - box[1])); c2.getContext('2d').drawImage(cv, box[0], box[1], c2.width, c2.height, 0, 0, c2.width, c2.height); }
       var k = Math.min(1, 1600 / Math.max(c2.width, c2.height)); if(k < 1){ var c3 = document.createElement('canvas'); c3.width = Math.round(c2.width * k); c3.height = Math.round(c2.height * k); c3.getContext('2d').drawImage(c2, 0, 0, c3.width, c3.height); c2 = c3; }
       return {b64:c2.toDataURL('image/jpeg', 0.85).split(',')[1], mime:'image/jpeg'}; }
-    function aiCrop(cv){ // phiếu 2 mặt: chỉ lấy vùng Phần III, bỏ phần họ tên
-      try { var rd = C.omrRead(omData(cv), '2m', 1, 0); if(!rd.ok) return null; var P = [[640, 600], [1200, 600], [640, 1700], [1200, 1700]].map(function(q){ return rd.map(q[0], q[1]); });
-        var xs = P.map(function(p){ return p[0]; }), ys = P.map(function(p){ return p[1]; }); return [Math.max(0, Math.min.apply(null, xs)), Math.max(0, Math.min.apply(null, ys)), Math.min(cv.width, Math.max.apply(null, xs)), Math.min(cv.height, Math.max.apply(null, ys))]; } catch(e){ return null; } }
-    $$('#aiimg').onchange = function(){ var fs = [].slice.call(this.files, 0, 4); this.value = ''; AIU.imgs = []; var n = 0; fs.forEach(function(f, i){ omImg(f, function(cv){ var box = i === 0 && $$('#aicrop').checked ? aiCrop(cv) : null; AIU.imgs[i] = aiB64(cv, box); n++; if(n === fs.length) note('#aiinfo', 'Đã chọn ' + n + ' trang' + (box ? ' (trang 1 chỉ gửi vùng Phần III)' : '') + '.'); }); }); };
+    function aiCrop(cv){ // phiếu chung: chỉ lấy vùng tự luận, bỏ phần họ tên
+      try { var rd = C.omrRead(omData(cv), '2m', 1, 0); return rd.ok ? p3Crop(cv, rd, 1) : null; } catch(e){ return null; } }
+    $$('#aiimg').onchange = function(){ var fs = [].slice.call(this.files, 0, 4); this.value = ''; AIU.imgs = []; var n = 0; fs.forEach(function(f, i){ omImg(f, function(cv){ var box = i === 0 && $$('#aicrop').checked ? aiCrop(cv) : null; AIU.imgs[i] = aiB64(box || cv); n++; if(n === fs.length) note('#aiinfo', 'Đã chọn ' + n + ' trang' + (box ? ' (trang 1 chỉ gửi vùng Phần III)' : '') + '.'); }); }); };
     $$('#aiansimg').onchange = function(){ var f = this.files[0]; this.value = ''; if(f) omImg(f, function(cv){ AIU.ansImg = aiB64(cv); note('#aiinfo', 'Đã có ảnh đáp án, dùng cho cả lượt chấm.'); }); };
     $$('#aigo').onclick = function(){
       var imgs = AIU.imgs.filter(Boolean); if(!imgs.length){ alert('Thầy chọn ảnh bài làm.'); return; } var ans = $$('#aians').value.trim(); if(!ans && !AIU.ansImg){ alert('Thầy nhập đáp án hoặc chọn ảnh đáp án.'); return; }
