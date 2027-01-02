@@ -7,7 +7,7 @@ android {
         minSdk 24
         targetSdk 35
         versionCode 76
-        versionName '2.55'
+        versionName '2.56'
     }
     signingConfigs {
         debug {
