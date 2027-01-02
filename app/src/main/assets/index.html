@@ -37,9 +37,10 @@
     getVoices:function(){ return VOICES; },
     pause:function(){}, resume:function(){}
   };
-  window.__mimiTTS = function(type, id){
+  window.__mimiTTS = function(type, id, at){
     var u = utt[id]; if(!u) return;
     try {
+      if(type === 'range'){ if(u.onboundary) u.onboundary({name:'word', charIndex:at}); return; }
       if(type === 'start'){
         if(u.onstart) u.onstart({});
         pt[id] = setInterval(function(){ if(u.onboundary) u.onboundary({}); }, 170);
@@ -341,12 +342,28 @@ body.big #txt{font-size:1.1rem;min-height:52px}
 #mic5d{width:76px;height:76px}#tip5d{color:#dcecf7;font-size:.85rem;pointer-events:none;padding:3px 12px;border-radius:99px;background:rgba(7,16,36,.6)}
 @media (orientation:landscape){#ui5d{flex-direction:row;justify-content:center;align-items:center}#cap5d{max-height:22vh}#tip5d{display:none}}
 @media (orientation:landscape) and (max-height:520px){#ui5d{flex-direction:row;justify-content:center;align-items:flex-end}#cap5d{max-height:34vh;max-width:56vw}#tip5d{display:none}#mic5d{width:60px;height:60px}}
+/* 2.59: đàm thoại tiếng Anh */
+.mtree>[data-p=p-en]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 50%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%2345c8ee%22/%3E%3Cstop offset=%221%22 stop-color=%22%230f86b4%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22b%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%23fff%22 stop-opacity=%22.5%22/%3E%3Cstop offset=%221%22 stop-color=%22%23fff%22 stop-opacity=%220%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%222%22 y=%226%22 width=%2244%22 height=%2243%22 rx=%2212%22 fill=%22%2307506d%22/%3E%3Crect x=%222%22 y=%221%22 width=%2244%22 height=%2243%22 rx=%2212%22 fill=%22url(%23a)%22/%3E%3Cpath d=%22M14 2.5h20a10.5 10.5 0 0 1 10.5 10.5v4Q24 23 3.5 17v-4A10.5 10.5 0 0 1 14 2.5z%22 fill=%22url(%23b)%22/%3E%3Cg fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%222.3%22%3E%3Cg transform=%22translate(9.6 9.9) scale(1.2)%22 stroke=%22%2307506d%22 opacity=%22.6%22%3E%3Cpath d=%22M3 4h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-4 3.5V13H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM19 9h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-1v3l-3.5-3H12a1 1 0 0 1-1-1M6 8.5h6%22/%3E%3C/g%3E%3Cg transform=%22translate(9.6 8.1) scale(1.2)%22 stroke=%22%23fff%22%3E%3Cpath d=%22M3 4h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-4 3.5V13H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM19 9h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-1v3l-3.5-3H12a1 1 0 0 1-1-1M6 8.5h6%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");background-image:var(--i),linear-gradient(var(--k1),var(--k2))}.mtree>[data-p=p-en].on{background-image:var(--i),linear-gradient(var(--t1),var(--t2))}
+#en5d{min-height:44px;padding:6px 18px;border-radius:14px;border:1px solid rgba(140,240,230,.55);background:linear-gradient(rgba(24,52,84,.95),rgba(10,22,46,.95));color:#eafffc;font:inherit;font-weight:600;cursor:pointer}
+.stage.en canvas{height:34%}.stage.en #ui5d{display:none}
+#enbox{position:absolute;z-index:2;left:0;right:0;bottom:0;top:34%;overflow:auto;overscroll-behavior:contain;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));background:#0b1530;border-top:2px solid #35e9d6;border-radius:22px 22px 0 0;color:#eef6ff;color-scheme:dark;touch-action:pan-y}
+#enbox p{margin:0}.enhd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.enhd{flex-wrap:wrap}.enhd b{flex:1 1 7em;text-align:left;font-size:1.08em}.enhd button,.ens{min-height:42px;padding:4px 12px;border-radius:12px;border:1px solid #3a5486;background:#16264c;color:#eaf4ff;font:inherit;font-size:.92em;font-weight:600;cursor:pointer}.ens.envi[aria-pressed=true]{border-color:#35e9d6;color:#8ff5e9}
+.enlv{margin:12px 2px 6px;font-weight:800;color:#8ff5e9}.engrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.2em,1fr));gap:10px}.entp{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:16px;border:1px solid #35507f;background:linear-gradient(#1d3160,#142348);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 0 #060d20;color:#fff;font:inherit;text-align:left;cursor:pointer;margin-bottom:4px;min-width:0}.entp:active{transform:translateY(3px);box-shadow:0 1px 0 #060d20}.entp i{font-style:normal;font-size:1.7em;line-height:1.2}.entp span{color:#b9cbe8;font-size:.86em}.entp em{font-style:normal;font-weight:700;color:#ffd36b;font-size:.86em}
+.enpr{height:7px;border-radius:7px;background:#1f3159;overflow:hidden;margin:0 0 10px}.enpr i{display:block;height:100%;background:linear-gradient(90deg,#35e9d6,#8f7bff)}
+.enwho{font-size:.82em;font-weight:700;color:#9db4d8;margin:10px 2px 4px}.enm{position:relative;border-radius:16px;padding:11px 14px;margin-bottom:8px}.enm.mi{background:#14305a;border:1px solid #2f6f9a}.enm.op{background:#15213f;border:2px solid #34466f;cursor:pointer}.enm.op.on{border-color:#35e9d6;background:#123548}
+.enk{font-size:1.28em;line-height:1.5;font-weight:600;overflow-wrap:anywhere}.enm.op .enk{font-size:1.14em;padding-right:52px}.enk .w{border-radius:7px;padding:1px 3px;margin:0 -3px;cursor:pointer;transition:background-color .08s}.enk .w.dn{color:#7ff3e4}.enk .w.on{background:#ffd84a;color:#14203c}.enk .w.yes{color:#7df0a6}.enk .w.no{color:#ff9d94;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+#enbox .envt{display:block;width:100%;min-height:0;margin-top:4px;padding:3px 0;border:0;background:none;color:#c9d9f2;font:inherit;font-size:1em;text-align:left;cursor:pointer}#enbox .enm.op .envt{padding-right:54px;box-sizing:border-box}#enbox.novi .envt{display:none}
+.ens.sm{position:absolute;right:8px;top:8px;width:46px;min-height:46px;padding:0;font-size:1.15em}.ensc{position:absolute;right:12px;top:12px;font-style:normal;font-weight:800;color:#ffd36b}.enctl{display:flex;flex-wrap:wrap;gap:10px 8px;margin-bottom:8px}.enctl .btn{flex:1 1 9em}
+.enheard{color:#c9d9f2;min-height:1.5em;text-align:center;overflow-wrap:anywhere}.enres{border-radius:12px;padding:9px 12px;font-weight:700;text-align:center;margin:6px 0 8px!important}.enres.hi{background:#134a35;color:#b9ffd6}.enres.mid{background:#4d3b0c;color:#ffe9a8}.enres.lo{background:#4d1f22;color:#ffd0cc}.ennote{background:#4d3b0c;color:#ffe9a8;border-radius:12px;padding:8px 12px;margin-bottom:8px!important}
+.enbar{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:8px 0 16px;background:#0b1530}.enbar .mic{width:68px;height:68px}.enhint{color:#9db4d8;font-size:.8em;line-height:1.3}.enbar .btn{justify-self:end;white-space:nowrap;padding:6px 14px}.stage.en #shush{display:none}.entp small{color:#8ff5e9;font-size:.82em}
+@media (orientation:landscape){.stage.en canvas{width:38%;height:100%}#enbox{top:0;left:38%;border-radius:0;border-top:0;border-left:2px solid #35e9d6;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-right:72px}}
+@media (prefers-reduced-motion:reduce){.enk .w{transition:none}}
 </style>
 </head>
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.58</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.59</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -356,7 +373,8 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     <button class="btn ghost" id="shush" type="button" hidden>Dừng nói</button>
     <button id="go5d" type="button" aria-label="Mở màn hình Mimi 5D"><b>5D</b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
     <button id="x5d" type="button" aria-label="Đóng màn hình 5D" hidden>✕</button>
-    <div id="ui5d" hidden><div id="cap5d" aria-live="off"></div><button class="mic" id="mic5d" type="button" aria-pressed="false" aria-label="Bấm để nói"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span id="tip5d">Vuốt để xoay · chạm để chơi với Mimi</span></div>
+    <div id="enbox" hidden role="dialog" aria-label="Đàm thoại tiếng Anh"></div>
+    <div id="ui5d" hidden><div id="cap5d" aria-live="off"></div><button class="mic" id="mic5d" type="button" aria-pressed="false" aria-label="Bấm để nói"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="en5d" type="button">🗣️ Đàm thoại tiếng Anh</button><span id="tip5d">Vuốt để xoay · chạm để chơi với Mimi</span></div>
   </div>
 
   <div class="today" id="today" hidden></div>
@@ -688,6 +706,8 @@ body.big #txt{font-size:1.1rem;min-height:52px}
           <p class="live" id="bkinfo"></p>
           <p class="live" id="outinfo"></p>
         </section>
+        <button type="button" class="tab" data-p="p-en" aria-expanded="false">Đàm thoại tiếng Anh</button>
+        <section class="pane" id="p-en" hidden><p class="live">Mimi đóng vai người nước ngoài và nói tiếng Anh với bạn. Chữ chạy theo giọng và có dịch từng câu. Bạn nói lại, Mimi cho biết từ nào nghe chưa rõ. Không tốn phí AI.</p><p class="live" id="ensum"></p><button class="btn omwide" id="engo" type="button">Bắt đầu đàm thoại</button></section>
         </div></div>
     </details>
     <details class="opt" id="optbox">
@@ -3056,7 +3076,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
       umAll:umAll, umPut:umPut, umDel:umDel, umExport:umExport, umImport:umImport, pinHas:pinHas, pinSet:pinSet, pinCheck:pinCheck,
       remindDue:remindDue, remindPlan:remindPlan, nextLesson:nextLesson, sessionAns:sessionAns};
     for(var k in E) root.MimiClass[k] = E[k];
-    var EXTK = ['mimi_tpl', 'mimi_lv', 'mimi_stn', 'mimi_crit', 'mimi_p3', 'mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin', 'mimi_kb_cho', 'mimi_dialect', 'mimi_sl_unknown', 'mimi_sl_queue', 'mimi_sl_class', 'mimi_sl_cur', 'mimi_sl_alias', 'mimi_sl_web', 'mimi_todo', 'mimi_brief', 'mimi_people', 'mimi_mode', 'mimi_onboard', 'mimi_talk', 'mimi_big', 'mimi_pack', 'mimi_pack_bak', 'mimi_pack_chk', 'mimi_pack_ver', 'mimi_qlog', 'mimi_bv', 'mimi_bvtest', 'mimi_sbd', 'mimi_rate', 'mimi_slowf'], b0 = root.MimiClass.backup;
+    var EXTK = ['mimi_en', 'mimi_tpl', 'mimi_lv', 'mimi_stn', 'mimi_crit', 'mimi_p3', 'mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin', 'mimi_kb_cho', 'mimi_dialect', 'mimi_sl_unknown', 'mimi_sl_queue', 'mimi_sl_class', 'mimi_sl_cur', 'mimi_sl_alias', 'mimi_sl_web', 'mimi_todo', 'mimi_brief', 'mimi_people', 'mimi_mode', 'mimi_onboard', 'mimi_talk', 'mimi_big', 'mimi_pack', 'mimi_pack_bak', 'mimi_pack_chk', 'mimi_pack_ver', 'mimi_qlog', 'mimi_bv', 'mimi_bvtest', 'mimi_sbd', 'mimi_rate', 'mimi_slowf'], b0 = root.MimiClass.backup;
     root.MimiClass.backup = function(){ var o = JSON.parse(b0()); EXTK.forEach(function(k){ o[k] = loadJ(k, null); }); return JSON.stringify(o); };
     root.MimiClass.restore = function(t){ var o = JSON.parse(t), BK = {kb:'mimi_kb', bank:'mimi_bank', classes:'mimi_classes', tkb:'mimi_tkb', bells:'mimi_bells'}, KV = []; if(!o || typeof o !== 'object') throw new Error('File không đúng.');
       Object.keys(BK).forEach(function(k){ if(o[k]) KV.push([BK[k], o[k]]); }); EXTK.forEach(function(k){ if(o[k] != null) KV.push([k, o[k]]); });
@@ -16579,7 +16599,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     chat.scrollTop = chat.scrollHeight;
   }
   $('#chat').append(h('li','hint','Bấm một nhóm kiến thức ở trên, nói, hoặc gõ. Thời tiết, giá vàng, tỷ giá, tin tức và tra cứu cần có mạng.'));
-  ['Menu kiến thức','Toán học','Đời sống','Lớp học','Ngôn ngữ & Thế giới','Sức khỏe & Cảm xúc','Giải trí','Kiến thức & Tra cứu','Trò chuyện'].forEach(function(t){
+  ['Menu kiến thức','Đàm thoại tiếng Anh','Toán học','Đời sống','Lớp học','Ngôn ngữ & Thế giới','Sức khỏe & Cảm xúc','Giải trí','Kiến thức & Tra cứu','Trò chuyện'].forEach(function(t){
     var b = h('button','',t); b.type = 'button'; b.onclick = function(){ handle(t); }; $('#quick').append(b);
   });
 
@@ -16678,6 +16698,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
   /* ---------- Handling input ---------- */
   function handle(text){
     text = String(text || '').trim(); if(!text) return;
+    if(window.__enAsk && window.__enAsk(text)){ addLine('me', text); window.mimiEn(); return; }
     stopSpeaking(); setStatus('');
     window.__mimiRid = (window.__mimiRid || 0) + 1; window.__mimiBusy = false; lastActivity = Date.now();
     addLine('me', text); setState('thinking');
@@ -16878,6 +16899,312 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     m5.onclick = function(){ m.click(); setTimeout(function(){ if(document.activeElement === $('#txt')) window.mimi5d(false); say5(); }, 80); };
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape') window.mimi5d(false); });
     try { var mo = new MutationObserver(say5); mo.observe($('#chat'), {childList:true, subtree:true, characterData:true}); mo.observe($('#live'), {childList:true, characterData:true, subtree:true}); mo.observe(m, {attributes:true, attributeFilter:['aria-pressed']}); } catch(e){} })();
+
+  /* ===== 2.59: đàm thoại tiếng Anh – chữ chạy theo giọng, dịch từng câu, luyện nói. Không dùng AI ===== */
+  (function(){
+  // Mỗi lượt: [Mimi nói, nghĩa, [[câu đáp, nghĩa, Mimi đáp lại, nghĩa], …]]; {n} là tên người dùng
+  var EN_TOPICS = [
+  {id:'hello', lv:1, ic:'👋', en:'Nice to meet you', vi:'Chào hỏi, làm quen', t:[
+    ["Hello! I'm Mimi. What's your name?", 'Xin chào! Mình là Mimi. Bạn tên là gì?', [["Hi, Mimi. My name is {n}.", 'Chào Mimi. Mình tên là {n}.', 'Nice to meet you!', 'Rất vui được gặp bạn!'], ["Hello! You can call me {n}.", 'Xin chào! Bạn cứ gọi mình là {n}.', 'What a nice name!', 'Tên hay quá!']]],
+    ['How are you today?', 'Hôm nay bạn khỏe không?', [["I'm fine, thank you. And you?", 'Mình khỏe, cảm ơn bạn. Còn bạn?', "I'm great, thanks!", 'Mình rất khỏe, cảm ơn bạn!'], ["I'm a little tired today.", 'Hôm nay mình hơi mệt.', 'Oh, please get some rest.', 'Ồ, bạn nhớ nghỉ ngơi nhé.']]],
+    ['Where are you from?', 'Bạn đến từ đâu?', [["I'm from Vietnam.", 'Mình đến từ Việt Nam.', 'Vietnam is a beautiful country.', 'Việt Nam là một đất nước đẹp.'], ['I live in a small village.', 'Mình sống ở một ngôi làng nhỏ.', 'That sounds very peaceful.', 'Nghe thật yên bình.']]],
+    ['Are you a student?', 'Bạn là học sinh à?', [["Yes, I am. I go to high school.", 'Vâng. Mình học trung học.', 'Good! Study hard.', 'Tốt lắm! Cố gắng học nhé.'], ["No, I'm a teacher.", 'Không, mình là giáo viên.', 'Wow! Teaching is a great job.', 'Ồ! Dạy học là một nghề tuyệt vời.']]],
+    ['Can we be friends?', 'Mình làm bạn nhé?', [["Of course! Let's be friends.", 'Tất nhiên rồi! Mình làm bạn nhé.', '', ''], ["Sure! I'm happy to have a new friend.", 'Được chứ! Mình vui vì có bạn mới.', '', '']]]],
+    bye:["Thank you! It was nice talking to you. See you soon!", 'Cảm ơn bạn! Nói chuyện với bạn rất vui. Hẹn gặp lại!']},
+  {id:'family', lv:1, ic:'👨‍👩‍👧', en:'My family', vi:'Gia đình', t:[
+    ['How many people are there in your family?', 'Gia đình bạn có bao nhiêu người?', [['There are four people in my family.', 'Gia đình mình có bốn người.', 'That is a lovely family.', 'Một gia đình thật đáng yêu.'], ['There are six people. We live with my grandparents.', 'Có sáu người. Chúng mình sống cùng ông bà.', 'A big family is fun!', 'Gia đình đông thì vui!']]],
+    ['What does your father do?', 'Bố bạn làm nghề gì?', [['My father is a farmer.', 'Bố mình là nông dân.', 'Farmers work very hard.', 'Nông dân làm việc rất vất vả.'], ['He works in an office.', 'Bố mình làm ở văn phòng.', 'I see.', 'Mình hiểu rồi.']]],
+    ['Do you have any brothers or sisters?', 'Bạn có anh chị em không?', [['Yes, I have one younger sister.', 'Có, mình có một em gái.', 'How sweet!', 'Dễ thương quá!'], ["No, I'm an only child.", 'Không, mình là con một.', 'Then your friends are like family.', 'Vậy thì bạn bè cũng như gia đình.']]],
+    ['Who cooks dinner in your house?', 'Nhà bạn ai nấu bữa tối?', [['My mother cooks, and I help her.', 'Mẹ mình nấu, còn mình phụ mẹ.', 'You are very kind.', 'Bạn thật tốt bụng.'], ['We take turns cooking.', 'Cả nhà thay phiên nhau nấu.', 'That is a fair idea.', 'Cách đó rất công bằng.']]],
+    ['What do you do together at the weekend?', 'Cuối tuần cả nhà làm gì cùng nhau?', [['We have a big meal together.', 'Cả nhà cùng ăn một bữa thật ngon.', '', ''], ['We visit my grandmother.', 'Cả nhà đi thăm bà.', '', '']]]],
+    bye:['Family time is the best. Please say hello to them for me!', 'Thời gian bên gia đình là tuyệt nhất. Cho mình gửi lời chào cả nhà nhé!']},
+  {id:'school', lv:1, ic:'🏫', en:'A day at school', vi:'Một ngày ở trường', t:[
+    ['What time do you get up?', 'Bạn thức dậy lúc mấy giờ?', [["I get up at five thirty.", 'Mình dậy lúc năm giờ rưỡi.', 'You are an early bird!', 'Bạn dậy sớm thật!'], ['I get up at six o\'clock.', 'Mình dậy lúc sáu giờ.', 'Good habit!', 'Thói quen tốt!']]],
+    ['How do you go to school?', 'Bạn đi học bằng gì?', [['I go to school by bike.', 'Mình đi học bằng xe đạp.', 'Riding a bike is good for you.', 'Đi xe đạp tốt cho sức khỏe.'], ['I walk to school with my friends.', 'Mình đi bộ đến trường với bạn.', 'That sounds fun.', 'Nghe vui đấy.']]],
+    ["What's your favorite subject?", 'Bạn thích môn nào nhất?', [['I like math the most.', 'Mình thích môn Toán nhất.', 'Me too! Numbers are fun.', 'Mình cũng vậy! Các con số rất thú vị.'], ['My favorite subject is English.', 'Môn mình thích nhất là tiếng Anh.', 'Your English is getting better!', 'Tiếng Anh của bạn đang tiến bộ!']]],
+    ['Do you have a lot of homework?', 'Bạn có nhiều bài tập về nhà không?', [['Yes, but I can finish it in one hour.', 'Có, nhưng mình làm xong trong một giờ.', 'Well done!', 'Giỏi lắm!'], ["Not much today.", 'Hôm nay không nhiều.', 'Lucky you!', 'May quá!']]],
+    ['What do you do after school?', 'Sau giờ học bạn làm gì?', [['I play soccer with my classmates.', 'Mình đá bóng với các bạn cùng lớp.', '', ''], ['I go home and help my parents.', 'Mình về nhà và phụ bố mẹ.', '', '']]]],
+    bye:['You have a busy day! Keep learning and have fun.', 'Một ngày của bạn bận rộn thật! Cứ học đều và vui nhé.']},
+  {id:'hobby', lv:1, ic:'🎵', en:'Hobbies', vi:'Sở thích', t:[
+    ['What do you like to do in your free time?', 'Lúc rảnh bạn thích làm gì?', [['I like listening to music.', 'Mình thích nghe nhạc.', 'Music makes people happy.', 'Âm nhạc làm người ta vui.'], ['I enjoy reading books.', 'Mình thích đọc sách.', 'Books open new worlds.', 'Sách mở ra những thế giới mới.']]],
+    ['How often do you do that?', 'Bạn có thường làm việc đó không?', [['I do it every evening.', 'Tối nào mình cũng làm.', 'You really love it!', 'Bạn thích thật đấy!'], ['About twice a week.', 'Khoảng hai lần một tuần.', 'That is enough to relax.', 'Vậy là đủ để thư giãn.']]],
+    ['Can you play any sports?', 'Bạn có chơi môn thể thao nào không?', [['Yes, I can play badminton.', 'Có, mình biết chơi cầu lông.', 'Maybe we can play together.', 'Có dịp mình cùng chơi nhé.'], ["No, but I want to learn swimming.", 'Không, nhưng mình muốn học bơi.', 'Swimming is an important skill.', 'Bơi là một kỹ năng quan trọng.']]],
+    ['What kind of movies do you like?', 'Bạn thích thể loại phim nào?', [['I like funny movies.', 'Mình thích phim hài.', 'I love to laugh, too.', 'Mình cũng thích cười.'], ['I like cartoons about robots.', 'Mình thích phim hoạt hình về robot.', 'Robots? Like me!', 'Robot à? Giống mình rồi!']]],
+    ['Do you want to try something new?', 'Bạn có muốn thử điều gì mới không?', [['Yes, I want to learn to draw.', 'Có, mình muốn học vẽ.', '', ''], ['Yes, I want to play the guitar.', 'Có, mình muốn chơi đàn ghi-ta.', '', '']]]],
+    bye:['Great idea! Start today and practice a little every day.', 'Ý hay lắm! Hãy bắt đầu hôm nay và tập mỗi ngày một chút.']},
+  {id:'weather', lv:1, ic:'🌦️', en:'The weather', vi:'Thời tiết', t:[
+    ["What's the weather like today?", 'Thời tiết hôm nay thế nào?', [["It's hot and sunny.", 'Trời nóng và nắng.', 'Remember to drink water.', 'Bạn nhớ uống nước nhé.'], ["It's raining heavily.", 'Trời đang mưa to.', 'Please take an umbrella.', 'Bạn nhớ mang dù nhé.']]],
+    ['Which season do you like best?', 'Bạn thích mùa nào nhất?', [['I like the dry season.', 'Mình thích mùa khô.', 'You can play outside more.', 'Vậy bạn chơi ngoài trời được nhiều hơn.'], ['I like the rainy season because it is cool.', 'Mình thích mùa mưa vì trời mát.', 'Cool weather is nice.', 'Trời mát thật dễ chịu.']]],
+    ['What do you wear when it is cold?', 'Khi trời lạnh bạn mặc gì?', [['I wear a warm jacket.', 'Mình mặc áo khoác ấm.', 'Good choice.', 'Chọn đúng rồi.'], ['I wear a sweater and socks.', 'Mình mặc áo len và mang vớ.', 'You will stay warm.', 'Bạn sẽ thấy ấm.']]],
+    ['Will it rain tomorrow?', 'Ngày mai trời có mưa không?', [["I think it will be cloudy.", 'Mình nghĩ trời sẽ nhiều mây.', 'Maybe you are right.', 'Có lẽ bạn đúng.'], ["I'm not sure. Let's check the news.", 'Mình không chắc. Hãy xem bản tin.', 'That is a smart idea.', 'Ý đó thông minh đấy.']]],
+    ['What do you do on a rainy day?', 'Ngày mưa bạn làm gì?', [['I stay at home and read.', 'Mình ở nhà đọc sách.', '', ''], ['I watch a movie with my family.', 'Mình xem phim với gia đình.', '', '']]]],
+    bye:['That sounds cozy. Have a wonderful day, rain or shine!', 'Nghe ấm cúng quá. Chúc bạn một ngày tuyệt vời, dù mưa hay nắng!']},
+  {id:'food', lv:2, ic:'🍜', en:'At the restaurant', vi:'Ở quán ăn', t:[
+    ['Good evening! Are you ready to order?', 'Chào buổi tối! Bạn gọi món chưa ạ?', [["Yes. I'd like a bowl of noodle soup, please.", 'Vâng. Cho tôi một tô bún nước.', 'Excellent choice.', 'Món đó rất ngon.'], ['Not yet. Can I see the menu, please?', 'Chưa. Cho tôi xem thực đơn được không?', 'Of course. Here you are.', 'Tất nhiên rồi. Thực đơn đây ạ.']]],
+    ['Would you like something to drink?', 'Bạn có muốn uống gì không?', [["I'll have an iced tea, please.", 'Cho tôi một ly trà đá.', 'Sure. One iced tea.', 'Vâng. Một trà đá.'], ['Just some water, thank you.', 'Cho tôi nước lọc thôi, cảm ơn.', 'No problem.', 'Không vấn đề gì.']]],
+    ['How is your food?', 'Món ăn thế nào ạ?', [["It's delicious!", 'Ngon tuyệt!', 'I am glad you like it.', 'Rất vui vì bạn thích.'], ["It's good, but a little spicy.", 'Ngon, nhưng hơi cay.', 'I will bring you some more water.', 'Tôi sẽ mang thêm nước cho bạn.']]],
+    ['Would you like anything else?', 'Bạn dùng thêm gì nữa không?', [["No, thanks. I'm full.", 'Không, cảm ơn. Tôi no rồi.', 'All right.', 'Vâng ạ.'], ['Yes, I want some fruit for dessert.', 'Có, tôi muốn ít trái cây tráng miệng.', 'Coming right up.', 'Có ngay ạ.']]],
+    ['Here is your bill.', 'Hóa đơn của bạn đây.', [['Thank you. Keep the change.', 'Cảm ơn. Cứ giữ tiền thừa nhé.', '', ''], ['Can I pay by phone?', 'Tôi trả bằng điện thoại được không?', 'Yes, you can.', 'Được ạ.']]]],
+    bye:['Thank you for coming. We hope to see you again!', 'Cảm ơn bạn đã ghé quán. Mong gặp lại bạn!']},
+  {id:'shop', lv:2, ic:'🛍️', en:'Going shopping', vi:'Mua sắm', t:[
+    ['Hi there! Can I help you?', 'Xin chào! Tôi giúp gì được cho bạn?', [["Yes, I'm looking for a T-shirt.", 'Vâng, tôi đang tìm áo thun.', 'We have many T-shirts.', 'Chúng tôi có nhiều áo thun.'], ["I'm just looking, thanks.", 'Tôi chỉ xem thôi, cảm ơn.', 'Take your time.', 'Bạn cứ thoải mái xem.']]],
+    ['What size do you wear?', 'Bạn mặc cỡ nào?', [['I wear a medium.', 'Tôi mặc cỡ vừa.', 'This one is a medium.', 'Cái này cỡ vừa.'], ["I'm not sure. Can I try it on?", 'Tôi không chắc. Tôi mặc thử được không?', 'Sure. The fitting room is over there.', 'Được chứ. Phòng thử đồ ở đằng kia.']]],
+    ['Which color do you prefer?', 'Bạn thích màu nào hơn?', [['I prefer the blue one.', 'Tôi thích cái màu xanh dương hơn.', 'Blue looks good on you.', 'Màu xanh hợp với bạn.'], ['Do you have it in white?', 'Cái này có màu trắng không?', 'Yes, we do.', 'Có ạ.']]],
+    ['It costs two hundred thousand dong.', 'Cái này giá hai trăm nghìn đồng.', [["That's a bit expensive. Any discount?", 'Hơi mắc. Có giảm giá không?', 'I can give you ten percent off.', 'Tôi giảm cho bạn mười phần trăm.'], ["Great. I'll take it.", 'Tốt quá. Tôi lấy cái này.', 'Perfect!', 'Tuyệt vời!']]],
+    ['Would you like a bag?', 'Bạn có cần túi không?', [['No, thanks. I have my own bag.', 'Không, cảm ơn. Tôi có túi rồi.', 'That is good for the environment.', 'Như vậy tốt cho môi trường.'], ['Yes, please.', 'Có, cho tôi một cái.', '', '']]]],
+    bye:['Thank you for shopping with us. Have a nice day!', 'Cảm ơn bạn đã mua hàng. Chúc một ngày tốt lành!']},
+  {id:'way', lv:2, ic:'🗺️', en:'Asking the way', vi:'Hỏi đường', t:[
+    ['Excuse me, you look lost. Do you need help?', 'Xin lỗi, hình như bạn bị lạc. Bạn cần giúp không?', [["Yes, please. How do I get to the post office?", 'Vâng. Làm sao để đến bưu điện?', 'It is not far from here.', 'Chỗ đó không xa đây đâu.'], ["Yes. Is there a hospital near here?", 'Vâng. Gần đây có bệnh viện không?', 'Yes, there is one.', 'Có một cái đấy.']]],
+    ['Go straight and turn left at the corner.', 'Đi thẳng rồi rẽ trái ở góc đường.', [['Turn left at the corner. Is that right?', 'Rẽ trái ở góc đường. Đúng không ạ?', 'Yes, that is right.', 'Đúng rồi.'], ['Could you say that again, please?', 'Bạn nói lại được không?', 'Sure. Go straight, then turn left.', 'Được. Đi thẳng, rồi rẽ trái.']]],
+    ['You will see it next to the bank.', 'Bạn sẽ thấy nó cạnh ngân hàng.', [['How long does it take to walk there?', 'Đi bộ đến đó mất bao lâu?', 'About ten minutes.', 'Khoảng mười phút.'], ['Is it on the left or on the right?', 'Nó ở bên trái hay bên phải?', 'It is on the right.', 'Nó ở bên phải.']]],
+    ['You can also take the bus.', 'Bạn cũng có thể đi xe buýt.', [['Where is the bus stop?', 'Trạm xe buýt ở đâu?', 'It is across the street.', 'Ở bên kia đường.'], ["It's okay. I like walking.", 'Không sao. Tôi thích đi bộ.', 'Walking is healthy.', 'Đi bộ tốt cho sức khỏe.']]],
+    ['Is this your first time here?', 'Đây là lần đầu bạn đến đây à?', [["Yes, it is. It's a lovely town.", 'Vâng. Thị trấn này rất đẹp.', '', ''], ["No, but I don't remember the way.", 'Không, nhưng tôi không nhớ đường.', '', '']]]],
+    bye:['Enjoy your trip, and take care on the road!', 'Chúc bạn đi vui vẻ, nhớ đi đường cẩn thận!']},
+  {id:'health', lv:2, ic:'🩺', en:'At the doctor', vi:'Đi khám bệnh', t:[
+    ["Good morning. What's the matter?", 'Chào buổi sáng. Bạn bị sao vậy?', [['I have a headache.', 'Tôi bị đau đầu.', 'I am sorry to hear that.', 'Tôi rất tiếc khi nghe vậy.'], ['I have a sore throat and a cough.', 'Tôi bị đau họng và ho.', 'That must be uncomfortable.', 'Chắc là khó chịu lắm.']]],
+    ['How long have you felt this way?', 'Bạn bị như vậy bao lâu rồi?', [['Since yesterday morning.', 'Từ sáng hôm qua.', 'I understand.', 'Tôi hiểu rồi.'], ['For about three days.', 'Khoảng ba ngày rồi.', 'You were right to come.', 'Bạn đến khám là đúng.']]],
+    ['Do you have a fever?', 'Bạn có sốt không?', [["Yes, I think I have a fever.", 'Có, hình như tôi bị sốt.', 'Let me check your temperature.', 'Để tôi đo nhiệt độ cho bạn.'], ["No, I don't.", 'Không ạ.', 'That is a good sign.', 'Đó là dấu hiệu tốt.']]],
+    ['Are you allergic to any medicine?', 'Bạn có dị ứng thuốc nào không?', [["No, I'm not.", 'Không ạ.', 'Good.', 'Tốt.'], ["I'm not sure. I will ask my mother.", 'Tôi không chắc. Tôi sẽ hỏi mẹ.', 'Yes, please ask her.', 'Vâng, bạn hỏi mẹ nhé.']]],
+    ['You should rest and drink plenty of water.', 'Bạn nên nghỉ ngơi và uống nhiều nước.', [['Can I go to school tomorrow?', 'Ngày mai tôi đi học được không?', 'Please stay home for one day.', 'Bạn nên ở nhà một ngày.'], ['Thank you, doctor. I will.', 'Cảm ơn bác sĩ. Tôi sẽ làm vậy.', '', '']]]],
+    bye:['Get well soon! Come back if you do not feel better.', 'Chúc bạn mau khỏe! Nếu không đỡ thì quay lại khám nhé.']},
+  {id:'invite', lv:2, ic:'🎂', en:'A birthday party', vi:'Mời dự sinh nhật', t:[
+    ['Guess what! My birthday is this Saturday.', 'Đoán xem! Thứ Bảy này là sinh nhật mình.', [['Happy birthday! How exciting!', 'Chúc mừng sinh nhật! Háo hức quá!', 'Thank you so much!', 'Cảm ơn bạn nhiều!'], ['Really? Are you having a party?', 'Thật à? Bạn có tổ chức tiệc không?', 'Yes, a small one.', 'Có, một bữa tiệc nhỏ.']]],
+    ['Would you like to come to my party?', 'Bạn đến dự tiệc của mình nhé?', [["I'd love to! What time does it start?", 'Mình rất thích! Mấy giờ bắt đầu?', 'It starts at six in the evening.', 'Bắt đầu lúc sáu giờ tối.'], ["I'm sorry, I'm busy on Saturday evening.", 'Tiếc quá, tối thứ Bảy mình bận rồi.', 'Oh, you can come in the afternoon.', 'Ồ, bạn đến buổi chiều cũng được.']]],
+    ['Can you bring a friend with you?', 'Bạn rủ thêm một người bạn được không?', [['Sure. I will ask my best friend.', 'Được chứ. Mình sẽ hỏi bạn thân của mình.', 'The more, the merrier!', 'Càng đông càng vui!'], ["I'll come by myself.", 'Mình sẽ đến một mình.', 'That is fine, too.', 'Vậy cũng được.']]],
+    ['What should we do at the party?', 'Ở bữa tiệc mình nên làm gì nhỉ?', [["Let's sing and play games.", 'Mình cùng hát và chơi trò chơi đi.', 'I have some math games!', 'Mình có vài trò chơi Toán!'], ['We could dance and take photos.', 'Mình có thể nhảy và chụp ảnh.', 'I will practice my dance.', 'Mình sẽ tập nhảy.']]],
+    ['What present should I ask for?', 'Mình nên xin quà gì nhỉ?', [["How about a new battery?", 'Một cục pin mới thì sao?', 'Ha ha, good one!', 'Ha ha, hay đấy!'], ["It's a secret. I will surprise you.", 'Bí mật. Mình sẽ làm bạn bất ngờ.', '', '']]]],
+    bye:['I cannot wait. See you on Saturday!', 'Mình nóng lòng quá. Hẹn gặp bạn thứ Bảy!']},
+  {id:'algebra', lv:3, ic:'➗', en:'Math class: numbers and equations', vi:'Giờ Toán: số và phương trình', t:[
+    ["Let's do some math in English. What is seven times eight?", 'Mình làm Toán bằng tiếng Anh nhé. Bảy nhân tám bằng mấy?', [['Seven times eight is fifty-six.', 'Bảy nhân tám bằng năm mươi sáu.', 'Correct!', 'Đúng rồi!'], ['Let me think. It is fifty-six.', 'Để mình nghĩ. Là năm mươi sáu.', 'Exactly!', 'Chính xác!']]],
+    ['What is one half plus one quarter?', 'Một phần hai cộng một phần tư bằng mấy?', [['It is three quarters.', 'Bằng ba phần tư.', 'Well done.', 'Giỏi lắm.'], ['First, we need a common denominator.', 'Trước hết, ta cần mẫu số chung.', 'Right. The answer is three quarters.', 'Đúng. Kết quả là ba phần tư.']]],
+    ['Solve the equation: x plus three equals seven.', 'Giải phương trình: x cộng ba bằng bảy.', [['Subtract three from both sides. So x equals four.', 'Trừ hai vế cho ba. Vậy x bằng bốn.', 'Excellent explanation!', 'Giải thích rất hay!'], ['The solution is x equals four.', 'Nghiệm là x bằng bốn.', 'That is right.', 'Đúng rồi.']]],
+    ['Is two a prime number?', 'Hai có phải là số nguyên tố không?', [['Yes. It is the only even prime number.', 'Có. Đó là số nguyên tố chẵn duy nhất.', 'You know a lot!', 'Bạn biết nhiều thật!'], ['Yes, because it has only two divisors.', 'Có, vì nó chỉ có hai ước số.', 'Great reason.', 'Lí do rất đúng.']]],
+    ['What is the square root of eighty-one?', 'Căn bậc hai số học của tám mươi mốt là bao nhiêu?', [['The square root of eighty-one is nine.', 'Căn bậc hai số học của tám mươi mốt là chín.', '', ''], ['It is nine, because nine squared is eighty-one.', 'Là chín, vì chín bình phương bằng tám mươi mốt.', '', '']]]],
+    bye:['Perfect! You can do math in two languages now.', 'Hoàn hảo! Giờ bạn làm Toán được bằng hai thứ tiếng rồi.']},
+  {id:'geometry', lv:3, ic:'📐', en:'Math class: shapes', vi:'Giờ Toán: hình học', t:[
+    ['How many sides does a triangle have?', 'Tam giác có mấy cạnh?', [['A triangle has three sides.', 'Tam giác có ba cạnh.', 'Yes, and three angles.', 'Đúng, và ba góc.'], ['It has three sides and three angles.', 'Nó có ba cạnh và ba góc.', 'Very complete!', 'Rất đầy đủ!']]],
+    ['What is the sum of its angles?', 'Tổng các góc của nó bằng bao nhiêu?', [['The sum is one hundred eighty degrees.', 'Tổng bằng một trăm tám mươi độ.', 'Correct.', 'Chính xác.'], ['It is always one hundred eighty degrees.', 'Luôn bằng một trăm tám mươi độ.', 'Always is the right word.', 'Từ "luôn" rất đúng.']]],
+    ['How do you find the area of a rectangle?', 'Tính diện tích hình chữ nhật thế nào?', [['Multiply the length by the width.', 'Lấy chiều dài nhân chiều rộng.', 'Simple and clear.', 'Đơn giản và rõ ràng.'], ['The area equals length times width.', 'Diện tích bằng chiều dài nhân chiều rộng.', 'That is the formula.', 'Đúng là công thức đó.']]],
+    ['Can you state the Pythagorean theorem?', 'Bạn phát biểu định lí Pythagore được không?', [['In a right triangle, a squared plus b squared equals c squared.', 'Trong tam giác vuông, a bình phương cộng b bình phương bằng c bình phương.', 'And c is the hypotenuse.', 'Và c là cạnh huyền.'], ['It is about the sides of a right triangle.', 'Nó nói về các cạnh của tam giác vuông.', 'Yes. We use it to find a missing side.', 'Đúng. Ta dùng nó để tìm cạnh chưa biết.']]],
+    ['A circle has a radius of five. What is its diameter?', 'Đường tròn bán kính năm thì đường kính là bao nhiêu?', [['The diameter is ten.', 'Đường kính là mười.', '', ''], ['The diameter is twice the radius, so it is ten.', 'Đường kính gấp đôi bán kính nên bằng mười.', '', '']]]],
+    bye:['You are a geometry star! Keep drawing and keep asking why.', 'Bạn giỏi hình học quá! Cứ vẽ hình và luôn hỏi vì sao nhé.']},
+  {id:'island', lv:3, ic:'🛶', en:'My hometown by the river', vi:'Quê em bên sông', t:[
+    ['Tell me about your hometown.', 'Kể mình nghe về quê bạn đi.', [['My hometown is an island in the Hau River.', 'Quê mình là một cù lao trên sông Hậu.', 'An island in a river? Amazing!', 'Cù lao giữa sông à? Tuyệt quá!'], ['It is a quiet place in the Mekong Delta.', 'Đó là một nơi yên tĩnh ở đồng bằng sông Cửu Long.', 'I would love to visit it.', 'Mình rất muốn đến thăm.']]],
+    ['What do people there do for a living?', 'Người dân ở đó làm nghề gì?', [['Many people grow fruit and raise shrimp.', 'Nhiều người trồng cây ăn trái và nuôi tôm.', 'That is hard work.', 'Công việc đó vất vả lắm.'], ['Most of them are farmers and fishermen.', 'Phần lớn là nông dân và ngư dân.', 'They feed the whole country.', 'Họ nuôi sống cả nước.']]],
+    ['How can visitors get there?', 'Khách đến đó bằng cách nào?', [['They can take a ferry across the river.', 'Họ có thể đi phà qua sông.', 'A ferry ride sounds fun.', 'Đi phà nghe vui đấy.'], ['They can go there by motorbike.', 'Họ có thể đến bằng xe máy.', 'I will wear my helmet.', 'Mình sẽ đội mũ bảo hiểm.']]],
+    ['What food should I try?', 'Mình nên thử món gì?', [['You should try fresh coconut juice.', 'Bạn nên thử nước dừa tươi.', 'It must be sweet and cool.', 'Chắc là ngọt và mát lắm.'], ['You must try sour fish soup.', 'Bạn phải thử canh chua cá.', 'My mouth is watering!', 'Nghe thôi đã thèm!']]],
+    ['What do you love most about your hometown?', 'Bạn yêu điều gì nhất ở quê mình?', [['The people are friendly and honest.', 'Con người thân thiện và thật thà.', '', ''], ['I love the sunset on the river.', 'Mình yêu cảnh hoàng hôn trên sông.', '', '']]]],
+    bye:['What a wonderful place! Be proud of your hometown.', 'Một nơi thật tuyệt! Hãy tự hào về quê hương bạn nhé.']},
+  {id:'green', lv:3, ic:'🌱', en:'Protecting the environment', vi:'Bảo vệ môi trường', t:[
+    ['Why is there so much trash in the river?', 'Vì sao dưới sông có nhiều rác vậy?', [['Because some people throw garbage into the water.', 'Vì một số người vứt rác xuống nước.', 'That makes me sad.', 'Điều đó làm mình buồn.'], ['We use too many plastic bags.', 'Chúng ta dùng quá nhiều túi ni lông.', 'I agree with you.', 'Mình đồng ý với bạn.']]],
+    ['What can students do to help?', 'Học sinh có thể làm gì để giúp?', [['We can clean up the school yard every week.', 'Chúng mình có thể dọn sân trường mỗi tuần.', 'Good teamwork!', 'Tinh thần đồng đội tốt!'], ['We can sort our trash and recycle.', 'Chúng mình có thể phân loại rác và tái chế.', 'Small actions matter.', 'Việc nhỏ cũng có ý nghĩa.']]],
+    ['How can we save energy at school?', 'Ở trường mình tiết kiệm điện thế nào?', [['Turn off the lights when we leave the classroom.', 'Tắt đèn khi rời lớp học.', 'Easy and useful.', 'Dễ mà có ích.'], ['We should open the windows instead of using fans.', 'Nên mở cửa sổ thay vì dùng quạt.', 'Fresh air is free!', 'Không khí trong lành thì miễn phí!']]],
+    ['Is planting trees a good idea?', 'Trồng cây có phải ý hay không?', [['Yes, trees give us clean air and shade.', 'Có, cây cho ta không khí sạch và bóng mát.', 'Trees are our friends.', 'Cây là bạn của chúng ta.'], ['Yes, they also protect the land from floods.', 'Có, cây còn giúp bảo vệ đất khỏi lũ lụt.', 'You know a lot about nature.', 'Bạn hiểu nhiều về thiên nhiên đấy.']]],
+    ['Will you start today?', 'Bạn sẽ bắt đầu từ hôm nay chứ?', [['Yes, I will bring my own bottle to school.', 'Có, mình sẽ mang bình nước riêng đến trường.', '', ''], ['Sure. I will tell my friends, too.', 'Chắc chắn. Mình sẽ nói với cả bạn bè nữa.', '', '']]]],
+    bye:['Thank you for caring about our planet!', 'Cảm ơn bạn đã quan tâm đến hành tinh của chúng ta!']},
+  {id:'future', lv:3, ic:'🚀', en:'My future job', vi:'Nghề nghiệp tương lai', t:[
+    ['What do you want to be in the future?', 'Sau này bạn muốn làm nghề gì?', [['I want to be an engineer.', 'Mình muốn làm kĩ sư.', 'Engineers build our world.', 'Kĩ sư xây dựng thế giới của chúng ta.'], ['I would like to become a teacher.', 'Mình muốn trở thành giáo viên.', 'Teachers change lives.', 'Thầy cô làm thay đổi cuộc đời.']]],
+    ['Why did you choose that job?', 'Vì sao bạn chọn nghề đó?', [['Because I enjoy solving problems.', 'Vì mình thích giải quyết vấn đề.', 'That is a strong reason.', 'Lí do rất thuyết phục.'], ['Because I want to help other people.', 'Vì mình muốn giúp đỡ người khác.', 'You have a kind heart.', 'Bạn có tấm lòng nhân hậu.']]],
+    ['What skills do you need?', 'Bạn cần những kĩ năng gì?', [['I need to be good at math and English.', 'Mình cần giỏi Toán và tiếng Anh.', 'You are practicing right now!', 'Bạn đang luyện tập ngay lúc này đấy!'], ['I need to work well in a team.', 'Mình cần làm việc nhóm tốt.', 'Teamwork is very important.', 'Làm việc nhóm rất quan trọng.']]],
+    ['Are you worried about artificial intelligence?', 'Bạn có lo về trí tuệ nhân tạo không?', [['No, I think it can help us work better.', 'Không, mình nghĩ nó giúp ta làm việc tốt hơn.', 'I am happy to help.', 'Mình rất vui được giúp.'], ['A little, so I keep learning new things.', 'Hơi lo, nên mình luôn học điều mới.', 'Learning is the best answer.', 'Học hỏi là câu trả lời tốt nhất.']]],
+    ['What is your plan for this year?', 'Kế hoạch năm nay của bạn là gì?', [['I will study harder and read more books.', 'Mình sẽ học chăm hơn và đọc nhiều sách hơn.', '', ''], ['I plan to speak English every day.', 'Mình định nói tiếng Anh mỗi ngày.', '', '']]]],
+    bye:['I believe in you. Dream big and never give up!', 'Mình tin ở bạn. Hãy ước mơ lớn và đừng bao giờ bỏ cuộc!']}
+  ];
+  // Nhóm gặp người nước ngoài: Mimi đóng vai khách (who), người học là người Việt
+  var EN_FX = [
+  {id:'fx_talk', lv:0, ic:'🇬🇧', who:'Emma', role:'du khách người Anh', en:'Small talk with a tourist', vi:'Bắt chuyện với du khách', t:[
+    ["Hi there! Do you speak English?", 'Chào bạn! Bạn nói được tiếng Anh không?', [["Yes, a little. Can I help you?", 'Vâng, một chút. Mình giúp gì được cho bạn?', "Oh, lovely! I just wanted to say hello.", 'Ồ, tuyệt quá! Mình chỉ muốn chào bạn thôi.'], ["Hi! My English isn't perfect, but I'll try.", 'Chào bạn! Tiếng Anh của mình chưa giỏi, nhưng mình sẽ cố.', "Don't worry, you sound great!", 'Đừng lo, bạn nói hay mà!']]],
+    ["I'm Emma, from England. What's your name?", 'Mình là Emma, đến từ nước Anh. Bạn tên gì?', [["I'm {n}. Nice to meet you, Emma.", 'Mình là {n}. Rất vui được gặp bạn, Emma.', "Nice to meet you, too!", 'Mình cũng rất vui được gặp bạn!'], ["My name's {n}. Welcome to Vietnam!", 'Mình tên {n}. Chào mừng bạn đến Việt Nam!', "Thank you! Everyone is so friendly here.", 'Cảm ơn bạn! Ở đây ai cũng thân thiện.']]],
+    ["Do you live around here?", 'Bạn sống gần đây à?', [["Yes, I was born and raised here.", 'Vâng, mình sinh ra và lớn lên ở đây.', "So you know all the best places!", 'Vậy là bạn biết hết chỗ hay rồi!'], ["Yes, my house is just down the road.", 'Vâng, nhà mình ở cuối con đường này.', "What a nice neighborhood!", 'Khu này dễ chịu thật!']]],
+    ["I love this place. It's so different from London.", 'Mình thích nơi này lắm. Khác hẳn Luân Đôn.', [["Really? What's London like?", 'Thật à? Luân Đôn thế nào?', "It's big, busy, and it rains a lot!", 'Rộng lớn, đông đúc và hay mưa!'], ["How long are you staying in Vietnam?", 'Bạn ở Việt Nam bao lâu?', "Three weeks. I wish it were longer.", 'Ba tuần. Ước gì được lâu hơn.']]],
+    ["What do you do? Are you a student?", 'Bạn làm gì? Bạn là học sinh à?', [["Yes, I'm in high school. How about you?", 'Vâng, mình học trung học. Còn bạn?', "I'm a nurse back home.", 'Ở quê nhà mình là y tá.'], ["I'm a teacher. I teach math.", 'Mình là giáo viên. Mình dạy Toán.', "Wow, I was terrible at math!", 'Ôi, hồi xưa mình học Toán dở lắm!']]],
+    ["Could we take a photo together?", 'Mình chụp chung một tấm ảnh được không?', [["Sure! Let's take one by the river.", 'Được chứ! Mình chụp ở bờ sông đi.', '', ''], ["Of course. Could you send it to me later?", 'Tất nhiên. Lát nữa bạn gửi cho mình nhé?', "No problem!", 'Không thành vấn đề!']]]],
+    bye:["It was lovely chatting with you. Take care!", 'Nói chuyện với bạn rất vui. Giữ gìn sức khỏe nhé!']},
+  {id:'fx_slow', lv:0, ic:'🇦🇺', who:'David', role:'khách người Úc', en:"When you don't understand", vi:'Khi nghe không kịp', t:[
+    ["G'day! I'm looking for a place to grab a bite. Any tips?", 'Chào bạn! Mình đang tìm chỗ ăn nhanh. Bạn gợi ý được không?', [["Sorry, could you speak more slowly, please?", 'Xin lỗi, bạn nói chậm hơn được không?', "Sure! I am looking for a place to eat.", 'Được! Mình đang tìm chỗ ăn.'], ["Sorry, I didn't catch that. Could you say it again?", 'Xin lỗi, mình nghe không kịp. Bạn nói lại được không?', "No worries. I want to eat something.", 'Không sao. Mình muốn ăn gì đó.']]],
+    ["I'm absolutely starving!", 'Mình đói lả rồi!', [["What does \"starving\" mean?", '"Starving" nghĩa là gì vậy?', "It means very, very hungry.", 'Nghĩa là rất, rất đói.'], ["Do you mean you are very hungry?", 'Ý bạn là bạn rất đói phải không?', "Yes, exactly!", 'Đúng vậy!']]],
+    ["Is there a noodle place nearby?", 'Gần đây có quán bún mì nào không?', [["Yes, there's a good one near the market.", 'Có, có một quán ngon gần chợ.', "Perfect. What is it called?", 'Hay quá. Quán tên gì?'], ["Let me think. Yes, there's one on this street.", 'Để mình nghĩ. Có, một quán ngay trên đường này.', "Great, that's close.", 'Tuyệt, gần đây thôi.']]],
+    ["How do you spell the name?", 'Tên đó viết thế nào?', [["I'll write it down for you.", 'Mình viết ra cho bạn nhé.', "Thanks, that really helps.", 'Cảm ơn, vậy tiện quá.'], ["Let me show you on the map.", 'Để mình chỉ trên bản đồ cho bạn.', "Oh, now I see it.", 'À, mình thấy rồi.']]],
+    ["How do I say \"thank you\" in Vietnamese?", '"Thank you" nói tiếng Việt thế nào?', [["We say \"cảm ơn\". Please repeat after me.", 'Tụi mình nói "cảm ơn". Bạn lặp lại theo mình nhé.', "Cam on! Did I say it right?", 'Cảm ơn! Mình nói đúng chưa?'], ["It's \"cảm ơn\". It's easy!", 'Là "cảm ơn". Dễ lắm!', "Cam on! That's fun.", 'Cảm ơn! Vui thật.']]],
+    ["Your English is really good, mate.", 'Tiếng Anh của bạn tốt lắm.', [["Thank you. I'm still learning.", 'Cảm ơn bạn. Mình vẫn đang học.', '', ''], ["Thanks! Talking with you helps me a lot.", 'Cảm ơn! Nói chuyện với bạn giúp mình nhiều lắm.', '', '']]]],
+    bye:["Keep it up! Cheers, and see you around.", 'Cứ thế nhé! Cảm ơn bạn, hẹn gặp lại.']},
+  {id:'fx_way', lv:0, ic:'🇺🇸', who:'Jack', role:'du khách người Mỹ', en:'Helping a lost traveler', vi:'Chỉ đường cho khách', t:[
+    ["Excuse me, I think I'm lost. Can you help me?", 'Xin lỗi, hình như tôi bị lạc. Bạn giúp tôi được không?', [["Sure. Where do you want to go?", 'Được chứ. Bạn muốn đi đâu?', "I need to get to the ferry.", 'Tôi cần đến bến phà.'], ["No problem. What are you looking for?", 'Không sao. Bạn đang tìm gì?', "I'm looking for the ferry station.", 'Tôi đang tìm bến phà.']]],
+    ["Is it far from here?", 'Chỗ đó có xa đây không?', [["No, it's about ten minutes on foot.", 'Không, đi bộ khoảng mười phút.', "Oh, that's not bad.", 'Ồ, vậy cũng gần.'], ["It's quite far. You should take a taxi.", 'Khá xa. Bạn nên đi taxi.', "Okay, good to know.", 'Được, may mà hỏi bạn.']]],
+    ["Which way should I go?", 'Tôi nên đi hướng nào?', [["Go straight, then turn right at the market.", 'Đi thẳng, rồi rẽ phải ở chợ.', "Straight, then right at the market. Got it.", 'Thẳng, rồi phải ở chợ. Tôi nhớ rồi.'], ["Cross the bridge and turn left.", 'Qua cầu rồi rẽ trái.', "Over the bridge, then left. Got it.", 'Qua cầu, rồi trái. Tôi nhớ rồi.']]],
+    ["What time does the last ferry leave?", 'Chuyến phà cuối chạy lúc mấy giờ?', [["I'm not sure. You should ask at the station.", 'Mình không chắc. Bạn nên hỏi ở bến.', "Good idea. I'll ask there.", 'Ý hay. Tôi sẽ hỏi ở đó.'], ["Let me check on my phone for you.", 'Để mình xem trên điện thoại giúp bạn.', "You're so kind. Thank you.", 'Bạn tốt quá. Cảm ơn bạn.']]],
+    ["Is it safe to walk there at night?", 'Đi bộ tới đó ban đêm có an toàn không?', [["Yes, but be careful of the motorbikes.", 'An toàn, nhưng cẩn thận xe máy nhé.', "Ha ha, there are so many of them!", 'Ha ha, xe máy nhiều thật!'], ["I can walk with you. I'm going that way.", 'Mình đi cùng bạn được. Mình cũng đi hướng đó.', "That would be awesome!", 'Vậy thì tuyệt quá!']]]],
+    bye:["You saved my day. Thanks a million!", 'Bạn đã cứu tôi hôm nay. Cảm ơn bạn rất nhiều!']},
+  {id:'fx_food', lv:0, ic:'🇫🇷', who:'Sophie', role:'du khách người Pháp', en:'Introducing Vietnamese food', vi:'Giới thiệu món ăn Việt', t:[
+    ["Everything smells so good! What do you recommend?", 'Món nào cũng thơm! Bạn gợi ý món gì?', [["You should try pho. It's our most famous dish.", 'Bạn nên thử phở. Đó là món nổi tiếng nhất của nước mình.', "I've heard about it. I'm excited!", 'Mình có nghe nói. Háo hức quá!'], ["Try a banh mi. It's a Vietnamese sandwich.", 'Thử bánh mì đi. Đó là bánh mì kẹp kiểu Việt Nam.', "Bread? I'm French, so I love bread!", 'Bánh mì à? Mình người Pháp nên mê bánh mì lắm!']]],
+    ["What's in it?", 'Trong đó có gì?', [["It has rice noodles, beef, and fresh herbs.", 'Có bánh phở, thịt bò và rau thơm.', "That sounds healthy.", 'Nghe tốt cho sức khỏe.'], ["There's meat, vegetables, and some chili.", 'Có thịt, rau và một ít ớt.', "Hmm, chili?", 'Ừm, có ớt à?']]],
+    ["Is it very spicy?", 'Có cay lắm không?', [["Not at all. You can add chili if you like.", 'Không cay đâu. Bạn thích thì cho thêm ớt.', "Good. I can't eat very spicy food.", 'May quá. Mình không ăn cay nhiều được.'], ["A little. I can ask them to make it less spicy.", 'Hơi cay. Mình nhờ quán làm bớt cay được.', "Yes, please. Thank you!", 'Vâng, nhờ bạn. Cảm ơn nhé!']]],
+    ["How do I eat this? With a fork?", 'Món này ăn thế nào? Dùng nĩa à?', [["We use chopsticks. Let me show you how.", 'Tụi mình dùng đũa. Để mình chỉ cho bạn.', "This is harder than it looks!", 'Khó hơn mình tưởng!'], ["You can just use your hands.", 'Bạn cứ cầm tay ăn.', "I like that!", 'Mình thích vậy!']]],
+    ["Wow, it's amazing! Can I treat you to lunch?", 'Ôi, ngon tuyệt! Mình mời bạn bữa trưa nhé?', [["That's very kind, but today it's my treat.", 'Bạn tốt quá, nhưng hôm nay để mình mời.', '', ''], ["Thank you! Next time, I'll treat you.", 'Cảm ơn bạn! Lần sau mình mời lại nhé.', '', '']]]],
+    bye:["Vietnamese food is the best. I want the recipe!", 'Món Việt Nam ngon nhất. Mình muốn xin công thức!']},
+  {id:'fx_market', lv:0, ic:'🇨🇦', who:'Tom', role:'khách người Canada', en:'Selling to a foreign customer', vi:'Bán hàng cho khách nước ngoài', t:[
+    ["Hello! How much are these mangoes?", 'Chào bạn! Xoài này bao nhiêu tiền?', [["They're forty thousand dong a kilo.", 'Bốn mươi nghìn đồng một ký.', "That's really cheap!", 'Rẻ thật!'], ["Hello! Forty thousand for one kilo.", 'Chào bạn! Một ký bốn mươi nghìn.', "Okay, that sounds fair.", 'Được, giá hợp lí.']]],
+    ["Are they sweet or sour?", 'Xoài ngọt hay chua?', [["Very sweet. Would you like to try some?", 'Ngọt lắm. Bạn ăn thử không?', "Yes, please! Mmm, delicious.", 'Có! Ưm, ngon quá.'], ["The yellow ones are sweet. The green ones are sour.", 'Trái vàng thì ngọt. Trái xanh thì chua.', "I'll go for the yellow ones.", 'Vậy tôi lấy trái vàng.']]],
+    ["Can I have two kilos, please?", 'Cho tôi hai ký nhé?', [["Sure. That's eighty thousand dong.", 'Vâng. Tám mươi nghìn đồng.', "Here you go.", 'Tiền đây.'], ["Of course. Anything else?", 'Dạ được. Bạn lấy gì nữa không?', "No, that's all for now.", 'Không, vậy đủ rồi.']]],
+    ["I only have a five hundred thousand note. Is that okay?", 'Tôi chỉ có tờ năm trăm nghìn. Được không?', [["Yes. Here is your change.", 'Được. Tiền thối của bạn đây.', "Thank you so much.", 'Cảm ơn nhiều.'], ["Do you have anything smaller?", 'Bạn có tờ nào nhỏ hơn không?', "Let me check. Yes, here it is.", 'Để tôi xem. Có, đây.']]],
+    ["What's this fruit with the spikes?", 'Trái có gai này là trái gì?', [["It's durian. It smells strong but tastes great.", 'Đó là sầu riêng. Mùi nồng nhưng rất ngon.', "Maybe I'll be brave tomorrow!", 'Có lẽ mai tôi sẽ can đảm thử!'], ["It's called durian, the king of fruits.", 'Gọi là sầu riêng, vua của các loại trái cây.', "The king? Then I must try it.", 'Vua à? Vậy tôi phải thử.']]]],
+    bye:["Thanks for your help. Have a great day!", 'Cảm ơn bạn đã giúp. Chúc một ngày tốt lành!']},
+  {id:'fx_tet', lv:0, ic:'🇩🇪', who:'Anna', role:'sinh viên người Đức', en:'Talking about Tet', vi:'Kể về Tết và phong tục', t:[
+    ["What's the biggest holiday in Vietnam?", 'Ngày lễ lớn nhất ở Việt Nam là gì?', [["It's Tet, our Lunar New Year.", 'Là Tết Nguyên đán, năm mới âm lịch.', "I'd love to learn more about it.", 'Mình rất muốn biết thêm.'], ["Tet is the most important holiday for us.", 'Tết là ngày lễ quan trọng nhất của tụi mình.', "Is it like Christmas in Germany?", 'Có giống Giáng sinh ở Đức không?']]],
+    ["When is it?", 'Tết vào lúc nào?', [["It's usually in late January or February.", 'Thường vào cuối tháng Một hoặc tháng Hai.', "So the date changes every year.", 'Vậy là ngày thay đổi mỗi năm.'], ["It follows the lunar calendar, so the date changes.", 'Tết theo âm lịch nên ngày thay đổi.', "How interesting!", 'Thú vị thật!']]],
+    ["What do people do during Tet?", 'Ngày Tết mọi người làm gì?', [["Everyone goes home to be with their family.", 'Mọi người về nhà sum họp với gia đình.', "That's really beautiful.", 'Ý nghĩa quá.'], ["We clean the house and cook special food.", 'Tụi mình dọn nhà và nấu món đặc biệt.', "What kind of food?", 'Món gì vậy?']]],
+    ["I heard children get money. Is that true?", 'Mình nghe nói trẻ em được cho tiền. Đúng không?', [["Yes, it's lucky money in a red envelope.", 'Đúng, đó là tiền lì xì trong bao đỏ.', "I want to be a child again!", 'Mình muốn làm trẻ con lại quá!'], ["Yes, and we wish older people good health.", 'Đúng, và tụi mình chúc người lớn sức khỏe.', "What a lovely tradition.", 'Truyền thống thật đẹp.']]],
+    ["Is there anything I should not do?", 'Có điều gì mình không nên làm không?', [["Don't sweep the floor on the first day.", 'Đừng quét nhà vào ngày mồng Một.', "Why not?", 'Sao vậy?'], ["Ask first before you visit on the first morning.", 'Hỏi trước khi đến nhà ai vào sáng mồng Một.', "Oh, I didn't know that.", 'Ồ, mình không biết điều đó.']]],
+    ["Could you explain the reason?", 'Bạn giải thích lí do được không?', [["People believe it brings good luck for the year.", 'Người ta tin như vậy thì cả năm may mắn.', '', ''], ["It's an old custom from our grandparents.", 'Đó là phong tục xưa từ thời ông bà.', '', '']]]],
+    bye:["Thank you for sharing. I hope to celebrate Tet here!", 'Cảm ơn bạn đã chia sẻ. Mong được ăn Tết ở đây!']},
+  {id:'fx_school', lv:0, ic:'🏫', who:'Mr. Brown', role:'thầy giáo người Mỹ', en:'A foreign guest at school', vi:'Đón khách nước ngoài đến trường', t:[
+    ["Good morning! Thank you for having me.", 'Chào buổi sáng! Cảm ơn các bạn đã đón tiếp.', [["Good morning, sir. Welcome to our school!", 'Chào thầy ạ. Chào mừng thầy đến trường chúng em!', "I'm happy to be here.", 'Tôi rất vui được đến đây.'], ["It's an honor to have you here.", 'Chúng em rất vinh dự được đón thầy.', "The honor is mine.", 'Vinh dự là của tôi.']]],
+    ["Could you show me around?", 'Em dẫn tôi đi tham quan được không?', [["Certainly. This way, please.", 'Dạ được. Mời thầy đi lối này.', "Thank you. What a green school!", 'Cảm ơn em. Trường nhiều cây xanh quá!'], ["Sure. Let's start with the library.", 'Dạ. Mình bắt đầu từ thư viện nhé.', "Great, I love libraries.", 'Tuyệt, tôi thích thư viện.']]],
+    ["How many students are there in your class?", 'Lớp em có bao nhiêu học sinh?', [["There are forty-four students in my class.", 'Lớp em có bốn mươi bốn học sinh.', "That's a big class!", 'Lớp đông thật!'], ["About forty. We help each other a lot.", 'Khoảng bốn mươi. Chúng em giúp nhau nhiều lắm.', "That's the right spirit.", 'Tinh thần như vậy là đúng.']]],
+    ["What subjects do you find difficult?", 'Em thấy môn nào khó?', [["English listening is hard for me.", 'Em thấy nghe tiếng Anh khó.', "Listen a little every day. It works!", 'Mỗi ngày nghe một chút. Hiệu quả đấy!'], ["Physics is hard, but I enjoy it.", 'Vật lí khó, nhưng em thích.', "Enjoying it is half the battle.", 'Thích là đã thành công một nửa.']]],
+    ["Do you have any questions for me?", 'Em có câu hỏi nào cho tôi không?', [["Yes. What is school like in America?", 'Dạ có. Trường học ở Mỹ thế nào ạ?', "Students choose many of their own classes.", 'Học sinh được tự chọn nhiều môn học.'], ["How can I speak English more naturally?", 'Làm sao để em nói tiếng Anh tự nhiên hơn ạ?', "Don't be afraid of making mistakes.", 'Đừng sợ mắc lỗi.']]]],
+    bye:["You were a wonderful guide. Good luck with your studies!", 'Em là người hướng dẫn tuyệt vời. Chúc em học tốt!']},
+  {id:'fx_call', lv:0, ic:'🇯🇵', who:'Yuki', role:'bạn học người Nhật', en:'A video call with a foreign friend', vi:'Gọi video với bạn nước ngoài', t:[
+    ["Hi! Can you hear me?", 'Chào bạn! Bạn nghe mình không?', [["Yes, I can hear you loud and clear.", 'Có, mình nghe rất rõ.', "Great! It's so good to see you.", 'Tuyệt! Gặp bạn vui quá.'], ["Your voice is breaking up a little.", 'Tiếng của bạn hơi bị ngắt quãng.', "Let me move closer to the router. Better?", 'Để mình lại gần bộ phát mạng. Đỡ chưa?']]],
+    ["What time is it there?", 'Chỗ bạn mấy giờ rồi?', [["It's seven in the evening. And there?", 'Bảy giờ tối. Còn chỗ bạn?', "It's nine here. Japan is two hours ahead.", 'Ở đây chín giờ. Nhật sớm hơn hai tiếng.'], ["It's two hours earlier than Japan.", 'Trễ hơn Nhật hai tiếng.', "Right, I always forget!", 'Đúng rồi, mình quên hoài!']]],
+    ["What have you been up to lately?", 'Dạo này bạn làm gì?', [["I've been busy with my exams.", 'Mình bận thi.', "Me too! Good luck to us.", 'Mình cũng vậy! Chúc tụi mình may mắn.'], ["Not much. Just school and homework.", 'Không có gì nhiều. Chỉ đi học và làm bài tập.', "Same here.", 'Mình cũng thế.']]],
+    ["Do you want to practice English every week?", 'Bạn muốn luyện tiếng Anh mỗi tuần không?', [["That's a great idea. How about Sunday?", 'Ý hay đó. Chủ nhật được không?', "Sunday works for me.", 'Chủ nhật được đấy.'], ["I'd love to, but I'm shy.", 'Mình rất muốn, nhưng mình ngại.', "Don't be! We're friends.", 'Đừng ngại! Mình là bạn mà.']]],
+    ["Will you visit Japan someday?", 'Sau này bạn sẽ đến Nhật chứ?', [["I hope so. I want to see the cherry blossoms.", 'Mình mong vậy. Mình muốn ngắm hoa anh đào.', "Come in spring. I'll be your guide!", 'Đến vào mùa xuân nhé. Mình dẫn bạn đi!'], ["Yes, and you should come to Vietnam, too.", 'Có, và bạn cũng nên đến Việt Nam nhé.', "I will. I promise!", 'Mình sẽ đến. Hứa đó!']]]],
+    bye:["My mom is calling me. Talk to you on Sunday!", 'Mẹ mình gọi rồi. Chủ nhật nói chuyện tiếp nhé!']},
+  {id:'fx_sos', lv:0, ic:'🆘', who:'Lisa', role:'du khách người Úc', en:'Helping in an emergency', vi:'Giúp khách gặp sự cố', t:[
+    ["Please help me! I can't find my bag.", 'Giúp tôi với! Tôi không tìm thấy túi xách.', [["Stay calm. When did you last see it?", 'Bình tĩnh nhé. Lần cuối bạn thấy nó là khi nào?', "I had it in the café ten minutes ago.", 'Mười phút trước tôi còn để ở quán cà phê.'], ["Don't worry. What does it look like?", 'Đừng lo. Nó trông thế nào?', "It's small and black, with a red zipper.", 'Túi nhỏ màu đen, dây kéo đỏ.']]],
+    ["My passport and phone are in it!", 'Hộ chiếu và điện thoại của tôi ở trong đó!', [["Let's go back to the café and ask.", 'Mình quay lại quán cà phê hỏi đi.', "Okay. Please come with me.", 'Được. Bạn đi cùng tôi nhé.'], ["You can use my phone to call your number.", 'Bạn dùng điện thoại của mình gọi vào số của bạn đi.', "Thank you. It's ringing!", 'Cảm ơn bạn. Có đổ chuông!']]],
+    ["What if we can't find it?", 'Nếu không tìm thấy thì sao?', [["Then I'll take you to the police station.", 'Thì mình đưa bạn đến công an.', "I don't speak Vietnamese.", 'Tôi không nói được tiếng Việt.'], ["You should call your embassy.", 'Bạn nên gọi cho đại sứ quán.', "You're right. I need their number.", 'Bạn nói đúng. Tôi cần số của họ.']]],
+    ["I feel dizzy. I think I need to sit down.", 'Tôi chóng mặt. Chắc tôi cần ngồi xuống.', [["Sit here in the shade. I'll get you some water.", 'Ngồi đây cho mát. Mình lấy nước cho bạn.', "Thank you. It's so hot today.", 'Cảm ơn bạn. Hôm nay nóng quá.'], ["Do you need a doctor?", 'Bạn có cần bác sĩ không?', "No, I'm just tired and worried.", 'Không, tôi chỉ mệt và lo thôi.']]],
+    ["Look! The waiter has my bag!", 'Nhìn kìa! Anh phục vụ đang cầm túi của tôi!', [["That's wonderful! Please check your things.", 'Mừng quá! Bạn kiểm tra đồ đi.', "Everything is here!", 'Còn đủ hết!'], ["I'm so glad you got it back.", 'Mình mừng vì bạn tìm lại được.', "I can't believe it!", 'Không thể tin được!']]]],
+    bye:["I'll never forget your kindness. Thank you!", 'Tôi sẽ không bao giờ quên lòng tốt của bạn. Cảm ơn!']},
+  {id:'fx_stay', lv:0, ic:'🏡', who:'Mark', role:'khách người Anh', en:'Welcoming a homestay guest', vi:'Đón khách ở nhà nghỉ, homestay', t:[
+    ["Hi, I have a booking under the name Mark Wilson.", 'Chào bạn, tôi có đặt phòng tên Mark Wilson.', [["Welcome, Mr. Wilson! How was your trip?", 'Chào mừng ông Wilson! Chuyến đi thế nào ạ?', "Long, but the view was beautiful.", 'Dài, nhưng cảnh rất đẹp.'], ["Yes, for two nights. May I see your passport?", 'Vâng, hai đêm. Cho tôi xem hộ chiếu được không?', "Of course. Here it is.", 'Tất nhiên. Đây ạ.']]],
+    ["Is breakfast included?", 'Có bao gồm bữa sáng không?', [["Yes, it's from six to nine in the morning.", 'Có, từ sáu giờ đến chín giờ sáng.', "Perfect, I'm an early riser.", 'Tuyệt, tôi hay dậy sớm.'], ["Yes. Would you like Vietnamese or Western food?", 'Có. Ông thích món Việt hay món Tây?', "Vietnamese, please!", 'Món Việt nhé!']]],
+    ["What's the Wi-Fi password?", 'Mật khẩu Wi-Fi là gì?', [["It's on the card in your room.", 'Có ghi trên tấm thẻ trong phòng.', "Brilliant, thanks.", 'Tuyệt, cảm ơn.'], ["Let me type it in for you.", 'Để tôi nhập giúp ông.', "That's very kind of you.", 'Bạn tử tế quá.']]],
+    ["What can I do around here tomorrow?", 'Ngày mai quanh đây có gì chơi?', [["You can take a boat trip on the river.", 'Ông có thể đi thuyền trên sông.', "That sounds fantastic!", 'Nghe tuyệt vời!'], ["I can take you to a fruit garden.", 'Tôi có thể đưa ông đi vườn trái cây.', "Yes, I'd love that.", 'Vâng, tôi rất thích.']]],
+    ["The air conditioner isn't working. Could you have a look?", 'Máy lạnh không chạy. Bạn xem giúp được không?', [["I'm so sorry. I'll fix it right away.", 'Tôi rất xin lỗi. Tôi sửa ngay ạ.', "No rush. Thank you.", 'Không gấp đâu. Cảm ơn bạn.'], ["Sorry about that. Let me move you to another room.", 'Xin lỗi về việc này. Để tôi đổi phòng cho ông.', "That works for me.", 'Vậy cũng được.']]]],
+    bye:["You've made me feel at home. Good night!", 'Bạn làm tôi thấy như ở nhà. Chúc ngủ ngon!']}
+  ];
+
+    EN_TOPICS = EN_FX.concat(EN_TOPICS);
+    var EN = {on:false, t:null, i:0, sel:-1, log:[], id:0, rec:null, hear:false, tm:[], mute:false}, box = $('#enbox'), MC = window.MimiClass || {};
+    function pget(){ var o = MC.loadJ ? MC.loadJ('mimi_en', null) : null; return o && typeof o === 'object' ? o : {best:{}, vi:true, ms:185}; }
+    function pset(f){ var o = pget(); o.best = o.best || {}; f(o); if(MC.saveJ) MC.saveJ('mimi_en', o); }
+    function uname(){ var n = ''; try { n = localStorage.getItem('mimi_user') || ''; } catch(e){} n = n.trim().split(/\s+/).pop() || ''; n = n.normalize('NFC').replace(/[^\p{L}]/gu, ''); return n ? n.charAt(0).toUpperCase() + n.slice(1) : 'Nam'; }
+    function bare(s){ return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D'); }
+    function voiceTx(t){ var n = uname(), v = bare(/^D/.test(n) ? 'Y' + n.slice(1) : n); t = t.split(n).join(v); return bare(t); } // cùng số chữ nên vị trí từ không lệch
+    function fill(s){ return String(s || '').replace(/\{n\}/g, uname()); }
+    function btn(c, t, fn, lb){ var b = h('button', c, t); b.type = 'button'; if(lb) b.setAttribute('aria-label', lb); b.onclick = fn; return b; }
+
+    /* --- chữ chạy --- */
+    function words(text, cls){ var p = h('p', 'enk ' + (cls || '')), off = 0; p.lang = 'en'; p.ws = []; text.split(' ').forEach(function(w, i){ if(i) p.append(' '); var s = h('span', 'w', w); s.onclick = function(e){ e.stopPropagation(); var q = w.replace(/^[^A-Za-z]+|[^A-Za-z']+$/g, ''); if(q) say(q, null, null, {rate:0.75, word:s}); }; p.append(s); p.ws.push({e:s, a:off, t:w}); off += w.length + 1; }); return p; }
+    function syl(w){ var m = w.toLowerCase().replace(/[^a-z]/g, '').replace(/e$/, '').match(/[aeiouy]+/g); return (m ? m.length : 1) + 0.45 + (/[.!?]$/.test(w) ? 1.6 : /[,;:]$/.test(w) ? 0.9 : 0); }
+    function mark(p, k){ if(p) p.ws.forEach(function(w, i){ w.e.classList.toggle('on', i === k); w.e.classList.toggle('dn', i < k); }); pulse = 1; }
+    function clearT(){ EN.tm.forEach(clearTimeout); EN.tm = []; }
+    function hush(){ EN.id++; clearT(); [].forEach.call(box.querySelectorAll('.w.on,.w.dn'), function(e){ e.classList.remove('on', 'dn'); }); stopSpeaking(); }
+    function say(text, p, done, o){
+      o = o || {}; hush(); hearOff(); var id = EN.id, sid = speakId, rate = o.rate || 0.92, t0 = 0, real = false, ended = false, started = false, sum = 0, ws = p ? p.ws : [], ms = Math.max(90, Math.min(420, pget().ms || 185));
+      ws.forEach(function(w){ sum += syl(w.t); });
+      function live(){ return id === EN.id && EN.on; }
+      function run(){ if(started) return; started = true; t0 = Date.now(); var acc = 0; ws.forEach(function(w, i){ var at = acc * ms / rate; acc += syl(w.t); EN.tm.push(setTimeout(function(){ if(live() && !real) mark(p, i); }, at)); }); if(o.word) o.word.classList.add('on'); }
+      function fin(ok){ if(ended || !live()) return; ended = true; clearT(); if(ok && !real && ws.length > 3){ var r = (Date.now() - t0) * rate / sum; if(r > 90 && r < 420) pset(function(z){ z.ms = Math.round((z.ms || 185) * 0.5 + r * 0.5); }); }
+        if(p) p.ws.forEach(function(w){ w.e.classList.remove('on', 'dn'); }); if(o.word) o.word.classList.remove('on'); if(st === 'speaking') setState('idle'); if(done) done(); }
+      function silent(){ EN.mute = true; note5('Máy chưa đọc được tiếng Anh. Vào Cài đặt điện thoại → Chuyển văn bản thành giọng nói → tải gói English (US). Chữ vẫn chạy để bạn đọc theo.'); setState('speaking'); run(); EN.tm.push(setTimeout(function(){ fin(false); }, sum * ms / rate + 300)); }
+      if(!hasTTS || EN.mute || forceRobot()){ if(p) silent(); else fin(false); return; }
+      try { var s = window.speechSynthesis, u = new SpeechSynthesisUtterance(voiceTx(text)), vs = s.getVoices ? s.getVoices() : [], E = vs.filter(function(v){ return /^en/i.test(v.lang); }), US = E.filter(function(v){ return /^en[-_]us/i.test(v.lang); }); u.lang = 'en-US'; u.rate = rate; u.pitch = o.pitch || 1;
+        var v = US.filter(function(x){ return /natural|google|aria|jenny|zira|samantha/i.test(x.name); })[0] || US[0] || E[0]; if(v) u.voice = v;
+        u.onstart = function(){ if(live()) run(); };
+        u.onboundary = function(e){ if(!live()) return; pulse = 1; if(!p || !e || typeof e.charIndex !== 'number' || (e.name && e.name !== 'word')) return; if(!started) run(); if(e.charIndex > 0) real = true; var k = 0; ws.forEach(function(w, i){ if(w.a <= e.charIndex) k = i; }); mark(p, k); };
+        u.onend = function(){ if(!started) run(); fin(true); }; u.onerror = function(e){ if(!live()) return; if(e && (e.error === 'interrupted' || e.error === 'canceled')) return; clearT(); started = false; if(p) silent(); else fin(false); };
+        EN.u = u; s.speak(u); setState('speaking'); spoke = true;
+        EN.tm.push(setTimeout(function(){ if(live() && !started && !ended){ try { s.cancel(); } catch(z){} if(p) silent(); else fin(false); } }, 3500));
+      } catch(e){ if(p) silent(); else fin(false); }
+    }
+    function note5(t){ var e = $('#ennote'); if(e){ e.textContent = t || ''; e.hidden = !t; } }
+
+    /* --- so lời nói với câu mẫu --- */
+    var NUM = {0:'zero', 1:'one', 2:'two', 3:'three', 4:'four', 5:'five', 6:'six', 7:'seven', 8:'eight', 9:'nine', 10:'ten', 11:'eleven', 12:'twelve', 13:'thirteen', 14:'fourteen', 15:'fifteen', 16:'sixteen', 17:'seventeen', 18:'eighteen', 19:'nineteen', 20:'twenty', 30:'thirty', 40:'forty', 50:'fifty', 60:'sixty', 70:'seventy', 80:'eighty', 90:'ninety'};
+    function num(n){ n = +n; if(NUM[n]) return NUM[n]; if(n < 100) return NUM[n - n % 10] + ' ' + NUM[n % 10]; if(n < 1000) return NUM[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' ' + num(n % 100) : ''); return String(n); }
+    var CT = [[/\bcan't\b/g, 'can not'], [/\bcannot\b/g, 'can not'], [/\bwon't\b/g, 'will not'], [/n't\b/g, ' not'], [/\bi'm\b/g, 'i am'], [/'re\b/g, ' are'], [/'ll\b/g, ' will'], [/'ve\b/g, ' have'], [/\bi'd\b/g, 'i would'], [/\blet's\b/g, 'let us'], [/\b(it|that|what|he|she|here|there|who|where)'s\b/g, '$1 is']];
+    function toks(s){ s = bare(String(s)).toLowerCase().replace(/[’‘`]/g, "'").replace(/\b5:30\b/g, 'five thirty').replace(/\b(\d+):00\b/g, "$1 o'clock").replace(/3\/4|¾/g, ' three quarters ').replace(/1\/2|½/g, ' one half ').replace(/%/g, ' percent ').replace(/²/g, ' squared ').replace(/°/g, ' degrees ').replace(/\s*=\s*/g, ' equals ').replace(/\s*\+\s*/g, ' plus ').replace(/\s*[×*]\s*/g, ' times ').replace(/\bt-?\s?shirts?\b/g, 'tshirt').replace(/\bmathematics\b|\bmaths\b/g, 'math').replace(/\bokay\b/g, 'ok').replace(/\bfavourite\b/g, 'favorite').replace(/\bcolour\b/g, 'color'); CT.forEach(function(c){ s = s.replace(c[0], c[1]); });
+      return s.replace(/\d+/g, function(d){ return ' ' + num(d) + ' '; }).replace(/-/g, ' ').replace(/o'clock/g, 'oclock').replace(/'s\b/g, 's').replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean); }
+    function grade(target, heard){ // dãy con chung dài nhất theo từ; tên riêng không tính
+      var nm = bare(uname()).toLowerCase(), W = target.split(' ').map(function(w){ return /[\u00C0-\u1EF9]/.test(w) && w.indexOf(uname()) < 0 ? [] : toks(w); }), A = [], own = []; W.forEach(function(t, i){ t.forEach(function(x){ A.push(x); own.push(i); }); }); var B2 = toks(heard), n = A.length, m = B2.length, D = []; for(var i = 0; i <= n; i++){ D.push(new Array(m + 1).fill(0)); }
+      function eq(a, b){ return a === b || a === nm || (a.length > 3 && (a + 's' === b || b + 's' === a)); }
+      for(i = 1; i <= n; i++) for(var j = 1; j <= m; j++) D[i][j] = eq(A[i - 1], B2[j - 1]) ? D[i - 1][j - 1] + 1 : Math.max(D[i - 1][j], D[i][j - 1]);
+      var hit = {}, i2 = n, j2 = m; while(i2 > 0 && j2 > 0){ if(eq(A[i2 - 1], B2[j2 - 1]) && D[i2][j2] === D[i2 - 1][j2 - 1] + 1){ hit[i2 - 1] = 1; i2--; j2--; } else if(D[i2 - 1][j2] >= D[i2][j2 - 1]) i2--; else j2--; }
+      var okW = W.map(function(){ return true; }), good = 0, all = 0; A.forEach(function(a, k){ if(a === nm) return; all++; if(hit[k]) good++; else okW[own[k]] = false; }); return {p:all ? good / all : 0, ok:okW, good:good, all:all}; }
+    window.__enGrade = grade;
+
+    /* --- nghe người học nói --- */
+    function hearOff(){ var r = EN.rec; EN.rec = null; EN.hear = false; if(r){ r.onend = r.onresult = r.onerror = null; try { r.abort(); } catch(e){} if(st === 'listening') setState('idle'); } var m = $('#enmic'); if(m) m.setAttribute('aria-pressed', 'false'); }
+    function listen(){
+      if(EN.hear){ try { EN.rec.stop(); } catch(e){} return; }
+      hush(); hearOff(); if(listening && rec){ try { rec.abort(); } catch(e){} }
+      if(!SR){ note5('Máy này chưa nghe được giọng nói. Bạn chạm 🔊 nghe mẫu, đọc theo rồi bấm Tiếp.'); return; }
+      var r = EN.rec = new SR(), alts = [], err = ''; r.lang = 'en-US'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 5; note5('');
+      r.onstart = function(){ if(EN.rec !== r) return; EN.hear = true; setState('listening'); var m = $('#enmic'); if(m) m.setAttribute('aria-pressed', 'true'); $('#enheard').textContent = 'Mimi đang nghe… Bạn nói bằng tiếng Anh nhé.'; };
+      r.onresult = function(e){ if(EN.rec !== r) return; alts = ['']; var R = e.results, pre = ''; for(var i = 0; i < R.length; i++){ if(i === R.length - 1){ alts = []; for(var a = 0; a < R[i].length; a++) alts.push((pre + ' ' + R[i][a].transcript).trim()); } else pre += ' ' + R[i][0].transcript; } $('#enheard').textContent = '“' + alts[0] + '”'; };
+      r.onerror = function(e){ err = e && e.error || 'lỗi'; };
+      r.onend = function(){ if(EN.rec !== r) return; EN.rec = null; EN.hear = false; if(st === 'listening') setState('idle'); var m = $('#enmic'); if(m) m.setAttribute('aria-pressed', 'false');
+        if(!alts.length || !alts[0]){ $('#enheard').textContent = ''; note5(err === 'not-allowed' || err === 'service-not-allowed' ? 'Micro đang bị chặn. Bạn cho phép Mimi dùng micro trong Cài đặt máy.' : err === 'network' ? 'Nghe giọng nói cần có mạng.' : 'Mimi chưa nghe rõ. Bạn bấm micro và nói lại nhé.'); return; } judge(alts); };
+      try { r.start(); } catch(e){ EN.rec = null; note5('Chưa bật được micro. Bạn thử lại nhé.'); }
+    }
+    function judge(alts){
+      var O = EN.opts, best = null; O.forEach(function(o, k){ alts.forEach(function(a){ var g = grade(o.en, a), v = g.p + (k === EN.sel ? 0.25 : 0); if(!best || v > best.v) best = {v:v, k:k, g:g, a:a}; }); });
+      if(best.g.p < 0.25 && EN.sel < 0){ $('#enheard').textContent = 'Mimi nghe: “' + alts[0] + '”'; note5('Câu này chưa giống câu nào bên dưới. Bạn chọn một câu rồi nói lại nhé.'); return; }
+      pick(best.k, true); EN.res = best.g; var p = EN.opts[best.k].p; p.ws.forEach(function(w, i){ w.e.classList.add(best.g.ok[i] ? 'yes' : 'no'); });
+      var pc = Math.round(best.g.p * 100); $('#enheard').textContent = 'Mimi nghe: “' + best.a + '”'; EN.opts[best.k].sc = Math.max(EN.opts[best.k].sc || 0, pc);
+      var r = $('#enres'); r.hidden = false; r.className = 'enres ' + (pc >= 80 ? 'hi' : pc >= 50 ? 'mid' : 'lo'); r.textContent = (pc >= 80 ? '🎉 Rất tốt! ' : pc >= 50 ? '👍 Khá rồi. ' : '💪 Thử lại nhé. ') + 'Nghe đúng ' + best.g.good + '/' + best.g.all + ' từ' + (pc < 100 ? '. Chữ đỏ gạch chân: chạm để nghe mẫu.' : '.');
+      act(pc >= 80 ? 'celebrate' : pc >= 50 ? 'nod' : 'encourage'); try { r.scrollIntoView({block:'nearest'}); } catch(e){}
+    }
+
+    /* --- các màn --- */
+    function head(t, back){ var d = h('div', 'enhd'); d.append(btn('enbk', '‹ ' + back, goBack)); d.append(h('b', '', t)); return d; }
+    function viBtn(){ var v = btn('ens envi', '', function(){ pset(function(o){ o.vi = o.vi === false; }); viUi(); }); v.id = 'enviT'; return v; }
+    function viUi(){ var on = pget().vi !== false; box.classList.toggle('novi', !on); var b = $('#enviT'); if(b){ b.textContent = on ? 'Dịch: bật' : 'Dịch: tắt'; b.setAttribute('aria-pressed', on); } }
+    function goBack(){ if(EN.t){ hush(); hearOff(); EN.t = null; menu(); } else window.mimi5d(false); }
+    function menu(){
+      box.innerHTML = ''; EN.t = null; box.append(head('Đàm thoại tiếng Anh', 'Đóng')); var P = pget().best || {}, LV = ['🌍 Gặp người nước ngoài', 'Hằng ngày – dễ', 'Hằng ngày – vừa', 'Hằng ngày – khó'];
+      [0, 1, 2, 3].forEach(function(l){ box.append(h('div', 'enlv', LV[l])); var g = h('div', 'engrid'); EN_TOPICS.filter(function(t){ return t.lv === l; }).forEach(function(t){ var b = btn('entp', '', function(){ start(t); }); b.append(h('i', '', t.ic), h('b', '', t.vi), h('span', '', t.en)); if(t.who) b.append(h('small', '', t.who + ', ' + t.role)); if(P[t.id] != null) b.append(h('em', '', P[t.id] > 0 ? '★ ' + P[t.id] + '%' : '✓ Đã học')); g.append(b); }); box.append(g); });
+      viUi(); box.scrollTop = 0;
+    }
+    function start(t){ EN.t = t; EN.i = 0; EN.log = []; EN.pre = null; turn(); act('wave'); }
+    function bubble(en, vi, who){ var d = h('div', 'enm ' + (who || '')), p = words(en); d.append(p); var v = btn('envt', vi, function(e){ e.stopPropagation(); if(EN.all) return; hush(); hearOff(); speakParts([{text:vi, lang:'vi'}]); }, 'Nghĩa: ' + vi); d.append(v); d.p = p; return d; }
+    function turn(){
+      var T = EN.t, last = EN.i >= T.t.length, x = last ? [T.bye[0], T.bye[1], []] : T.t[EN.i], en = (EN.pre ? EN.pre[0] + ' ' : '') + fill(x[0]), vi = (EN.pre ? EN.pre[1] + ' ' : '') + fill(x[1]); EN.sel = -1; EN.res = null; EN.opts = [];
+      box.innerHTML = ''; box.append(head(T.ic + ' ' + T.vi, 'Chủ đề')); var pr = h('div', 'enpr'), bar = h('i'); bar.style.width = Math.round(EN.i * 100 / T.t.length) + '%'; pr.append(bar); box.append(pr);
+      var n = h('p', 'ennote'); n.id = 'ennote'; n.hidden = true; box.append(n);
+      box.append(h('div', 'enwho', who(T))); var m = bubble(en, vi, 'mi'); box.append(m); EN.log.push({en:en, vi:vi, who:'mi'});
+      var c = h('div', 'enctl'); c.append(btn('ens', '🔊 Nghe lại', function(){ say(en, m.p); }), btn('ens', '🐢 Nói chậm', function(){ say(en, m.p, null, {rate:0.62}); }), viBtn()); box.append(c);
+      if(last){ var f = btn('btn omwide', 'Xem kết quả', finish); box.append(f); viUi(); box.scrollTop = 0; say(en, m.p); act('celebrate'); return; }
+      box.append(h('div', 'enwho', 'Bạn nói một trong các câu này'));
+      x[2].forEach(function(o, k){ var q = {en:fill(o[0]), vi:fill(o[1]), re:o[2] ? [fill(o[2]), fill(o[3])] : null}, d = bubble(q.en, q.vi, 'op'); q.d = d; q.p = d.p; d.setAttribute('role', 'group'); var s = btn('ens sm', '🔊', function(e){ e.stopPropagation(); pick(k); say(q.en, q.p, null, {rate:0.8}); }, 'Nghe câu mẫu ' + (k + 1)); d.append(s); d.onclick = function(){ pick(k); }; EN.opts.push(q); box.append(d); });
+      var hd = h('p', 'enheard'); hd.id = 'enheard'; hd.setAttribute('aria-live', 'polite'); var rs = h('p', 'enres'); rs.id = 'enres'; rs.hidden = true; box.append(hd, rs);
+      var b = h('div', 'enbar'), mc = h('button', 'mic'); mc.type = 'button'; mc.id = 'enmic'; mc.setAttribute('aria-label', 'Bấm để nói tiếng Anh'); mc.setAttribute('aria-pressed', 'false'); mc.innerHTML = $('#mic').innerHTML; mc.onclick = listen; var nx = btn('btn', 'Tiếp ›', next); nx.id = 'ennext'; nx.disabled = true; b.append(h('span', 'enhint', 'Bấm micro rồi nói'), mc, nx); box.append(b); viUi(); box.scrollTop = 0; say(en, m.p);
+    }
+    function who(T){ return T.who ? T.who + ' – ' + T.role + ' (Mimi đóng vai)' : 'Mimi'; }
+    function pick(k, keep){ if(EN.sel !== k || keep) EN.opts.forEach(function(o, j){ o.d.classList.toggle('on', j === k); o.p.ws.forEach(function(w){ w.e.classList.remove('yes', 'no'); }); }); if(EN.sel !== k){ $('#enres').hidden = true; if(!keep) $('#enheard').textContent = ''; } EN.sel = k; note5(''); $('#ennext').disabled = false; }
+    function next(){ var o = EN.opts[EN.sel]; if(!o) return; hush(); hearOff(); EN.log.push({en:o.en, vi:o.vi, who:'me', sc:o.sc}); EN.pre = o.re; EN.i++; turn(); }
+    function finish(){
+      hush(); hearOff(); var T = EN.t, S = EN.log.filter(function(l){ return l.who === 'me'; }), G = S.filter(function(l){ return l.sc != null; }), av = G.length ? Math.round(G.reduce(function(a, l){ return a + l.sc; }, 0) / G.length) : 0; pset(function(o){ o.best[T.id] = Math.max(o.best[T.id] || 0, G.length === S.length ? av : 0); });
+      box.innerHTML = ''; box.append(head(T.ic + ' ' + T.vi, 'Chủ đề')); var n = h('p', 'ennote'); n.id = 'ennote'; n.hidden = true; box.append(n); box.append(h('p', 'enres ' + (!G.length || av >= 50 ? 'hi' : 'mid'), G.length ? '🏁 Bạn đã nói ' + G.length + '/' + S.length + ' câu, đúng trung bình ' + av + '% số từ.' : '🏁 Bạn đã học xong đoạn đàm thoại. Lần sau thử bấm micro để nói nhé.'));
+      var L = [], c = h('div', 'enctl'), pl = btn('btn', '▶ Nghe cả bài', function(){ if(EN.all){ EN.all = false; hush(); pl.textContent = '▶ Nghe cả bài'; return; } EN.all = true; pl.textContent = '■ Dừng'; var k = 0; (function go(){ if(!EN.all || !EN.on || k >= L.length || !document.body.contains(pl)){ EN.all = false; pl.textContent = '▶ Nghe cả bài'; return; } var l = L[k++]; try { l.d.scrollIntoView({block:'center'}); } catch(e){} say(l.en, l.d.p, function(){ setTimeout(go, 350); }, {pitch:l.who === 'me' ? 0.8 : 1.1}); })(); }); c.append(pl, btn('btn ghost', 'Luyện lại', function(){ EN.all = false; start(T); }), viBtn()); box.append(c);
+      EN.all = false; EN.log.forEach(function(l){ var d = bubble(l.en, l.vi, l.who === 'me' ? 'op' : 'mi'); if(l.sc != null) d.append(h('em', 'ensc', l.sc + '%')); d.onclick = function(){ if(!EN.all) say(l.en, d.p); }; box.append(d); L.push({en:l.en, d:d, who:l.who}); });
+      var I = EN_TOPICS.indexOf(T), N = EN_TOPICS[(I + 1) % EN_TOPICS.length]; box.append(btn('btn omwide', 'Chủ đề tiếp: ' + N.vi + ' ›', function(){ EN.all = false; start(N); })); viUi(); box.scrollTop = 0; act('celebrate');
+    }
+
+    /* --- mở, đóng --- */
+    var m5 = window.mimi5d;
+    window.mimi5d = function(on){ if(!on && EN.on){ EN.all = false; hush(); hearOff(); EN.on = false; EN.t = null; box.hidden = true; box.innerHTML = ''; stage.classList.remove('en'); window.__mimiBusy = false; var z = $('#ensum'); if(z) z.textContent = sum(); if(window.__mimiAuto) window.__mimiAuto(); } m5(on); };
+    window.mimiEn = function(){ if(EN.on) return; stopSpeaking(); if(listening && rec) try { rec.abort(); } catch(e){} EN.on = true; EN.mute = false; window.__mimiBusy = true; stage.classList.add('en'); box.hidden = false; m5(true); if(window.__size5) window.__size5(); menu(); act('wave'); };
+    window.__enBack = function(){ if(!EN.on) return false; EN.all = false; goBack(); return true; };
+    window.__enAsk = function(t){ t = String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd'); return /\b(dam thoai|hoi thoai|noi chuyen|tro chuyen|luyen noi|tap noi|giao tiep|luyen)\b.{0,16}\b(tieng anh|english)\b/.test(t) || /\b(english conversation|practice english|practise english|speak english with me)\b/.test(t); };
+    function sum(){ var b = pget().best || {}, k = Object.keys(b); return k.length ? 'Đã học ' + k.length + '/' + EN_TOPICS.length + ' chủ đề.' : EN_TOPICS.length + ' chủ đề, từ dễ đến khó.'; }
+    $('#ensum').textContent = sum(); $('#engo').onclick = $('#en5d').onclick = function(){ window.mimiEn(); };
+    document.addEventListener('visibilitychange', function(){ if(document.hidden && EN.on){ EN.all = false; hush(); hearOff(); } });
+  })();
 
   /* Cử chỉ theo cảm xúc (khung Action Triggers) */
   var G = null, GD = {wave:2.2, nod:1.4, nod_slow:6, shake:1.6, encourage:2.6, empathy:4, calm:5, breathe_in:4.5, breathe_out:4.5, stretch_right:7, stretch_left:7,
@@ -17140,7 +17467,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       var pt = t - FX.pop; if(pt >= 0 && pt < 1.3){ for(var q=0;q<NX;q++){ xp[q*3] += xv[q][0] * dt; xp[q*3+1] += xv[q][1] * dt; xp[q*3+2] += xv[q][2] * dt; xv[q][1] -= dt * 1.6; } xg.attributes.position.needsUpdate = true; spark.material.opacity = 1 - pt / 1.3; } else spark.material.opacity = 0;
     };
     var resize = function(){
-      var w = stage.clientWidth, hh = stage.clientHeight; if(!w || !hh) return;
+      var w = canvas.clientWidth, hh = canvas.clientHeight; if(!w || !hh) return;
       renderer.setPixelRatio(Math.max(1, Math.min(window.devicePixelRatio || 1, saver ? 1.5 : 3) * QF));
       renderer.setSize(w, hh, false); cam.aspect = w/hh; starMat.uniforms.uDpr.value = renderer.getPixelRatio();
       cam.position.z = Math.max(stage.classList.contains('s5') && cam.aspect >= 1 ? 12.2 : 10, 1.98 / (0.268 * cam.aspect)); cam.updateProjectionMatrix(); renderer.render(scene, cam);
@@ -17229,9 +17556,9 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     var c2 = document.createElement('canvas'); c2.id = 'cv'; c2.setAttribute('aria-label','Robot Mimi');
     canvas.parentNode.replaceChild(c2, canvas); canvas = c2;
     var ctx = canvas.getContext('2d');
-    var size2 = function(){ var d = saver ? 1 : Math.min(window.devicePixelRatio || 1, 2); canvas.width = Math.max(1, stage.clientWidth * d); canvas.height = Math.max(1, stage.clientHeight * d); };
+    var size2 = function(){ var d = saver ? 1 : Math.min(window.devicePixelRatio || 1, 2); canvas.width = Math.max(1, canvas.clientWidth * d); canvas.height = Math.max(1, canvas.clientHeight * d); };
     if(window.ResizeObserver){ new ResizeObserver(size2).observe(stage); } else { window.addEventListener('resize', size2); }
-    size2();
+    size2(); window.__size5 = size2;
     $('#saver').onchange = function(){ saver = $('#saver').checked; size2(); };
     var ell = function(x, y, rx, ry, col){ ctx.beginPath(); ctx.ellipse(x, y, Math.max(rx,0.1), Math.max(ry,0.1), 0, 0, Math.PI*2); ctx.fillStyle = col; ctx.fill(); };
     var draw2 = function(t){
@@ -18712,7 +19039,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#omrnatb').onclick = function(){ $$('#omrnat').click(); };
     $$('#omrout').addEventListener('toggle', function(){ if(!this.open) omCamStop(); });
     // phím Quay lại của điện thoại
-    window.mimiBack = function(){ if(document.body.contains($$('#stage')) && $$('#stage').classList.contains('s5')){ window.mimi5d(false); return true; } if(!$$('#omrvw').hidden){ vwClose(); return true; } if(!$$('#omrcamw').hidden){ omCamStop(); return true; } if($$('#omrout').open && OM.page !== 'home'){ if(OM.page === 'tpl'){ $$('#omrbkt').click(); return true; } if(OM.page === 'more' && OM.kb){ keyBack(); return true; } if(OM.page === 'more' || (OM.page === 'cls' && OM.back === 'home' && $$('#omrcbox').hidden)){ omPage('home'); return true; } if(OM.page === 'scan' && (OM.view === 'tab' || OM.view === 'q' || OM.view === 'st' || OM.view === 'key')){ omView(OM.sc ? 'res' : 'cap'); return true; } $$(OM.page === 'cls' ? '#omrbk2' : OM.page === 'setup' ? '#omrbk1' : '#omrbk3').click(); return true; } return false; };
+    window.mimiBack = function(){ if(window.__enBack && window.__enBack()) return true; if(document.body.contains($$('#stage')) && $$('#stage').classList.contains('s5')){ window.mimi5d(false); return true; } if(!$$('#omrvw').hidden){ vwClose(); return true; } if(!$$('#omrcamw').hidden){ omCamStop(); return true; } if($$('#omrout').open && OM.page !== 'home'){ if(OM.page === 'tpl'){ $$('#omrbkt').click(); return true; } if(OM.page === 'more' && OM.kb){ keyBack(); return true; } if(OM.page === 'more' || (OM.page === 'cls' && OM.back === 'home' && $$('#omrcbox').hidden)){ omPage('home'); return true; } if(OM.page === 'scan' && (OM.view === 'tab' || OM.view === 'q' || OM.view === 'st' || OM.view === 'key')){ omView(OM.sc ? 'res' : 'cap'); return true; } $$(OM.page === 'cls' ? '#omrbk2' : OM.page === 'setup' ? '#omrbk1' : '#omrbk3').click(); return true; } return false; };
     document.addEventListener('visibilitychange', function(){ if(document.hidden && CAM.on) omCamStop(); if(!document.hidden && OM.sc && OM.rd && OM.rd.ok) setTimeout(function(){ if(OM.sc) omDraw(OM.img, OM.rd, OM.sc); }, 150); });
     /* ---------- Đợt 5: chấm bài viết tay bằng AI ---------- */
     var AIU = {open:false, imgs:[], ansImg:null, res:null};

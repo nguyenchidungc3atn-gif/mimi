@@ -186,6 +186,7 @@ public class MainActivity extends Activity {
                 tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String id) { ttsEv("start", id); }
                     @Override public void onDone(String id) { ttsEv("end", id); }
+                    @Override public void onRangeStart(String id, int start, int end, int frame) { js("window.__mimiTTS&&window.__mimiTTS('range'," + JSONObject.quote(id == null ? "" : id) + "," + start + ")"); }
                     @Override @Deprecated public void onError(String id) { ttsEv("error", id); }
                     @Override public void onError(String id, int code) { ttsEv("error", id); }
                 });
