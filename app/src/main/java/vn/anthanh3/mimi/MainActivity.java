@@ -204,9 +204,30 @@ public class MainActivity extends Activity {
         return checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
     }
 
+    private static final int REQ_BIO = 13;
+    private void bioDone(boolean ok) { js("window.__mimiBio&&window.__mimiBio(" + ok + ")"); }
+    private void askBio(String title) {
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                android.hardware.biometrics.BiometricPrompt.Builder b = new android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle(title);
+                if (Build.VERSION.SDK_INT >= 30) b.setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+                else b.setDeviceCredentialAllowed(true);
+                b.build().authenticate(new android.os.CancellationSignal(), getMainExecutor(), new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                    @Override public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult r) { bioDone(true); }
+                    @Override public void onAuthenticationError(int code, CharSequence e) { bioDone(false); }
+                });
+                return;
+            }
+            android.app.KeyguardManager k = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+            Intent i = k == null ? null : k.createConfirmDeviceCredentialIntent(title, null);
+            if (i != null) startActivityForResult(i, REQ_BIO); else bioDone(false);
+        } catch (Exception e) { bioDone(false); }
+    }
+
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_BIO) { bioDone(res == RESULT_OK); return; }
         if (req == REQ_PHOTO) {
             File f = PhotoProvider.file(this);
             shotDone(f.length() > 0 && (res == RESULT_OK || f.length() > 10000) ? PhotoProvider.uri(this) : null);
@@ -367,6 +388,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c = null;
                 try {
                     String u = url;
+                    if (!u.startsWith("https://")) throw new java.io.IOException("https");
                     for (int hop = 0; hop < 4; hop++) {
                         c = (HttpURLConnection) new URL(u).openConnection();
                         c.setConnectTimeout(10000); c.setReadTimeout(12000);
@@ -437,6 +459,14 @@ public class MainActivity extends Activity {
                 if (!LockNoti.on(MainActivity.this)) lockFlags(false); // chế độ màn hình khóa đang bật thì Mimi ở lại
             });
         }
+        /** Khóa ứng dụng: máy có đặt khóa màn hình thì cho mở Mimi bằng vân tay, khuôn mặt hoặc khóa màn hình. */
+        @JavascriptInterface public boolean bioOk() {
+            android.app.KeyguardManager k = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+            return k != null && k.isDeviceSecure();
+        }
+        @JavascriptInterface public void bioAsk(final String title) { runOnUiThread(() -> askBio(title)); }
+        /** Đang bật khóa thì không để hình của Mimi trong danh sách ứng dụng gần đây. */
+        @JavascriptInterface public void setPrivate(final boolean v) { runOnUiThread(() -> { if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!v); }); }
         @JavascriptInterface public boolean lockOn() { return LockNoti.on(MainActivity.this); }
         @JavascriptInterface public void setLock(final boolean v) { runOnUiThread(() -> { LockNoti.set(MainActivity.this, v); lockFlags(v); }); }
         @JavascriptInterface public void openLockPerm() {

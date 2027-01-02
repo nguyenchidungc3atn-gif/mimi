@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* Mimi APK: cầu nối giọng nói Android */
+try { if(localStorage.getItem('mimi_lock') && !/student/.test(localStorage.getItem('mimi_mode') || '')) document.documentElement.classList.add('lk'); } catch(e){} // che màn hình ngay từ đầu khi đang khóa
 (function(){
   var A = window.MimiAndroid; if(!A) return;
   var cur = null;
@@ -361,12 +362,31 @@ body.big #txt{font-size:1.1rem;min-height:52px}
 /* 2.60: 6 bậc đàm thoại */
 .enlvb{margin:0 0 12px;border:1px solid #35507f;border-radius:18px;background:#101d3d;box-shadow:0 4px 0 #060d20}.enlvb>summary{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:12px 14px;min-height:44px;cursor:pointer;list-style:none;align-items:center}.enlvb>summary::-webkit-details-marker{display:none}.enlvb>summary b{color:#8ff5e9;font-size:1.06em}.enlvb>summary em{font-style:normal;font-weight:700;color:#c9d9f2}.enlvb>summary em.ok{color:#7df0a6}.enlvb>summary span{grid-column:1/-1;color:#b9cbe8;font-size:.86em}.enlvb[open]>summary{border-bottom:1px solid #2a4170}.enlvb>.engrid{padding:12px}
 .entp.nx{border-color:#ffd36b;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 0 #6b5310}.enpic{text-align:center;font-size:2.7em;line-height:1.25;margin:2px 0 8px;font-weight:700;letter-spacing:.04em;overflow-wrap:anywhere}
+/* 2.61: khóa ứng dụng */
+.mtree>[data-p=p-sec]{--i:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 50%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%23ff8273%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d23c31%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22b%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%23fff%22 stop-opacity=%22.5%22/%3E%3Cstop offset=%221%22 stop-color=%22%23fff%22 stop-opacity=%220%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%222%22 y=%226%22 width=%2244%22 height=%2243%22 rx=%2212%22 fill=%22%2383211a%22/%3E%3Crect x=%222%22 y=%221%22 width=%2244%22 height=%2243%22 rx=%2212%22 fill=%22url(%23a)%22/%3E%3Cpath d=%22M14 2.5h20a10.5 10.5 0 0 1 10.5 10.5v4Q24 23 3.5 17v-4A10.5 10.5 0 0 1 14 2.5z%22 fill=%22url(%23b)%22/%3E%3Cg fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%222.3%22%3E%3Cg transform=%22translate(9.6 9.9) scale(1.2)%22 stroke=%22%2383211a%22 opacity=%22.6%22%3E%3Cpath d=%22M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6zM8.5 12l2.5 2.5 4.5-5%22/%3E%3C/g%3E%3Cg transform=%22translate(9.6 8.1) scale(1.2)%22 stroke=%22%23fff%22%3E%3Cpath d=%22M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6zM8.5 12l2.5 2.5 4.5-5%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");background-image:var(--i),linear-gradient(var(--k1),var(--k2))}.mtree>[data-p=p-sec].on{background-image:var(--i),linear-gradient(var(--t1),var(--t2))}
+#lockbox{display:none;position:fixed;inset:0;z-index:48;overflow:auto;background:radial-gradient(120% 80% at 50% 0,#1d3a73,#0a1330 60%);color:#eef6ff;color-scheme:dark}.lk #lockbox{display:grid;place-items:center}.lk,.lk body{overflow:hidden}.lk main>:not(#nhacbox),.lk #ov{visibility:hidden!important}
+.lkin{width:min(340px,100%);box-sizing:border-box;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 20px;text-align:center}.lkic{font-size:2.6rem;line-height:1.2}.lkin h2,.pwin h2{margin:4px 0;font-size:1.35rem}#lkm{min-height:2.8em;margin:4px 0 8px;color:#bcd0ee}#lkm.bad{color:#ffb4ac;font-weight:600}
+.lkd{display:flex;justify-content:center;gap:14px;margin-bottom:18px}.lkd i{width:16px;height:16px;border-radius:50%;border:2px solid #8ff5e9}.lkd i.on{background:#35e9d6;box-shadow:0 0 10px #35e9d6}
+.lkk{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.lkk button{min-height:62px;border-radius:18px;border:1px solid #3a5486;background:linear-gradient(#26407a,#182b58);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 0 #060d20;color:#fff;font:inherit;font-size:1.6rem;font-weight:700;cursor:pointer;touch-action:manipulation}.lkk button:active{transform:translateY(3px);box-shadow:0 1px 0 #060d20}
+.lkf{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}.lkf button,#pwplain{min-height:44px;padding:6px 14px;border:0;background:none;color:#8ff5e9;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#lkrec{text-align:left}#lkrec label{display:block;margin:12px 0 4px}#lkri{width:100%;box-sizing:border-box;min-height:50px;border-radius:12px;border:1px solid #3a5486;background:#0f1c3d;color:#fff;font:inherit;font-size:1.15rem;letter-spacing:.06em;padding:8px 12px;text-transform:uppercase}
+#lkrc{font-size:1.5rem;font-weight:800;letter-spacing:.06em;padding:14px 6px;border:2px dashed #ffd36b;border-radius:14px;color:#ffd36b;user-select:text;overflow-wrap:anywhere}
+#lockbox.shake .lkd{animation:lkshake .35s}@keyframes lkshake{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}@media (prefers-reduced-motion:reduce){#lockbox.shake .lkd{animation:none}}
+#pwbox{position:fixed;inset:0;z-index:47;display:grid;place-items:center;overflow:auto;padding:16px;background:rgba(3,8,20,.72)}#pwbox[hidden]{display:none}.pwin{width:min(420px,100%);box-sizing:border-box;padding:18px;border-radius:20px;background:var(--surface);color:var(--ink,inherit);border:1px solid var(--line)}.pwin label{display:block;margin:10px 0 4px;font-weight:600}.pwin input[type=password],.pwin input[type=text]{width:100%;box-sizing:border-box;min-height:48px;border-radius:12px;border:1px solid #8fa4b3;font:inherit;padding:8px 12px}.pwin .pwsee{display:flex;align-items:center;gap:8px;font-weight:400;min-height:40px}#pwm{min-height:1.4em;margin:4px 0;font-weight:600}#pwplain{color:var(--a);display:block;margin:8px auto 0}.pwin [hidden]{display:none!important}
+#secopt select{width:100%;min-height:48px;margin:4px 0 8px}#secbiol{display:flex;gap:8px;align-items:center;min-height:44px}#secbiol[hidden]{display:none}
+@media (orientation:landscape) and (max-height:520px){.lkk button{min-height:44px}.lkic{display:none}}
 </style>
 </head>
 <body>
+<div id="lockbox" role="dialog" aria-modal="true" aria-label="Khóa Mimi"><div class="lkin"><div class="lkic" aria-hidden="true">🔒</div><h2 id="lkt">Mimi đang khóa</h2><p id="lkm" aria-live="assertive"></p>
+  <div id="lkpad"><div class="lkd" role="img"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="lkk"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" id="lkbio" aria-label="Mở bằng vân tay hoặc khóa màn hình">👆</button><button type="button" data-k="0">0</button><button type="button" data-k="x" aria-label="Xóa số vừa nhập">⌫</button></div></div>
+  <div id="lkrec" hidden><button class="btn omwide" id="lkrb" type="button">Dùng vân tay hoặc khóa màn hình điện thoại</button><label for="lkri">Hoặc gõ mã cứu hộ 12 kí tự</label><input id="lkri" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKLM"><button class="btn omwide" id="lkrg" type="button">Kiểm tra mã</button></div>
+  <div id="lkcode" hidden><div id="lkrc"></div><p>Quên PIN thì dùng mã này để đặt lại. Thầy ghi ra giấy và cất riêng, Mimi chỉ hiện một lần.</p><button class="btn omwide" id="lkrok" type="button">Tôi đã ghi lại</button></div>
+  <div class="lkf"><button type="button" id="lkst">Học sinh vào học</button><button type="button" id="lkfg">Quên PIN?</button><button type="button" id="lkno">Hủy</button></div></div></div>
+<div id="pwbox" hidden role="dialog" aria-modal="true" aria-labelledby="pwt"><div class="pwin"><h2 id="pwt"></h2><p id="pws"></p><label for="pwa">Mật khẩu</label><input id="pwa" type="password" autocomplete="off"><label id="pwbl" for="pwb">Gõ lại mật khẩu</label><input id="pwb" type="password" autocomplete="off"><label class="pwsee"><input type="checkbox" id="pwsee"> Hiện mật khẩu</label><p id="pwm" aria-live="polite"></p><div class="rowb"><button class="btn" id="pwok" type="button">Xong</button><button class="btn ghost" id="pwno" type="button">Hủy</button></div><button id="pwplain" type="button">Lưu không mật khẩu</button></div></div>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.60</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.61</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -711,6 +731,12 @@ body.big #txt{font-size:1.1rem;min-height:52px}
         </section>
         <button type="button" class="tab" data-p="p-en" aria-expanded="false">Đàm thoại tiếng Anh</button>
         <section class="pane" id="p-en" hidden><p class="live">Mimi đóng vai người nước ngoài và nói tiếng Anh với bạn. Chữ chạy theo giọng và có dịch từng câu. Bạn nói lại, Mimi cho biết từ nào nghe chưa rõ. Không tốn phí AI.</p><p class="live" id="ensum"></p><button class="btn omwide" id="engo" type="button">Bắt đầu đàm thoại</button></section>
+        <button type="button" class="tab" data-p="p-sec" aria-expanded="false">Bảo mật</button>
+        <section class="pane" id="p-sec" hidden><p class="live" id="secst"></p><button class="btn omwide" id="secon" type="button">Bật khóa bằng PIN 6 số</button>
+          <div id="secopt" hidden><label for="secmin">Tự khóa khi rời Mimi quá</label><select id="secmin"><option value="0">Khóa ngay</option><option value="1">1 phút</option><option value="5">5 phút</option><option value="15">15 phút</option><option value="60">1 giờ</option></select>
+            <label id="secbiol" class="ck"><input type="checkbox" id="secbio"> Cho mở bằng vân tay hoặc khóa màn hình điện thoại</label>
+            <div class="rowb"><button class="btn" id="secnow" type="button">Khóa ngay</button><button class="btn ghost" id="secchg" type="button">Đổi PIN</button><button class="btn ghost" id="secoff" type="button">Tắt khóa</button></div></div>
+          <p class="live" id="secinfo"></p><p class="live">File sao lưu đặt được mật khẩu ở mục Sao lưu. PIN 4 số cũ vẫn dùng cho Menu của thầy, duyệt câu và khóa AI.</p></section>
         </div></div>
     </details>
     <details class="opt" id="optbox">
@@ -4151,7 +4177,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
       if(cur && typeof cur === 'object' && inc && typeof inc === 'object' && !Array.isArray(inc)){ Object.keys(inc).forEach(function(k){ cur[k] = cur[k] == null ? inc[k] : mergeVal(cur[k], inc[k]); }); return cur; }
       return cur;
     }
-    Object.keys(o).forEach(function(k){ if(k === 'name'){ if(!store('mimi_user') && o.name) store('mimi_user', o.name); return; } var sk = MAP[k] || (/^mimi_/.test(k) ? k : null); if(!sk || o[k] == null) return; if(/^(mimi_pin|mimi_mode|mimi_onboard)$/.test(sk) && loadJ(sk, null) != null) return; if(!saveJ(sk, mergeVal(loadJ(sk, null), o[k]))) bad = true; });
+    Object.keys(o).forEach(function(k){ if(k === 'name'){ if(!store('mimi_user') && o.name) store('mimi_user', o.name); return; } var sk = MAP[k] || (/^mimi_/.test(k) ? k : null); if(!sk || o[k] == null) return; if(/^(mimi_lock|mimi_lockw)$/.test(sk)) return; if(/^(mimi_pin|mimi_mode|mimi_onboard)$/.test(sk) && loadJ(sk, null) != null) return; if(!saveJ(sk, mergeVal(loadJ(sk, null), o[k]))) bad = true; });
     return {n:n, bad:bad};
   }
 
@@ -16701,6 +16727,8 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
   /* ---------- Handling input ---------- */
   function handle(text){
     text = String(text || '').trim(); if(!text) return;
+    if(window.__mimiSec && window.__mimiSec.locked()) return;
+    if(/^(mimi ơi[, ]*)?khóa (mimi|ứng dụng)( lại)?[.!]?$/i.test(text) && window.__mimiLock && window.__mimiLock()) return;
     if(window.__enAsk && window.__enAsk(text)){ addLine('me', text); window.mimiEn(); return; }
     stopSpeaking(); setStatus('');
     window.__mimiRid = (window.__mimiRid || 0) + 1; window.__mimiBusy = false; lastActivity = Date.now();
@@ -16743,7 +16771,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
   setTimeout(function(){
     if(!window.MimiSmart || !proactiveOn()) return;
     var hint = $('#chat').querySelector('.hint'); if(hint) hint.parentNode.removeChild(hint);
-    botSay(window.MimiSmart.opening());
+    var hi = function(){ botSay(window.MimiSmart.opening()); }; if(window.__mimiSec) window.__mimiSec.wait(hi); else hi();
   }, 900);
   setInterval(function(){
     if(!window.MimiSmart || !proactiveOn() || document.hidden || window.__mimiBusy) return;
@@ -16788,7 +16816,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
   if(!SR) keyboardHint('Trình duyệt này không có nhận giọng nói tích hợp.');
   diag();
   $('#handsfree').addEventListener('change', function(){ if(this.checked && (kbMode || !SR)) $('#live').textContent = 'Máy/trình duyệt này đang chặn nhận giọng nói nên không tự nghe được. Xem dòng Chẩn đoán trong Tùy chọn.'; });
-  window.__mimiListen = function(){ try { if(!listening){ stopSpeaking(); startRec(); } } catch(e){} }; // gọi từ thông báo trên màn hình khóa
+  window.__mimiListen = function(){ if(window.__mimiSec && window.__mimiSec.locked()){ window.__mimiSec.wait(window.__mimiListen); return; } try { if(!listening){ stopSpeaking(); startRec(); } } catch(e){} }; // gọi từ thông báo trên màn hình khóa
   $('#mic').onclick = function(){
     if(kbMode){ $('#live').textContent = 'Bấm micro trên bàn phím rồi nói. Mimi tự gửi khi bạn ngừng nói.'; $('#txt').focus(); return; }
     if(!SR){ keyboardHint('Trình duyệt này không có nhận giọng nói tích hợp.'); $('#txt').focus(); return; }
@@ -18309,17 +18337,18 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
 
 
     /* ---------- Đợt 2: chế độ thầy/học sinh, hướng dẫn lần đầu, chữ to, chuyển dữ liệu, Bạn của Mimi ---------- */
-    var TEACH_TABS = ['p-tkb', 'p-um', 'p-sl', 'p-td', 'p-bf', 'p-bk'];
+    var TEACH_TABS = ['p-sec', 'p-tkb', 'p-um', 'p-sl', 'p-td', 'p-bf', 'p-bk'];
     function modeApply(){
       var st = C.gtMode() === 'student';
       TEACH_TABS.forEach(function(id){ var t = document.querySelector('#mycls .tab[data-p="' + id + '"]'), pn = document.getElementById(id); if(t){ t.hidden = st; if(st && t.classList.contains('on')){ var f = document.querySelector('#mycls .tab:not([hidden])'); if(f) f.click(); } } if(pn && st) pn.hidden = true; });
       $$('#gtmode').textContent = st ? 'Về chế độ thầy cô (cần PIN)' : 'Chuyển sang chế độ học sinh';
-      note('#gtmodeinfo', st ? 'Đang ở chế độ học sinh: đã ẩn Thời khóa biểu, Việc cần làm, Menu của thầy, Mimi tự học, Bạn của Mimi, Sao lưu.' : 'Đang ở chế độ thầy cô.');
+      note('#gtmodeinfo', st ? 'Đang ở chế độ học sinh: đã ẩn Thời khóa biểu, Việc cần làm, Menu của thầy, Mimi tự học, Bạn của Mimi, Sao lưu, Bảo mật.' : 'Đang ở chế độ thầy cô.');
       var td = $$('#today'); if(td && st) td.hidden = true; else if(window.__mimiToday) window.__mimiToday();
     }
     window.__mimiMode = modeApply;
     $$('#gtmode').onclick = function(){
-      if(C.gtMode() === 'teacher'){ if(!C.pinHas()){ note('#gtmodeinfo', 'Thầy cô tạo PIN trong "Menu của thầy" trước, để học sinh không tự chuyển lại được.'); return; } C.gtSetMode('student'); modeApply(); return; }
+      if(C.gtMode() === 'teacher'){ if(!C.pinHas() && !SEC.on()){ note('#gtmodeinfo', 'Thầy cô tạo PIN trong "Menu của thầy" trước, để học sinh không tự chuyển lại được.'); return; } C.gtSetMode('student'); modeApply(); return; }
+      if(SEC.on()){ SEC.need(function(){ C.gtSetMode('teacher'); modeApply(); }); return; }
       var p = prompt('Nhập PIN của thầy cô để về chế độ thầy cô:'); if(p == null) return; if(!C.pinCheck(String(p).trim())){ note('#gtmodeinfo', 'PIN không đúng, Mimi vẫn ở chế độ học sinh.'); return; } C.gtSetMode('teacher'); modeApply();
     };
     // Chữ to, trò chuyện ít
@@ -18344,14 +18373,94 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
         e.append(a, w, bx); ul.append(e); });
     }
     document.querySelectorAll('#mycls .tab').forEach(function(t){ t.addEventListener('click', function(){ if(t.dataset.p === 'p-bf') bfDraw(); }); });
+    /* ===== 2.61: bảo mật – khóa ứng dụng bằng PIN 6 số, vân tay (Android), file sao lưu có mật khẩu ===== */
+    var SEC = (function(){
+      var A = window.MimiAndroid, sub = window.crypto && window.crypto.subtle, root = document.documentElement, LB = document.getElementById('lockbox'), PB = document.getElementById('pwbox'), mode = '', buf = '', first = '', after = null, busy = false, away = 0, pend = null, bioCb = null, IT = 200000;
+      function q(x){ return LB.querySelector(x); }
+      function cfg(){ var o = C.loadJ('mimi_lock', null); return o && o.h ? o : null; }
+      function b64(u){ var s = '', i; u = new Uint8Array(u); for(i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }
+      function un64(s){ var b = atob(s), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+      function rnd(n){ return window.crypto.getRandomValues(new Uint8Array(n)); }
+      function base(p){ return sub.importKey('raw', new TextEncoder().encode(p.normalize('NFC')), 'PBKDF2', false, ['deriveBits', 'deriveKey']); }
+      function hash(p, salt, it){ return base(p).then(function(k){ return sub.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:un64(salt), iterations:it}, k, 256); }).then(b64); }
+      function aes(p, salt, it, use){ return base(p).then(function(k){ return sub.deriveKey({name:'PBKDF2', hash:'SHA-256', salt:salt, iterations:it}, k, {name:'AES-GCM', length:256}, false, [use]); }); }
+      /* --- file có mật khẩu: AES-256-GCM, khóa lấy từ mật khẩu bằng PBKDF2 --- */
+      function seal(text, p){ var s = rnd(16), iv = rnd(12); return aes(p, s, IT, 'encrypt').then(function(k){ return sub.encrypt({name:'AES-GCM', iv:iv}, k, new TextEncoder().encode(text)); }).then(function(d){ return JSON.stringify({mimi_enc:1, app:'Mimi', note:'File này có mật khẩu. Mở Mimi, bấm Khôi phục từ file hoặc Nhận dữ liệu.', it:IT, s:b64(s), iv:b64(iv), d:b64(d)}); }); }
+      function isSealed(t){ try { var o = JSON.parse(t); return o && o.mimi_enc ? o : null; } catch(e){ return null; } }
+      function unseal(o, p){ return aes(p, un64(o.s), Math.min(2e6, +o.it || IT), 'decrypt').then(function(k){ return sub.decrypt({name:'AES-GCM', iv:un64(o.iv)}, k, un64(o.d)); }).then(function(d){ return new TextDecoder().decode(d); }); }
+      /* --- hộp nhập mật khẩu file --- */
+      function pwAsk(isNew, run){ // run(mật khẩu) trả Promise; '' là không đặt mật khẩu
+        var a = PB.querySelector('#pwa'), b = PB.querySelector('#pwb'), m = PB.querySelector('#pwm'), ok = PB.querySelector('#pwok'), no = PB.querySelector('#pwno'), pl = PB.querySelector('#pwplain');
+        PB.querySelector('#pwt').textContent = isNew ? 'Đặt mật khẩu cho file' : 'File này có mật khẩu'; PB.querySelector('#pws').textContent = isNew ? 'File có tên và điểm học sinh. Mật khẩu từ 8 kí tự. Quên mật khẩu thì không ai mở được file, kể cả Mimi.' : 'Gõ mật khẩu đã đặt lúc tạo file.';
+        a.value = b.value = ''; a.type = b.type = 'password'; PB.querySelector('#pwsee').checked = false; b.hidden = PB.querySelector('#pwbl').hidden = pl.hidden = !isNew; m.textContent = ''; PB.hidden = false; a.focus();
+        function end(){ PB.hidden = true; a.value = b.value = ''; ok.disabled = false; }
+        function go(p){ ok.disabled = true; m.textContent = isNew ? 'Đang tạo file…' : 'Đang mở file…'; Promise.resolve().then(function(){ return run(p); }).then(end, function(){ ok.disabled = false; m.textContent = isNew ? 'Chưa tạo được file.' : 'Mật khẩu chưa đúng, hoặc file bị hỏng.'; a.select(); }); }
+        ok.onclick = function(){ if(isNew && a.value.length < 8){ m.textContent = 'Mật khẩu cần ít nhất 8 kí tự.'; return; } if(isNew && a.value !== b.value){ m.textContent = 'Hai lần gõ chưa giống nhau.'; return; } if(a.value) go(a.value); };
+        no.onclick = end; pl.onclick = function(){ if(confirm('File không mật khẩu: ai nhận được cũng đọc được tên và điểm học sinh. Vẫn lưu?')) go(''); }; a.onkeydown = b.onkeydown = function(e){ if(e.key === 'Enter') ok.click(); };
+      }
+      function out(text, name, save){ if(!sub){ if(confirm('Máy này chưa hỗ trợ mật khẩu cho file. Ai có file cũng đọc được tên và điểm học sinh. Vẫn lưu?')) save(name, text); return; } pwAsk(true, function(p){ if(!p){ save(name, text); return; } return seal(text, p).then(function(t){ save(name.replace(/\.json$/, '-co-mat-khau.json'), t); }); }); }
+      function inn(t, use){ var o = isSealed(t); if(!o){ use(t); return; } if(!sub){ alert('Máy này chưa mở được file có mật khẩu.'); return; } pwAsk(false, function(p){ return unseal(o, p).then(function(x){ setTimeout(function(){ use(x); }, 30); }); }); }
+      /* --- màn khóa --- */
+      function locked(){ return root.classList.contains('lk') && mode === 'unlock'; }
+      function bioOk(){ try { return !!(A && A.bioOk && A.bioOk()); } catch(e){ return false; } }
+      function msg(t, bad){ var e = q('#lkm'); e.textContent = t || ''; e.className = bad ? 'bad' : ''; }
+      function dots(){ [].forEach.call(LB.querySelectorAll('.lkd i'), function(e, i){ e.className = i < buf.length ? 'on' : ''; }); q('.lkd').setAttribute('aria-label', 'Đã nhập ' + buf.length + ' trên 6 số'); }
+      function show(m, fn){ mode = m; after = fn || null; buf = ''; busy = false; root.classList.add('lk'); LB.className = m; dots(); q('#lkrec').hidden = true; q('#lkcode').hidden = true; q('#lkpad').hidden = false;
+        q('#lkt').textContent = {unlock:'Mimi đang khóa', check:'Nhập PIN hiện tại', new1:'Đặt PIN 6 số', new2:'Nhập lại PIN'}[m]; msg(m === 'unlock' ? 'Nhập PIN để mở' : m === 'new1' ? 'Chọn số khó đoán, tránh ngày sinh' : '');
+        q('#lkst').hidden = m !== 'unlock'; q('#lkfg').hidden = m !== 'unlock' && m !== 'check'; q('#lkno').hidden = m === 'unlock'; var c = cfg(); q('#lkbio').style.visibility = (m === 'unlock' || m === 'check') && c && c.bio && bioOk() ? '' : 'hidden'; wait(); }
+      function hide(){ root.classList.remove('lk'); mode = ''; buf = first = ''; var p = pend; pend = null; if(p) setTimeout(p, 200); }
+      function fails(){ var f = C.loadJ('mimi_lockw', null); return f && typeof f === 'object' ? f : {n:0, t:0}; }
+      function wait(){ var f = fails(), w = Math.ceil((f.t - Date.now()) / 1000); if(w > 3600) w = 3600; if(w > 0 && (mode === 'unlock' || mode === 'check')){ msg('Sai nhiều lần. Chờ ' + (w > 59 ? Math.ceil(w / 60) + ' phút' : w + ' giây') + ' rồi thử lại.', true); setTimeout(wait, 1000); return true; } if(/^Sai nhiều/.test(q('#lkm').textContent)) msg('Nhập PIN để mở'); return false; }
+      function wrong(t){ var f = fails(); f.n++; if(f.n >= 5) f.t = Date.now() + Math.min(600, 30 * Math.pow(2, f.n - 5)) * 1000; C.saveJ('mimi_lockw', f); buf = ''; dots(); LB.classList.remove('shake'); void LB.offsetWidth; LB.classList.add('shake'); if(!wait()) msg((t || 'PIN chưa đúng.') + ' Còn ' + (5 - f.n) + ' lần.', true); }
+      function pass(){ C.saveJ('mimi_lockw', {n:0, t:0}); var f = after; hide(); draw(); if(f) f(); }
+      function weak(p){ return /^(\d)\1+$/.test(p) || '01234567890'.indexOf(p) >= 0 || '09876543210'.indexOf(p) >= 0 || /^(\d\d)\1\1$/.test(p) || /^(\d{3})\1$/.test(p); }
+      function full(){
+        var p = buf, c = cfg();
+        if(mode === 'new1'){ if(weak(p)){ buf = ''; dots(); msg('PIN này dễ đoán quá. Thầy chọn số khác.', true); return; } var fn = after; first = p; show('new2', fn); return; }
+        if(mode === 'new2'){ if(p !== first){ var f1 = after; show('new1', f1); msg('Hai lần chưa giống nhau. Thầy đặt lại.', true); return; } busy = true; msg('Đang lưu…'); create(p); return; }
+        if(wait()){ buf = ''; dots(); return; } busy = true; msg('Đang kiểm tra…'); hash(p, c.s, c.it).then(function(h){ busy = false; if(h === c.h) pass(); else wrong(); }, function(){ busy = false; buf = ''; dots(); msg('Chưa kiểm tra được PIN, thầy thử lại.', true); });
+      }
+      function create(p){ var ab = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', rc = [].map.call(rnd(12), function(x){ return ab[x % 32]; }).join(''), s = b64(rnd(16)), rs = b64(rnd(16)), o = cfg() || {min:5, bio:true};
+        Promise.all([hash(p, s, IT), hash(rc, rs, IT)]).then(function(h){ busy = false; if(!C.saveJ('mimi_lock', {v:1, h:h[0], s:s, rh:h[1], rs:rs, it:IT, min:o.min, bio:o.bio})){ hide(); alert('Máy hết chỗ lưu nên chưa đặt được PIN.'); return; }
+          C.saveJ('mimi_lockw', {n:0, t:0}); first = buf = ''; q('#lkpad').hidden = true; q('#lkcode').hidden = false; q('#lkt').textContent = 'Ghi lại mã cứu hộ'; msg(''); q('#lkrc').textContent = rc.replace(/(.{4})(?=.)/g, '$1-'); q('#lkno').hidden = q('#lkfg').hidden = true; priv(); }, function(){ busy = false; hide(); alert('Chưa đặt được PIN.'); }); }
+      function press(d){ if(busy || q('#lkpad').hidden) return; if(d === 'x'){ buf = buf.slice(0, -1); dots(); return; } if(buf.length >= 6) return; if((mode === 'unlock' || mode === 'check') && wait()) return; buf += d; dots(); if(buf.length === 6) setTimeout(full, 60); }
+      function bio(ok2){ if(!bioOk()) return; bioCb = ok2; try { A.bioAsk('Mở khóa Mimi'); } catch(e){ bioCb = null; } }
+      window.__mimiBio = function(ok){ var f = bioCb; bioCb = null; if(ok && f) f(); };
+      function lock(){ if(!cfg() || C.gtMode() === 'student' || locked()) return false; if(window.mimi5d) window.mimi5d(false); stopSpeaking(); PB.hidden = true; window.__mimiBusy = true; show('unlock', opened); return true; }
+      function opened(){ window.__mimiBusy = false; if(window.__mimiAuto) window.__mimiAuto(); }
+      function priv(){ try { if(A && A.setPrivate) A.setPrivate(!!cfg()); } catch(e){} }
+      [].forEach.call(LB.querySelectorAll('[data-k]'), function(b){ b.onclick = function(){ press(b.dataset.k); }; });
+      document.addEventListener('keydown', function(e){ if(!root.classList.contains('lk') || e.target.id === 'lkri') return; if(/^\d$/.test(e.key)) press(e.key); else if(e.key === 'Backspace') press('x'); else if(e.key === 'Escape' && !q('#lkno').hidden) hide(); });
+      q('#lkbio').onclick = function(){ bio(pass); };
+      q('#lkno').onclick = function(){ var f = after === opened ? opened : null; hide(); draw(); if(f) f(); };
+      q('#lkst').onclick = function(){ C.gtSetMode('student'); modeApply(); after = null; hide(); opened(); };
+      q('#lkfg').onclick = function(){ var r = q('#lkrec'); r.hidden = !r.hidden; q('#lkpad').hidden = !r.hidden; q('#lkrb').hidden = !bioOk(); q('#lkri').value = ''; msg(r.hidden ? 'Nhập PIN để mở' : ''); };
+      function reset(){ var f = after; C.saveJ('mimi_lockw', {n:0, t:0}); show('new1', f); msg('Đã xác nhận. Thầy đặt PIN mới.'); }
+      q('#lkrb').onclick = function(){ bio(reset); };
+      q('#lkrg').onclick = function(){ var c = cfg(), v = q('#lkri').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if(busy || !v || wait()) return; busy = true; msg('Đang kiểm tra…'); hash(v, c.rs, c.it).then(function(h){ busy = false; if(h === c.rh) reset(); else wrong('Mã cứu hộ chưa đúng.'); }, function(){ busy = false; msg('Chưa kiểm tra được.', true); }); };
+      q('#lkrok').onclick = function(){ var f = after; hide(); draw(); if(f) f(); };
+      document.addEventListener('visibilitychange', function(){ if(document.hidden){ away = Date.now(); return; } var c = cfg(); if(c && away && Date.now() - away >= c.min * 60000) lock(); away = 0; });
+      /* --- mục Bảo mật --- */
+      function draw(){ var c = cfg(); $$('#secst').textContent = !sub ? 'Máy này chưa hỗ trợ khóa bằng PIN.' : c ? '🔒 Đang bật khóa ứng dụng.' : '🔓 Chưa khóa: ai cầm máy cũng mở được Mimi.'; $$('#secon').hidden = !!c || !sub; $$('#secopt').hidden = !c; if(c){ $$('#secmin').value = String(c.min); $$('#secbio').checked = !!c.bio; $$('#secbiol').hidden = !bioOk(); } }
+      function need(fn){ show('check', fn); }
+      $$('#secon').onclick = function(){ show('new1', function(){ note('#secinfo', 'Đã bật khóa. Lần sau mở Mimi sẽ hỏi PIN.'); }); };
+      $$('#secchg').onclick = function(){ need(function(){ show('new1', function(){ note('#secinfo', 'Đã đổi PIN. Mã cứu hộ cũ không dùng được nữa.'); }); }); };
+      $$('#secoff').onclick = function(){ need(function(){ localStorage.removeItem('mimi_lock'); priv(); draw(); note('#secinfo', 'Đã tắt khóa ứng dụng.'); }); };
+      $$('#secnow').onclick = lock;
+      $$('#secmin').onchange = function(){ var c = cfg(); if(c){ c.min = +$$('#secmin').value; C.saveJ('mimi_lock', c); } };
+      $$('#secbio').onchange = function(){ var c = cfg(); if(c){ c.bio = $$('#secbio').checked; C.saveJ('mimi_lock', c); } };
+      window.__mimiLock = lock;
+      return {locked:locked, out:out, inn:inn, draw:draw, need:need, on:function(){ return !!cfg(); }, init:function(){ priv(); draw(); if(!lock()) { if(mode === '') root.classList.remove('lk'); } }, wait:function(f){ if(locked()) pend = f; else f(); }, seal:seal, unseal:unseal, sealed:isSealed};
+    })();
+    window.__mimiSec = SEC;
     // Chuyển dữ liệu sang máy khác
-    $$('#gtsend').onclick = function(){ var d = new Date(), nm = 'Mimi-chuyen-du-lieu-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json'; saveOut(nm, C.backup()); note('#bkinfo', 'Đã tạo file ' + nm + '. Gửi file này sang máy kia (Zalo, USB…) rồi bấm "Nhận dữ liệu" trên máy đó.'); };
-    onFile('#gtrecv', function(t){
+    $$('#gtsend').onclick = function(){ var d = new Date(), nm = 'Mimi-chuyen-du-lieu-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json'; SEC.out(C.backup(), nm, function(n2, t2){ saveOut(n2, t2); note('#bkinfo', 'Đã tạo file ' + n2 + '. Gửi file này sang máy kia (Zalo, USB…) rồi bấm "Nhận dữ liệu" trên máy đó.' + (n2 !== nm ? ' Báo mật khẩu bằng cách khác, đừng gửi chung với file.' : '')); }); };
+    onFile('#gtrecv', function(t0){ SEC.inn(t0, function(t){
       try { JSON.parse(t); } catch(e){ alert('File này không phải file dữ liệu của Mimi.'); return; }
-      var merge = confirm('Bấm OK để GỘP: giữ dữ liệu đang có và thêm dữ liệu mới.\\nBấm Hủy để THAY HẾT bằng dữ liệu của máy kia.');
+      var merge = confirm('Bấm OK để GỘP: giữ dữ liệu đang có và thêm dữ liệu mới.\nBấm Hủy để THAY HẾT bằng dữ liệu của máy kia.');
       try { if(merge){ var n = C.gtMerge(t); note('#bkinfo', 'Đã gộp dữ liệu, thêm ' + n + ' mục mới.'); } else { if(!confirm('Thay hết dữ liệu trên máy này bằng dữ liệu của máy kia?')) return; C.restore(t); mig25(); note('#bkinfo', 'Đã thay toàn bộ dữ liệu bằng dữ liệu của máy kia.'); }
         if(typeof drawKb === 'function') drawKb(); if(typeof drawBank === 'function') drawBank(); if(typeof drawCls === 'function') drawCls(); if(window.__mimiSyncRem) window.__mimiSyncRem(); modeApply(); bigApply(); } catch(e){ alert('Không nhận được dữ liệu: ' + e.message); }
-    });
+    }); });
     // Hướng dẫn lần đầu
     function obShow(k){ ['ob1', 'ob2', 'ob3', 'ob-lock'].forEach(function(id, i){ $$('#' + id).hidden = i + 1 !== k; }); }
     function obEnd(){ C.saveJ('mimi_onboard', true); $$('#obox').hidden = true; modeApply(); }
@@ -19228,7 +19337,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#omrnatb').onclick = function(){ $$('#omrnat').click(); };
     $$('#omrout').addEventListener('toggle', function(){ if(!this.open) omCamStop(); });
     // phím Quay lại của điện thoại
-    window.mimiBack = function(){ if(window.__enBack && window.__enBack()) return true; if(document.body.contains($$('#stage')) && $$('#stage').classList.contains('s5')){ window.mimi5d(false); return true; } if(!$$('#omrvw').hidden){ vwClose(); return true; } if(!$$('#omrcamw').hidden){ omCamStop(); return true; } if($$('#omrout').open && OM.page !== 'home'){ if(OM.page === 'tpl'){ $$('#omrbkt').click(); return true; } if(OM.page === 'more' && OM.kb){ keyBack(); return true; } if(OM.page === 'more' || (OM.page === 'cls' && OM.back === 'home' && $$('#omrcbox').hidden)){ omPage('home'); return true; } if(OM.page === 'scan' && (OM.view === 'tab' || OM.view === 'q' || OM.view === 'st' || OM.view === 'key')){ omView(OM.sc ? 'res' : 'cap'); return true; } $$(OM.page === 'cls' ? '#omrbk2' : OM.page === 'setup' ? '#omrbk1' : '#omrbk3').click(); return true; } return false; };
+    window.mimiBack = function(){ if(document.documentElement.classList.contains('lk')){ if(window.__mimiSec.locked()) return false; $$('#lkno').click(); return true; } if(!document.getElementById('pwbox').hidden){ document.getElementById('pwno').click(); return true; } if(window.__enBack && window.__enBack()) return true; if(document.body.contains($$('#stage')) && $$('#stage').classList.contains('s5')){ window.mimi5d(false); return true; } if(!$$('#omrvw').hidden){ vwClose(); return true; } if(!$$('#omrcamw').hidden){ omCamStop(); return true; } if($$('#omrout').open && OM.page !== 'home'){ if(OM.page === 'tpl'){ $$('#omrbkt').click(); return true; } if(OM.page === 'more' && OM.kb){ keyBack(); return true; } if(OM.page === 'more' || (OM.page === 'cls' && OM.back === 'home' && $$('#omrcbox').hidden)){ omPage('home'); return true; } if(OM.page === 'scan' && (OM.view === 'tab' || OM.view === 'q' || OM.view === 'st' || OM.view === 'key')){ omView(OM.sc ? 'res' : 'cap'); return true; } $$(OM.page === 'cls' ? '#omrbk2' : OM.page === 'setup' ? '#omrbk1' : '#omrbk3').click(); return true; } return false; };
     document.addEventListener('visibilitychange', function(){ if(document.hidden && CAM.on) omCamStop(); if(!document.hidden && OM.sc && OM.rd && OM.rd.ok) setTimeout(function(){ if(OM.sc) omDraw(OM.img, OM.rd, OM.sc); }, 150); });
     /* ---------- Đợt 5: chấm bài viết tay bằng AI ---------- */
     var AIU = {open:false, imgs:[], ansImg:null, res:null};
@@ -19349,10 +19458,11 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     setTimeout(function(){ C.pkDaily(false).then(function(r){ if(r && r.auto) pkInfo(); pkNewShow(); }); }, 5000);
 
     // Sao lưu
-    $$('#bkout').onclick = function(){ var data = C.backup(), name = 'Mimi-sao-luu-' + new Date().toISOString().slice(0, 10) + '.json';
+    $$('#bkout').onclick = function(){ SEC.out(C.backup(), 'Mimi-sao-luu-' + new Date().toISOString().slice(0, 10) + '.json', function(name, data){
       if(window.MimiAndroid && window.MimiAndroid.saveText){ var p = window.MimiAndroid.saveText(name, data); note('#bkinfo', p ? 'Đã lưu: ' + p : 'Chưa lưu được file.'); return; }
-      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type:'application/json'})); a.download = name; document.body.append(a); a.click(); a.remove(); note('#bkinfo', 'Đã tải file ' + name); };
-    onFile('#bkin', function(t){ try { C.restore(t); mig25(); omList(); drawKb(); drawBank(); drawCls(); $$('#tkbtxt').value = tkbText(); $$('#belltxt').value = bellText(); note('#bkinfo', 'Đã khôi phục dữ liệu.'); } catch(e){ alert(e.full ? 'Chưa khôi phục được. ' + e.message : 'File sao lưu không hợp lệ.'); } });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type:'application/json'})); a.download = name; document.body.append(a); a.click(); a.remove(); note('#bkinfo', 'Đã tải file ' + name); }); };
+    onFile('#bkin', function(t0){ SEC.inn(t0, function(t){ try { C.restore(t); mig25(); omList(); drawKb(); drawBank(); drawCls(); $$('#tkbtxt').value = tkbText(); $$('#belltxt').value = bellText(); note('#bkinfo', 'Đã khôi phục dữ liệu.'); } catch(e){ alert(e.full ? 'Chưa khôi phục được. ' + e.message : 'File sao lưu không hợp lệ.'); } }); });
+    (function(){ var c = document.getElementById('pwsee'); c.onchange = function(){ ['pwa', 'pwb'].forEach(function(i){ document.getElementById(i).type = c.checked ? 'text' : 'password'; }); }; })(); SEC.init();
     drawKb(); drawBank(); drawCls();
   })();
 
