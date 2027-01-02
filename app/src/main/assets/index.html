@@ -335,7 +335,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.56</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.57</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -3029,7 +3029,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
   }
 
   root.MimiClass = {OMR_TPL:{'15p':{name:'Phiếu 15 phút', p1:12, p2:4, p3:false}, '2m':{name:'Phiếu 2 mặt', p1:20, p2:4, p3:true}}, omrRead:omrRead, omrSeek:omrSeek, omrGray:omrGray, omrHomo:omrHomo, tplAll:tplAll, tplSave:tplSave, tplDel:tplDel, tplLoad:tplLoad, uTpl:uTpl, uSplit:uSplit, uWhy:uWhy, uFrame:uFrame, uRings:uRings, uGrid:uGrid, uInk:uInk, omrReadU:omrReadU, omrSig:omrSig, omrVote:omrVote, bvRegrade:bvRegrade, bvMove:bvMove, bvStat:bvStat, bvStatXlsx:bvStatXlsx, lvAll:lvAll, lvSave:lvSave, critGet:critGet, critText:critText, bvFit:bvFit, bvDelete:bvDelete, daParse:daParse, bvTestNew:bvTestNew, bvTestGet:bvTestGet, bvTests:bvTests, bvRound:bvRound, omrScore:omrScore, omrKeyFromSheet:omrKeyFromSheet, bvRecord:bvRecord, bvAll:bvAll, bvSetP3:bvSetP3, bvXlsx:bvXlsx, bvXlsxAll:bvXlsxAll, bvSheets:bvSheets, sbdOf:sbdOf, sttOfSbd:sttOfSbd, sbdSave:sbdSave, sbdPad:sbdPad, clsParse:clsParse, srsGet:srsGet, srsDue:srsDue, srsClassDue:srsClassDue, srsNightly:srsNightly, ttsRate:ttsRate, mathSegments:mathSegments, tduState:tduState, tduTimeout:tduTimeout, tduPick:tduPick, aiSet:aiSet, aiGet:aiGet, aiMask:aiMask, aiReq:aiReq, aiDef:function(p){ return AI_DEF[p]; }, aiWait:function(v){ if(v) AI_WAIT = v; return AI_WAIT; }, aiParse:aiParse, aiGrade:aiGrade, aiTest:aiTest, mathSpeech:mathSpeech, ideaKeys:ideaKeys, ideaScore:ideaScore, qlogAll:qlogAll, qlogAdd:qlogAdd, qStats:qStats, qXlsx:qXlsx, QLOG_MAX:5000, dtState:function(){ return DT; }, pkParse:pkParse, pkCur:pkCur, pkDiff:pkDiff, pkApply:pkApply, pkRemove:pkRemove, pkFetch:pkFetch, pkDaily:pkDaily, pkExportList:pkExportList, pkExport:pkExport, PK_URL:PK_URL, loadJ:loadJ, saveJ:saveJ, gtMode:gtMode, gtSetMode:gtSetMode, gtTalk:gtTalk, gtPeople:gtPeople, gtSavePeople:gtSavePeople, gtCur:gtCur, gtEmo:gtEmo, gtIntro:gtIntro, gtScore:gtScore, gtResumeAsk:gtResumeAsk, gtMerge:gtMerge, gtState:function(){ return GT; }, tdTok:tdTok, tkbVoice:tkbVoice, tdBells:tdBells, tdWhen:tdWhen, tdTitle:tdTitle, tdAll:tdAll, tdAdd:tdAdd, tdDone:tdDone, tdDel:tdDel, tdMove:tdMove, tdUpdate:tdUpdate, tdSnooze:tdSnooze, tdList:tdList, tdOn:tdOn, tdOcc:tdOcc, tdOverdue:tdOverdue, tdFmt:tdFmt, todoPlan:todoPlan, todoDue:todoDue, inLesson:inLesson, briefDue:briefDue, brief:brief, todayBox:todayBox, slQFull:slQFull, slAliasMap:slAliasMap, slUnkList:slUnkList, slUnkDel:slUnkDel, slUnkTeach:slUnkTeach, slPending:slPending, slApprove:slApprove, slDrop:slDrop, slApproveAll:slApproveAll, slExtract:slExtract, slExtractQueue:slExtractQueue, slClassList:slClassList, slCurGet:slCurGet, slCurSet:slCurSet, slClass:slClass, slNowClass:slNowClass, slStats:slStats, slTop:slTop, slTopQ:slTopQ, slNewTerm:slNewTerm, slQAdd:slQAdd, slQ:slQ, readFile:readFile, kbAll:kbAll, kbAdd:kbAdd, kbSave:kbSave, kbParse:kbParse, bankAll:bankAll, bankParse:bankParse, saveBank:function(l){ return saveJ('mimi_bank', l); },
-    classes:classes, saveClasses:function(o){ return saveJ('mimi_classes', o); }, parseNames:parseNames, setCur:function(k){ store('mimi_curclass', k); }, curClass:curClass,
+    classes:classes, saveClasses:clsSave, bvAlign:bvAlign, parseNames:parseNames, setCur:function(k){ store('mimi_curclass', k); }, curClass:curClass,
     tkbAll:tkbAll, parseTkb:parseTkb, saveTkb:function(l){ return saveJ('mimi_tkb', l); }, parseBells:parseBells, saveBells:function(b){ return saveJ('mimi_bells', b); }, bells:bells, bellAlert:bellAlert,
     backup:function(){ return JSON.stringify({kb:kbAll(), bank:bankAll(), classes:classes(), tkb:tkbAll(), bells:bells(), name:store('mimi_user') || ''}); },
     restore:function(s){ var o = JSON.parse(s); if(o.kb) saveJ('mimi_kb', o.kb); if(o.bank) saveJ('mimi_bank', o.bank); if(o.classes) saveJ('mimi_classes', o.classes); if(o.tkb) saveJ('mimi_tkb', o.tkb); if(o.bells) saveJ('mimi_bells', o.bells); return true; }};
@@ -3042,9 +3042,13 @@ body.big #txt{font-size:1.1rem;min-height:52px}
       umAll:umAll, umPut:umPut, umDel:umDel, umExport:umExport, umImport:umImport, pinHas:pinHas, pinSet:pinSet, pinCheck:pinCheck,
       remindDue:remindDue, remindPlan:remindPlan, nextLesson:nextLesson, sessionAns:sessionAns};
     for(var k in E) root.MimiClass[k] = E[k];
-    var EXTK = ['mimi_tpl', 'mimi_lv', 'mimi_stn', 'mimi_crit', 'mimi_p3', 'mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin', 'mimi_kb_cho', 'mimi_dialect', 'mimi_sl_unknown', 'mimi_sl_queue', 'mimi_sl_class', 'mimi_sl_cur', 'mimi_sl_alias', 'mimi_sl_web', 'mimi_todo', 'mimi_brief', 'mimi_people', 'mimi_mode', 'mimi_onboard', 'mimi_talk', 'mimi_big', 'mimi_pack', 'mimi_pack_bak', 'mimi_pack_chk', 'mimi_pack_ver', 'mimi_qlog', 'mimi_bv', 'mimi_bvtest', 'mimi_sbd', 'mimi_rate', 'mimi_slowf'], b0 = root.MimiClass.backup, r0 = root.MimiClass.restore;
+    var EXTK = ['mimi_tpl', 'mimi_lv', 'mimi_stn', 'mimi_crit', 'mimi_p3', 'mimi_att', 'mimi_set', 'mimi_cs_team', 'mimi_cs_bank', 'mimi_cs_keys', 'mimi_cs_ok', 'mimi_cs_res', 'mimi_cs_diem', 'mimi_menu_user', 'mimi_pin', 'mimi_kb_cho', 'mimi_dialect', 'mimi_sl_unknown', 'mimi_sl_queue', 'mimi_sl_class', 'mimi_sl_cur', 'mimi_sl_alias', 'mimi_sl_web', 'mimi_todo', 'mimi_brief', 'mimi_people', 'mimi_mode', 'mimi_onboard', 'mimi_talk', 'mimi_big', 'mimi_pack', 'mimi_pack_bak', 'mimi_pack_chk', 'mimi_pack_ver', 'mimi_qlog', 'mimi_bv', 'mimi_bvtest', 'mimi_sbd', 'mimi_rate', 'mimi_slowf'], b0 = root.MimiClass.backup;
     root.MimiClass.backup = function(){ var o = JSON.parse(b0()); EXTK.forEach(function(k){ o[k] = loadJ(k, null); }); return JSON.stringify(o); };
-    root.MimiClass.restore = function(t){ var ok = r0(t), o = JSON.parse(t); EXTK.forEach(function(k){ if(o[k] != null) saveJ(k, o[k]); }); return ok; };
+    root.MimiClass.restore = function(t){ var o = JSON.parse(t), BK = {kb:'mimi_kb', bank:'mimi_bank', classes:'mimi_classes', tkb:'mimi_tkb', bells:'mimi_bells'}, KV = []; if(!o || typeof o !== 'object') throw new Error('File không đúng.');
+      Object.keys(BK).forEach(function(k){ if(o[k]) KV.push([BK[k], o[k]]); }); EXTK.forEach(function(k){ if(o[k] != null) KV.push([k, o[k]]); });
+      var bak = KV.map(function(x){ return localStorage.getItem(x[0]); }); KV.forEach(function(x){ localStorage.removeItem(x[0]); });
+      if(KV.every(function(x){ return saveJ(x[0], x[1]); })){ root.MimiClass.bvAlign(); return true; }
+      KV.forEach(function(x){ localStorage.removeItem(x[0]); }); KV.forEach(function(x, i){ if(bak[i] != null) try { localStorage.setItem(x[0], bak[i]); } catch(e){} }); var er = new Error('Máy không đủ chỗ lưu. Dữ liệu cũ trên máy vẫn giữ nguyên.'); er.full = true; throw er; };
   })();
 
 
@@ -4098,7 +4102,10 @@ body.big #txt{font-size:1.1rem;min-height:52px}
   function gtAskTurn(){ if(QZ || gtTalk() === 'it' || gtMode() === 'teacher' || CTX.pending) return null; GT.elig++; if(GT.elig % 3 !== 0) return null; return gtPick('fq', FQ); }
   function gtResumeAsk(){ return GT.chat ? gtChatAsk() : null; }
   // Gộp dữ liệu từ máy khác (không xóa dữ liệu đang có)
-  function gtMerge(text){
+  function gtMerge(text){ var bak = {}, i, k; for(i = 0; i < localStorage.length; i++){ k = localStorage.key(i); if(/^mimi_/.test(k)) bak[k] = localStorage.getItem(k); }
+    var r = gtMerge0(text); if(r.bad){ Object.keys(JSON.parse(text)).forEach(function(q){ q = {kb:'mimi_kb', bank:'mimi_bank', classes:'mimi_classes', tkb:'mimi_tkb', bells:'mimi_bells'}[q] || q; if(/^mimi_/.test(q)) localStorage.removeItem(q); }); Object.keys(bak).forEach(function(q){ try { localStorage.setItem(q, bak[q]); } catch(e){} }); throw new Error('máy không đủ chỗ lưu. Dữ liệu cũ trên máy vẫn giữ nguyên.'); }
+    root.MimiClass.bvAlign(); return r.n; }
+  function gtMerge0(text){ var bad = false;
     var o = JSON.parse(text), MAP = {kb:'mimi_kb', bank:'mimi_bank', classes:'mimi_classes', tkb:'mimi_tkb', bells:'mimi_bells'}, n = 0;
     function key(x){ if(x == null || typeof x !== 'object') return JSON.stringify(x); return x.id != null ? 'id:' + x.id : x.q != null ? 'q:' + slKey(x.q) : x.d != null && x.p != null ? 'dp:' + x.d + '-' + x.p : x.name != null ? 'n:' + slKey(x.name) + '|' + (x.cls || '') : x.title != null ? 't:' + x.title + x.at : JSON.stringify(x); }
     function mergeVal(cur, inc){
@@ -4107,8 +4114,8 @@ body.big #txt{font-size:1.1rem;min-height:52px}
       if(cur && typeof cur === 'object' && inc && typeof inc === 'object' && !Array.isArray(inc)){ Object.keys(inc).forEach(function(k){ cur[k] = cur[k] == null ? inc[k] : mergeVal(cur[k], inc[k]); }); return cur; }
       return cur;
     }
-    Object.keys(o).forEach(function(k){ if(k === 'name'){ if(!store('mimi_user') && o.name) store('mimi_user', o.name); return; } var sk = MAP[k] || (/^mimi_/.test(k) ? k : null); if(!sk || o[k] == null) return; if(/^(mimi_pin|mimi_mode|mimi_onboard)$/.test(sk) && loadJ(sk, null) != null) return; saveJ(sk, mergeVal(loadJ(sk, null), o[k])); });
-    return n;
+    Object.keys(o).forEach(function(k){ if(k === 'name'){ if(!store('mimi_user') && o.name) store('mimi_user', o.name); return; } var sk = MAP[k] || (/^mimi_/.test(k) ? k : null); if(!sk || o[k] == null) return; if(/^(mimi_pin|mimi_mode|mimi_onboard)$/.test(sk) && loadJ(sk, null) != null) return; if(!saveJ(sk, mergeVal(loadJ(sk, null), o[k]))) bad = true; });
+    return {n:n, bad:bad};
   }
 
 
@@ -4726,7 +4733,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
       for(var d = 0; d < nDS; d++) if(!k.p2 || !k.p2[d] || k.p2[d].length < 4 || k.p2[d].some(function(v){ return !v; })) miss.push('câu Đ/S ' + (d + 1));
       if(miss.length) warn.push('Mã đề ' + c + ' thiếu đáp án ' + miss.join(', ') + '.'); });
     var t = {id:(o.cls || '') + '|' + (o.ten || 'Bài kiểm tra'), cls:o.cls || '', tpl:o.tpl, ten:o.ten || 'Bài kiểm tra', nTN:nTN, nDS:nDS, p1per:per, p2lv:lv, p3max:p3max, max:max, round:o.round || 'none', key:key, at:Date.now()};
-    var all = bvTests(); all[t.id] = t; saveJ('mimi_bvtest', all);
+    var all = bvTests(); all[t.id] = t; if(!saveJ('mimi_bvtest', all)) return {ok:false, err:'Máy hết chỗ lưu nên CHƯA lưu được bài kiểm tra. Thầy sao lưu rồi xóa bớt bài cũ.'};
     return {ok:true, test:t, warn:warn.join(' ')};
   }
   function omrScore(test, rd){
@@ -4747,20 +4754,57 @@ body.big #txt{font-size:1.1rem;min-height:52px}
   function bvAll(){ var l = loadJ('mimi_bv', []); return Array.isArray(l) ? l : []; }
   function bvRecord(test, sc, opt){
     opt = opt || {}; if(!sc || !sc.ok) return {ok:false, err:'Chưa có điểm.'};
-    var l = bvAll(), i = l.findIndex(function(x){ return x.test === test.id && x.stt === sc.stt && x.hs === sc.hs; });
+    var l = bvAll(), i = l.findIndex(function(x){ return x.test === test.id && (sc.hs ? x.stt === sc.stt && x.hs === sc.hs : x.hs === 'SBD ' + sc.sbd); });
     if(i >= 0 && !opt.replace) return {ok:false, dup:true, old:l[i]};
-    var rec = {test:test.id, cls:test.cls, ten:test.ten, stt:sc.stt, sbd:sc.sbd, hs:sc.hs || ('SBD ' + sc.sbd), made:sc.made, p1:sc.p1, p2:sc.p2, p3:sc.p3, tot:sc.tot, note:sc.note || '', d1:sc.d1, d2:sc.d2, t:Date.now()}; if(sc.ai) rec.ai = sc.ai; if(sc.ed && sc.ed.length) rec.ed = sc.ed; if(sc.img) rec.img = sc.img; if(sc.dr) rec.dr = sc.dr; if(sc.fb) rec.fb = sc.fb; if(sc.mk) rec.mk = sc.mk; if(sc.rv && sc.rv.length) rec.rv = sc.rv;
-    if(i >= 0) l[i] = rec; else l.push(rec); saveJ('mimi_bv', l);
+    var rec = {test:test.id, cls:test.cls, ten:test.ten, stt:sc.hs && sc.stt ? sc.stt : i >= 0 ? l[i].stt : bvFree(l, test.id), sbd:sc.sbd, hs:sc.hs || ('SBD ' + sc.sbd), made:sc.made, p1:sc.p1, p2:sc.p2, p3:sc.p3, tot:sc.tot, note:sc.note || '', d1:sc.d1, d2:sc.d2, t:Date.now()}; if(sc.ai) rec.ai = sc.ai; if(sc.ed && sc.ed.length) rec.ed = sc.ed; if(sc.img) rec.img = sc.img; if(sc.dr) rec.dr = sc.dr; if(sc.fb) rec.fb = sc.fb; if(sc.mk) rec.mk = sc.mk; if(sc.rv && sc.rv.length) rec.rv = sc.rv;
+    if(i >= 0) l[i] = rec; else l.push(rec); if(!saveJ('mimi_bv', l)) return {ok:false, full:true, err:'Máy hết chỗ lưu nên CHƯA ghi được điểm của ' + rec.hs + '. Thầy sao lưu, rồi xóa bớt bài kiểm tra cũ và ghi lại.'};
+    bvLog(test, rec); return {ok:true, rec:rec};
+  }
+  function bvLog(test, rec){ var sc = rec;
     var pre = 'omr:' + test.id + ':'; saveJ('mimi_qlog', qlogAll().filter(function(x){ return !(x.hs === rec.hs && String(x.id).indexOf(pre) === 0); }));
     (sc.d1 || []).forEach(function(d){ qlogAdd({id:pre + sc.made + ':' + d.q, cls:test.cls, hs:rec.hs, lop:'', bai:test.ten, q:'Mã ' + sc.made + ' câu ' + d.q, ok:d.ok, d:dKey(), t:Date.now()}); });
-    return {ok:true, rec:rec};
   }
-  function bvSetP3(testId, stt, v){ var tests = bvTests(), t = tests[testId], l = bvAll(); l.forEach(function(x){ if(x.test === testId && x.stt === stt){ x.p3 = v === '' || v == null ? null : +v; delete x.rv; x.tot = bvRound(x.p1 + x.p2 + (x.p3 || 0), t ? t.round : 'none'); } }); saveJ('mimi_bv', l); }
+  /* ---- 2.57: danh sách lớp đổi (chèn, xóa, sắp lại, sửa tên) thì số thứ tự của phiếu, số báo danh, điểm danh đi theo tên. Em không còn trong lớp nhận số từ 1001 để không trùng ai ---- */
+  function nmK(x){ return norm(x).replace(/\s+/g, ''); }
+  function nmNear(a, b){ return nmK(a) === nmK(b); } // chỉ khác dấu, hoa thường, khoảng trắng
+  function isTmp(n){ return /^Học sinh \d{1,2}$/.test(n); }
+  function clsMap(A, B){ // vị trí cũ → vị trí mới, -1 là không còn
+    var M = A.map(function(){ return -1; }), use = {}; function put(i, j){ M[i] = j; use[j] = 1; }
+    function ix(L, n){ var r = []; L.forEach(function(x, i){ if(x === n) r.push(i); }); return r; }
+    A.forEach(function(n, i){ if(M[i] >= 0) return; var a = ix(A, n), b = ix(B, n); if(!b.length) return; if(a.length === b.length || a.length === 1){ var j = b[a.indexOf(i)]; if(!use[j]) put(i, j); } else if(B[i] === n && !use[i]) put(i, i); });
+    A.forEach(function(n, i){ if(M[i] >= 0) return; var a = ix(A, n), b = ix(B, n).filter(function(j){ return !use[j]; }), left = a.filter(function(k){ return M[k] < 0; }); if(b.length && left.indexOf(i) < b.length) put(i, b[left.indexOf(i)]); });
+    var fresh = function(j){ return j < B.length && !use[j] && A.indexOf(B[j]) < 0; };
+    A.forEach(function(n, i){ if(M[i] < 0 && fresh(i) && (isTmp(n) || (A.length === B.length && nmNear(n, B[i])))) put(i, i); });
+    A.forEach(function(n, i){ if(M[i] >= 0) return; var c = []; B.forEach(function(x, j){ if(fresh(j) && nmK(x) === nmK(n)) c.push(j); }); if(c.length === 1) put(i, c[0]); });
+    return M; }
+  function bvFree(l, test){ var m = 1000; l.forEach(function(x){ if(x.test === test && x.stt > m) m = x.stt; }); return m + 1; }
+  function bvAlign(cls, old, M){ // không có danh sách cũ thì dò theo tên
+    var cs = classes() || {}, l = bvAll(), ch = false, ren = {}, by = {}, lost = [];
+    l.forEach(function(r){ if(!r || (cls && r.cls !== cls) || !(cs[r.cls] || []).length) return; (by[r.test] = by[r.test] || []).push(r); });
+    Object.keys(by).forEach(function(t){ var R = by[t], B = cs[R[0].cls], use = {}, W = [];
+      function at(n){ var c = []; B.forEach(function(x, j){ if(x === n) c.push(j); }); return c; }
+      R.forEach(function(r){ var i = (r.stt || 0) - 1, j = -1, c; if(old && old[i] === r.hs) j = M[i]; else { c = at(r.hs); j = c.length === 1 || (c.length && c.indexOf(i) < 0) ? c[0] : c.length ? i : -1; if(!c.length && B[i] && (isTmp(r.hs) ? !isTmp(B[i]) : nmNear(r.hs, B[i])) && !R.some(function(z){ return z !== r && z.hs === B[i]; })) j = i; } W.push([r, j]); });
+      W.sort(function(a, b){ return (b[0].stt === b[1] + 1) - (a[0].stt === a[1] + 1); });
+      var late = []; W.forEach(function(w){ var r = w[0], j = w[1]; if(j < 0 || use[j]){ late.push(r); return; } use[j] = 1; if(r.stt !== j + 1){ r.stt = j + 1; ch = true; } if(r.hs !== B[j]){ (ren[r.cls] = ren[r.cls] || {})[r.hs] = B[j]; r.hs = B[j]; ch = true; } });
+      var seen = {}; late.forEach(function(r){ if(!(r.stt > 1000) || seen[r.stt]){ r.stt = bvFree(l, t); ch = true; if(old && B.indexOf(r.hs) < 0) lost.push(r.hs + ' (' + r.ten + ')'); } seen[r.stt] = 1; }); });
+    if(!ch) return true; if(!saveJ('mimi_bv', l)) return false;
+    if(Object.keys(ren).length) saveJ('mimi_qlog', qlogAll().map(function(q){ var m = ren[q.cls]; if(m && m[q.hs] && (cs[q.cls] || []).indexOf(q.hs) < 0) q.hs = m[q.hs]; return q; }));
+    if(lost.length && root.MimiLost) root.MimiLost(lost); return true; }
+  function clsSave(o){
+    var P = classes() || {}, job = Object.keys(o).filter(function(k){ return (P[k] || []).length && (o[k] || []).length && P[k].join('\n') !== o[k].join('\n'); }).map(function(k){ return {k:k, A:P[k].slice(), B:o[k], M:clsMap(P[k], o[k]), S:P[k].map(function(n, i){ return sbdOf(k, i); })}; });
+    var KS = ['mimi_classes', 'mimi_sbd', 'mimi_bv', 'mimi_att', 'mimi_qlog'], bak = {}; KS.forEach(function(k){ bak[k] = localStorage.getItem(k); });
+    var ok = saveJ('mimi_classes', o); job.forEach(function(J){ if(!ok) return; var all = loadJ('mimi_sbd', {}) || {}, kept = J.M.some(function(j){ return j >= 0; });
+      if(kept && (all[J.k] || bvAll().some(function(r){ return r.cls === J.k; }))){ var w = J.B.map(function(n){ return {n:n, s:''}; }), mx = 0; J.M.forEach(function(j, i){ if(j >= 0) w[j].s = J.S[i]; else if(J.A.length === J.B.length && J.M.indexOf(i) < 0) w[i].s = J.S[i]; }); J.S.forEach(function(x){ mx = Math.max(mx, +x || 0); }); w.forEach(function(x){ if(!x.s) x.s = sbdPad(++mx); }); all[J.k] = w; ok = ok && saveJ('mimi_sbd', all); }
+      var H = attAll(), K = J.k.replace(/\s+/g, '').toUpperCase(); if(H[K]){ Object.keys(H[K]).forEach(function(d){ var R = H[K][d].recs || {}, N = {}; Object.keys(R).forEach(function(i){ var j = J.M[i - 1]; N[i > 1000 ? i : j >= 0 ? j + 1 : 1000 + +i] = R[i]; }); H[K][d].recs = N; }); ok = ok && attSave(H); }
+      ok = ok && bvAlign(J.k, J.A, J.M); });
+    if(!ok){ KS.forEach(function(k){ if(bak[k] == null) localStorage.removeItem(k); else try { localStorage.setItem(k, bak[k]); } catch(e){} }); bvFull(); } return ok; }
+  function bvFull(){ if(root.MimiFull) root.MimiFull(); return false; }
+  function bvSetP3(testId, stt, v){ var tests = bvTests(), t = tests[testId], l = bvAll(); l.forEach(function(x){ if(x.test === testId && x.stt === stt){ x.p3 = v === '' || v == null ? null : +v; delete x.rv; x.tot = bvRound(x.p1 + x.p2 + (x.p3 || 0), t ? t.round : 'none'); } }); return saveJ('mimi_bv', l) || bvFull(); }
   function bvXlsx(testId){
     var t = bvTests()[testId], recs = bvAll().filter(function(x){ return x.test === testId; }).sort(function(a, b){ return (a.stt || 999) - (b.stt || 999); });
     var p3 = t && OMR_TPL[t.tpl] && OMR_TPL[t.tpl].p3;
     var rows = [['BẢNG ĐIỂM ' + (t ? t.ten + ' – LỚP ' + t.cls : '')], ['STT', 'Số báo danh', 'Họ và tên', 'Mã đề', 'Phần I', 'Phần II'].concat(p3 ? ['Phần III'] : []).concat(['Tổng điểm'])];
-    recs.forEach(function(r){ rows.push([r.stt || '', r.sbd || '', r.hs, r.made, r.p1, r.p2].concat(p3 ? [r.p3 == null ? 'chưa nhập' : r.p3] : []).concat([r.tot])); });
+    recs.forEach(function(r){ rows.push([r.stt < 1000 ? r.stt : '', r.sbd || '', r.hs, r.made, r.p1, r.p2].concat(p3 ? [r.p3 == null ? 'chưa nhập' : r.p3] : []).concat([r.tot])); });
     var st = [['THỐNG KÊ TỪNG CÂU'], ['Câu', 'Số em làm', 'Số em sai', 'Tỉ lệ sai (%)', 'Phương án sai hay chọn']];
     for(var q = 1; t && q <= t.nTN; q++){ var n = 0, s = 0, wrong = {}; recs.forEach(function(r){ var d = (r.d1 || [])[q - 1]; if(!d) return; n++; if(!d.ok){ s++; if(d.a) wrong[d.a] = (wrong[d.a] || 0) + 1; } });
       st.push([q, n, s, n ? Math.round(s * 100 / n) : 0, Object.keys(wrong).sort(function(a, b){ return wrong[b] - wrong[a]; }).map(function(k){ return k + ' (' + wrong[k] + ')'; }).join(', ')]); }
@@ -4876,18 +4920,19 @@ body.big #txt{font-size:1.1rem;min-height:52px}
   }
   /* ---- 2.24: đổi đáp án hoặc thang điểm thì tính lại điểm các phiếu đã chấm; xóa bài ---- */
   function bvRegrade(test){
-    var n = 0; bvAll().filter(function(r){ return r.test === test.id && r.d1 && r.d1.length; }).forEach(function(r){
+    var n = 0, bad = false; bvAll().filter(function(r){ return r.test === test.id && r.d1 && r.d1.length; }).forEach(function(r){
       if(!test.key[r.made]) return; var rd = {ok:true, sbd:r.sbd, stt:r.stt, made:r.made, flags:[], p1:r.d1.map(function(d){ return {a:d.a, st:'ok'}; }), p2:(r.d2 || []).map(function(d){ return (d.a || [null, null, null, null]).map(function(v){ return {v:v, st:'ok'}; }); })}, s = omrScore(test, rd);
       if(!(r.d2 && r.d2[0] && r.d2[0].a)){ s.p2 = r.p2; s.d2 = r.d2; }
-      s.hs = r.hs; s.stt = r.stt; s.sbd = r.sbd; s.p3 = r.p3; s.note = r.note; if(r.ai) s.ai = r.ai; if(r.ed) s.ed = r.ed; s.img = r.img; s.dr = r.dr; s.fb = r.fb; s.mk = r.mk; s.rv = r.rv; s.tot = bvRound(s.p1 + s.p2 + (r.p3 || 0), test.round); if(s.tot !== r.tot) n++; bvRecord(test, s, {replace:true}); });
-    return n;
+      s.hs = r.hs; s.stt = r.stt; s.sbd = r.sbd; s.p3 = r.p3; s.note = r.note; if(r.ai) s.ai = r.ai; if(r.ed) s.ed = r.ed; s.img = r.img; s.dr = r.dr; s.fb = r.fb; s.mk = r.mk; s.rv = r.rv; s.tot = bvRound(s.p1 + s.p2 + (r.p3 || 0), test.round); if(s.tot !== r.tot) n++; if(!bvRecord(test, s, {replace:true}).ok) bad = true; });
+    if(bad) bvFull(); return n;
   }
   function bvMove(test, from, to){
     var list = classes()[test.cls] || [], l = bvAll(), A = null, B = null; if(from === to || !list[to - 1]) return {ok:false};
     l.forEach(function(x){ if(x.test !== test.id) return; if(x.stt === from) A = x; if(x.stt === to) B = x; }); if(!A) return {ok:false};
-    saveJ('mimi_bv', l.filter(function(x){ return x !== A && x !== B; })); var pre = 'omr:' + test.id + ':'; saveJ('mimi_qlog', qlogAll().filter(function(x){ return !((x.hs === A.hs || (B && x.hs === B.hs)) && String(x.id).indexOf(pre) === 0); }));
-    function put(r, k){ var ed = (r.ed || []).filter(function(e){ return !/^số báo danh/.test(e); }), o = (r.ed || []).filter(function(e){ return /^số báo danh/.test(e); })[0] || 'số báo danh (trước là ' + r.sbd + ')', nb = sbdOf(test.cls, k - 1); if(o.indexOf(nb) < 0) ed.push(o); bvRecord(test, {ok:true, stt:k, sbd:nb, hs:list[k - 1], made:r.made, p1:r.p1, p2:r.p2, p3:r.p3, tot:r.tot, note:r.note, d1:r.d1, d2:r.d2, ai:r.ai, ed:ed, img:r.img, dr:r.dr, fb:r.fb, mk:r.mk, rv:r.rv}, {replace:true}); }
-    put(A, to); if(B) put(B, from); return {ok:true, swap:!!B};
+    function mk(r, k, nb, hs){ var ed = (r.ed || []).filter(function(e){ return !/^số báo danh/.test(e); }), o = (r.ed || []).filter(function(e){ return /^số báo danh/.test(e); })[0] || 'số báo danh (trước là ' + r.sbd + ')', q = JSON.parse(JSON.stringify(r)); if(o.indexOf(nb) < 0) ed.push(o); q.stt = k; q.sbd = nb; q.hs = hs; q.t = Date.now(); if(ed.length) q.ed = ed; else delete q.ed; return q; }
+    var nA = mk(A, to, sbdOf(test.cls, to - 1), list[to - 1]), nB = B && mk(B, from, list[from - 1] ? sbdOf(test.cls, from - 1) : A.sbd, list[from - 1] || A.hs), pre = 'omr:' + test.id + ':';
+    if(!saveJ('mimi_bv', l.filter(function(x){ return x !== A && x !== B; }).concat([nA], nB ? [nB] : []))) return {ok:false, full:bvFull() || true};
+    saveJ('mimi_qlog', qlogAll().filter(function(x){ return !((x.hs === A.hs || (B && x.hs === B.hs)) && String(x.id).indexOf(pre) === 0); })); bvLog(test, nA); if(nB) bvLog(test, nB); return {ok:true, swap:!!B};
   }
   function bvFit(test, rd){ // bài làm khớp với đáp án mã nào nhất (phát hiện em tô nhầm mã đề)
     return Object.keys(test.key || {}).map(function(k){ var y = test.key[k], n = 0, a = 0; for(var q = 0; q < test.nTN; q++){ a++; if(rd.p1[q] && rd.p1[q].a && rd.p1[q].a === y.p1[q]) n++; } for(var c = 0; c < test.nDS; c++) for(var i = 0; i < 4; i++){ a += 0.5; var z = rd.p2[c] && rd.p2[c][i]; if(z && z.v && y.p2[c] && z.v === y.p2[c][i]) n += 0.5; } return {made:k, f:a ? n / a : 0}; }).sort(function(x, y){ return y.f - x.f; }); }
@@ -5012,13 +5057,13 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     var c = aiGet(), m0 = o.model || c[prov + 'Model'] || AI_DEF[prov], alt = prov === 'gemini' ? AI_ALT[m0] || (m0 === AI_DEF.gemini ? null : AI_DEF.gemini) : null, no = {}, n = 0;
     function one(m){ var q = {}; Object.keys(o).forEach(function(k){ q[k] = o[k]; }); q.model = m; return aiFetch(aiReq(prov, q)).then(function(res){ n++; res.used = m; res.tries = n; return res; }); }
     function pick(i){ var m = alt && i % 2 === 0 && i > 0 ? alt : m0; return no[m] ? (m === m0 ? alt : m0) : m; }
-    function go(i, first){ var m = pick(i); return one(m).then(function(res){ var busy = aiBusy(res.status), lost = m !== m0 && (res.status === 404 || res.status === 400 || res.status === 403 || res.status === 429); if(lost) no[m] = true; if(res.ok || (!busy && !lost) || i >= AI_WAIT.length || (prov !== 'gemini' && i >= 2)) return res.ok || busy ? res : first || res;
+    function go(i, first){ if(o.stop && o.stop()) return Promise.resolve({ok:false, status:0, stop:true, tries:n}); var m = pick(i); return one(m).then(function(res){ var busy = aiBusy(res.status), lost = m !== m0 && (res.status === 404 || res.status === 400 || res.status === 403 || res.status === 429); if(lost) no[m] = true; if(res.ok || (!busy && !lost) || i >= AI_WAIT.length || (prov !== 'gemini' && i >= 2)) return res.ok || busy ? res : first || res;
         var w = prov === 'gemini' ? AI_WAIT[i] : [4, 10][i], nx = pick(i + 1); if(o.onwait) try { o.onwait({wait:w, model:nx, n:i + 2, sw:nx !== m}); } catch(e){} return new Promise(function(ok){ setTimeout(ok, w * 1000); }).then(function(){ return go(i + 1, busy ? res : first); }); }); }
     return go(0, null); }
   function aiGrade(o){
     var c = aiGet(), prov = o.prov || c.prov || (c.claude ? 'claude' : 'gemini');
     if(!(o.key || c[prov])) return Promise.resolve({ok:false, err:'Chưa có khóa ' + (prov === 'gemini' ? 'Gemini' : 'Claude') + '. Thầy nhập khóa ở mục 1.3 Chấm bằng AI.'});
-    return aiSend(prov, o).then(function(res){ if(!res.ok && aiBusy(res.status)) return {ok:false, busy:true, status:res.status, err:'Máy chủ ' + (prov === 'gemini' ? 'Gemini' : 'Claude') + ' đang quá tải (mã ' + res.status + '), không phải lỗi khóa hay ảnh chụp. Mimi đã tự thử ' + res.tries + ' lần' + '. Thầy chờ vài phút rồi bấm Chấm bằng AI lại, hoặc tự chạm điểm từng ý bên dưới.'}; if(!res.ok) return aiWhy(res).then(function(w){ return {ok:false, err:aiErr(res.status) + w, status:res.status}; }); return res.json().then(function(j){ var p = aiParse(prov, j); p.prov = prov; p.model = res.used; return p; }); })
+    return aiSend(prov, o).then(function(res){ if(res.stop) return {ok:false, stop:true, err:'Đã dừng chấm.'}; if(!res.ok && aiBusy(res.status)) return {ok:false, busy:true, status:res.status, err:'Máy chủ ' + (prov === 'gemini' ? 'Gemini' : 'Claude') + ' đang quá tải (mã ' + res.status + '), không phải lỗi khóa hay ảnh chụp. Mimi đã tự thử ' + res.tries + ' lần' + '. Thầy chờ vài phút rồi bấm Chấm bằng AI lại, hoặc tự chạm điểm từng ý bên dưới.'}; if(!res.ok) return aiWhy(res).then(function(w){ return {ok:false, err:aiErr(res.status) + w, status:res.status}; }); return res.json().then(function(j){ var p = aiParse(prov, j); p.prov = prov; p.model = res.used; return p; }); })
       .catch(function(){ return {ok:false, err:'Không kết nối được mạng hoặc dịch vụ AI. Ảnh vẫn còn, thầy kiểm tra mạng rồi chấm lại.'}; });
   }
   function aiTest(prov, key){
@@ -17144,12 +17189,12 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
         l.querySelector('span').onclick = function(){ C.setCur(k); drawCls(); }; ul.append(l); });
       if(!Object.keys(cs).length) ul.append(li('Chưa có lớp nào.')); }
     $$('#clssave').onclick = function(){ var k = $$('#clsname').value.trim(), ns = C.parseNames($$('#clsnames').value); if(!k || !ns.length){ alert('Nhập tên lớp và danh sách học sinh nhé.'); return; }
-      var o = C.classes(); o[k] = ns; C.saveClasses(o); C.setCur(k); $$('#clsnames').value = ''; drawCls(); alert('Đã lưu lớp ' + k + ' với ' + ns.length + ' học sinh.'); };
+      var o = C.classes(); o[k] = ns; if(!C.saveClasses(o)) return; C.setCur(k); $$('#clsnames').value = ''; drawCls(); alert('Đã lưu lớp ' + k + ' với ' + ns.length + ' học sinh.'); };
     IMP.cls = function(t, f){ var ns = C.parseNames(t); if(!ns.length){ alert('Không tìm thấy họ tên học sinh trong file ' + f.name + '.'); return; }
       $$('#clsnames').value = ns.join('\n');
       var k = $$('#clsname').value.trim() || (prompt('Đã đọc ' + ns.length + ' học sinh. Nhập tên lớp (VD: 9A5):', (f.name.match(/\d{1,2}[A-Za-z]\d*/) || [''])[0]) || '').trim();
       if(!k){ alert('Đã đọc ' + ns.length + ' học sinh. Nhập tên lớp rồi bấm Lưu lớp nhé.'); return; }
-      var o = C.classes(); o[k] = ns; C.saveClasses(o); C.setCur(k); $$('#clsname').value = k; $$('#clsnames').value = ''; drawCls(); alert('Đã lưu lớp ' + k + ' với ' + ns.length + ' học sinh.'); };
+      var o = C.classes(); o[k] = ns; if(!C.saveClasses(o)) return; C.setCur(k); $$('#clsname').value = k; $$('#clsnames').value = ''; drawCls(); alert('Đã lưu lớp ' + k + ' với ' + ns.length + ' học sinh.'); };
     // Thời khóa biểu
     function tkbText(){ var t = C.tkbAll(), by = {}; t.forEach(function(x){ (by[x.d] = by[x.d] || []).push(x); });
       return Object.keys(by).sort().map(function(d){ return (d === '8' ? 'Chủ nhật' : 'Thứ ' + d) + ': ' + by[d].sort(function(a, b){ return a.p - b.p; }).map(function(x){ return x.p + ' ' + x.txt; }).join('; '); }).join('\n'); }
@@ -17688,7 +17733,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     onFile('#gtrecv', function(t){
       try { JSON.parse(t); } catch(e){ alert('File này không phải file dữ liệu của Mimi.'); return; }
       var merge = confirm('Bấm OK để GỘP: giữ dữ liệu đang có và thêm dữ liệu mới.\\nBấm Hủy để THAY HẾT bằng dữ liệu của máy kia.');
-      try { if(merge){ var n = C.gtMerge(t); note('#bkinfo', 'Đã gộp dữ liệu, thêm ' + n + ' mục mới.'); } else { if(!confirm('Thay hết dữ liệu trên máy này bằng dữ liệu của máy kia?')) return; C.restore(t); note('#bkinfo', 'Đã thay toàn bộ dữ liệu bằng dữ liệu của máy kia.'); }
+      try { if(merge){ var n = C.gtMerge(t); note('#bkinfo', 'Đã gộp dữ liệu, thêm ' + n + ' mục mới.'); } else { if(!confirm('Thay hết dữ liệu trên máy này bằng dữ liệu của máy kia?')) return; C.restore(t); mig25(); note('#bkinfo', 'Đã thay toàn bộ dữ liệu bằng dữ liệu của máy kia.'); }
         if(typeof drawKb === 'function') drawKb(); if(typeof drawBank === 'function') drawBank(); if(typeof drawCls === 'function') drawCls(); if(window.__mimiSyncRem) window.__mimiSyncRem(); modeApply(); bigApply(); } catch(e){ alert('Không nhận được dữ liệu: ' + e.message); }
     });
     // Hướng dẫn lần đầu
@@ -17835,7 +17880,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
         e.recs.forEach(function(r){ if(r.test !== old) return; r = JSON.parse(JSON.stringify(r)); r.test = t.id; r.ten = ten; R.push(r); }); (e.ql || []).forEach(function(q){ var h = 'omr:' + old + ':'; if(String(q.id).indexOf(h) !== 0) return; q = JSON.parse(JSON.stringify(q)); q.id = 'omr:' + t.id + ':' + String(q.id).slice(h.length); Q.push(q); }); });
       if(e.tests.length){ put('mimi_bvtest', T); put('mimi_bv', R); put('mimi_lv', lv); put('mimi_stn', sn); put('mimi_p3', p3); put('mimi_qlog', Q); }
       if(!ok){ KS.forEach(function(k){ if(bak[k] == null) localStorage.removeItem(k); }); KS.forEach(function(k){ if(bak[k] != null) try { localStorage.setItem(k, bak[k]); } catch(z){} }); trSave(l); alert('Máy hết chỗ lưu nên chưa phục hồi được. Dữ liệu đã xóa vẫn còn trong mục Đã xóa gần đây.'); return; }
-      try { drawCls(); } catch(z){} OM.trn = null; omPage(OM.page); alert('Đã phục hồi ' + e.lb.charAt(0).toLowerCase() + e.lb.slice(1) + (e.recs.length ? ', ' + e.recs.length + ' phiếu đã chấm' : '') + '.' + (msg.length ? '\n' + msg.join('\n') : '')); }
+      C.bvAlign(); try { drawCls(); } catch(z){} OM.trn = null; omPage(OM.page); alert('Đã phục hồi ' + e.lb.charAt(0).toLowerCase() + e.lb.slice(1) + (e.recs.length ? ', ' + e.recs.length + ' phiếu đã chấm' : '') + '.' + (msg.length ? '\n' + msg.join('\n') : '')); }
     function trDraw(){ var b = $$('#omrtr'), l = trClean(), on = l.length && (OM.page === 'home' || OM.page === 'cls' && $$('#omrcbox').hidden); b.hidden = !on; b.innerHTML = ''; if(!on) return; var f = l[0].id === OM.trn ? l[0] : null;
       if(f){ var d = el('div', 'trnew'), g = el('button', 'btn', '↩ Phục hồi'); g.type = 'button'; g.onclick = function(){ trBack(f.id); }; d.append(el('b', '', 'Đã xóa ' + f.lb.charAt(0).toLowerCase() + f.lb.slice(1)), g); b.append(d); }
       var D = el('details', 'omd'); D.append(el('summary', '', 'Đã xóa gần đây (' + l.length + ')'), el('p', 'live', 'Giữ tối đa 30 ngày và 10 mục trên máy này.')); l.forEach(function(e){ var r = el('div', 'trrow'), dt = new Date(e.at), t = el('div', ''); t.append(el('b', '', e.lb), el('span', 'live', dt.getDate() + '/' + (dt.getMonth() + 1) + ', ' + ('0' + dt.getHours()).slice(-2) + ':' + ('0' + dt.getMinutes()).slice(-2) + (e.recs.length ? ' · ' + e.recs.length + ' phiếu đã chấm' : e.cls ? ' · ' + e.names.length + ' học sinh' : ''))); var w = el('div', 'rowb'), u = el('button', 'btn ghost', 'Phục hồi'), x = el('button', 'btn ghost', 'Xóa hẳn'); u.type = x.type = 'button'; u.setAttribute('aria-label', 'Phục hồi ' + e.lb); x.setAttribute('aria-label', 'Xóa hẳn ' + e.lb); u.onclick = function(){ trBack(e.id); }; x.onclick = function(){ if(!confirm('Xóa hẳn ' + e.lb + '? Sau bước này không phục hồi được nữa.')) return; if(trSave(trAll().filter(function(q){ return q.id !== e.id; }))) imDel(trImgs(e)); trDraw(); }; w.append(u, x); r.append(t, w); D.append(r); }); b.append(D); }
@@ -17856,8 +17901,8 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#omrcls').addEventListener('change', omcInfo);
     onFile('#omrcfile', function(t, f){ var ns = C.clsParse(t), by = {}; ns.forEach(function(x){ if(x.c) (by[x.c] = by[x.c] || []).push({n:x.n, s:x.s}); }); var ck = Object.keys(by);
       if(ck.length > 1 && confirm('File có ' + ck.length + ' lớp: ' + ck.map(function(k){ return k + ' (' + by[k].length + ' em)'; }).join(', ') + '. Lưu tất cả các lớp này?')){
-        var bad = []; ck = ck.filter(function(k){ var se = {}, own = by[k].some(function(x){ return x.s; }); var ok = by[k].every(function(x, i){ if(!own) x.s = C.sbdPad(i + 1); if(!x.s || se[x.s]) return false; se[x.s] = 1; return true; }); if(!ok) bad.push(k); return ok; });
-        var oo = C.classes() || {}; ck.forEach(function(k){ oo[k] = by[k].map(function(x){ return x.n; }); }); C.saveClasses(oo); ck.forEach(function(k){ C.sbdSave(k, by[k]); });
+        var bad = []; ck = ck.filter(function(k){ var se = {}, own = by[k].some(function(x){ return x.s; }); by[k].auto = !own; var ok = by[k].every(function(x, i){ if(!own) x.s = C.sbdPad(i + 1); if(!x.s || se[x.s]) return false; se[x.s] = 1; return true; }); if(!ok) bad.push(k); return ok; });
+        var oo = C.classes() || {}; ck.forEach(function(k){ oo[k] = by[k].map(function(x){ return x.n; }); }); var kpt = {}; ck.forEach(function(k){ kpt[k] = by[k].auto && C.bvAll().some(function(r){ return r.cls === k; }); }); if(!C.saveClasses(oo)) return; ck.forEach(function(k){ if(!kpt[k]) C.sbdSave(k, by[k]); });
         if(ck.length){ C.setCur(ck[0]); omClasses($$('#omrcls')); $$('#omrcls').value = ck[0]; omTens(); $$('#omrcbox').hidden = true; omcInfo(); omcDone(); try { drawCls(); } catch(e){} }
         alert('Đã lưu ' + ck.length + ' lớp.' + (bad.length ? ' Chưa lưu ' + bad.join(', ') + ' vì số báo danh thiếu hoặc trùng.' : '')); return; }
       if(ck.length === 1) $$('#omrcname').value = ck[0]; var hs = ns.some(function(x){ return x.s; }); if(!ns.length){ alert('Không đọc được họ tên trong file.'); return; } $$('#omrcnames').value = ns.map(function(x){ return (x.s ? x.s + ' | ' : '') + x.n; }).join('\n'); var m = /(\d{1,2}[A-Za-z]\d{0,2})(?![A-Za-z])/.exec((f && f.name) || ''); if(m && !$$('#omrcname').value.trim()) $$('#omrcname').value = m[1].toUpperCase(); alert('Đã đọc ' + ns.length + ' học sinh' + (hs ? ', có cột số báo danh' : ', file không có cột số báo danh nên Mimi lấy số thứ tự') + '. Thầy xem lại rồi bấm Lưu lớp.'); });
@@ -17866,12 +17911,12 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       if(!k){ alert('Thầy nhập tên lớp, ví dụ 9A5.'); return; }
       if(!ns.length && num > 0) for(var i = 1; i <= Math.min(num, 99); i++){ var hn = 'Học sinh ' + (i < 10 ? '0' : '') + i; ns.push(hn); rows.push({n:hn, s:''}); }
       if(!ns.length){ alert('Thầy nhập danh sách học sinh, hoặc nhập sĩ số nếu chưa có danh sách.'); return; }
-      var seen = {}, dup = [], mx = 0, own = rows.some(function(x){ return x.s; }); rows.forEach(function(x){ if(x.s){ if(seen[x.s]) dup.push(x.s); seen[x.s] = 1; mx = Math.max(mx, +x.s); } });
+      var seen = {}, dup = [], mx = 0, own = rows.some(function(x){ return x.s; }), own0 = own; rows.forEach(function(x){ if(x.s){ if(seen[x.s]) dup.push(x.s); seen[x.s] = 1; mx = Math.max(mx, +x.s); } });
       if(dup.length){ alert('Số báo danh bị trùng: ' + dup.join(', ') + '. Thầy sửa lại rồi lưu.'); return; }
       rows.forEach(function(x, i){ if(!x.s) x.s = C.sbdPad(own ? ++mx : i + 1); });
       if(rows.some(function(x){ return !x.s; })){ alert('Số báo danh trên phiếu tối đa 6 chữ số.'); return; }
       var o = C.classes() || {}; if(o[k] && o[k].join('\n') !== ns.join('\n') && !confirm('Lớp ' + k + ' đã có ' + o[k].length + ' học sinh. Thay bằng danh sách mới ' + ns.length + ' học sinh?')) return;
-      o[k] = ns; C.saveClasses(o); C.sbdSave(k, rows); C.setCur(k); omClasses($$('#omrcls')); $$('#omrcls').value = k; omTens(); $$('#omrcbox').hidden = true; omcInfo(); omcDone(); try { drawCls(); } catch(e){}
+      var kp = !own0 && o[k] && C.bvAll().some(function(r){ return r.cls === k; }); o[k] = ns; if(!C.saveClasses(o)) return; if(!kp) C.sbdSave(k, rows); C.setCur(k); omClasses($$('#omrcls')); $$('#omrcls').value = k; omTens(); $$('#omrcbox').hidden = true; omcInfo(); omcDone(); try { drawCls(); } catch(e){}
     };
     function omShowTest(w){ omShowTest0(w); var r = OM.resume; OM.resume = null; if(r && OM.test && r.id === OM.test.id){ OM.cam = r.cam; omScan(r.cv, r.hi, r.rd); TL.back = r.back; tlBack(); } }
     function omShowTest0(w){ var t = OM.test; if(!t) return; if(OM.page !== 'scan') omPage('scan'); omMsg(''); omView('cap'); $$('#omrnotl').hidden = C.OMR_TPL[t.tpl].p3; $$('#omrtitle').textContent = t.ten + ' – lớp ' + t.cls; note('#omrtestinfo', t.nTN + ' câu TN × ' + String(+t.p1per.toFixed(3)).replace('.', ',') + ' đ, ' + t.nDS + ' câu Đ/S (' + t.p2lv.map(function(x){ return String(+x.toFixed(3)).replace('.', ','); }).join(' – ') + ')' + (t.p3max ? ', Phần III ' + t.p3max + ' đ' : '') + '. Tối đa ' + String(t.max).replace('.', ',') + ' điểm.' + (w ? ' ' + w : '')); omList(); }
@@ -17924,6 +17969,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#omrrec').onclick = function(){ var sc = OM.sc; if(!sc) return; if(sc.need.length){ $$('#omrimgd').open = true; $$('#omrwho').scrollIntoView({block:'start'}); return; } if(C.OMR_TPL[OM.test.tpl].p3){ var pm = OM.test.p3max || 0, pv = omNum('#omrp3'); if(pv != null && pm && pv > pm){ alert('Điểm Phần III lớn hơn tối đa ' + pm + '.'); return; } if(pv == null && pm && !omLater() && !confirm('Chưa có điểm tự luận. Ghi điểm trắc nghiệm trước, nhập tự luận sau?')) return; var wt = tlWait(); if(wt.length){ alert('Câu tự luận ' + wt.map(function(x){ return x.so; }).join(', ') + ' thầy chưa duyệt. Thầy bấm Đồng ý hoặc chọn lại từng bước.'); $$('#omrtlres').scrollIntoView({block:'start'}); return; } if(TL.items && TL.items.some(function(x){ return x.diem != null; })){ var ch = TL.items.filter(function(x){ return x.diem == null; }).map(function(x){ return x.so; }); if(ch.length && !confirm('Câu tự luận ' + ch.join(', ') + ' chưa có điểm. Tính 0 điểm?')) return; sc.ai = TL.items.map(function(x){ return {so:x.so, diem:x.diem || 0, toida:x.toida, hs:x.hs, nx:String(x.nx || '').replace(' (AI không chắc, thầy xem kĩ câu này)', ''), st:x.st && x.st.every(function(b){ return b.on != null; }) ? x.st.map(function(b){ return {t:b.t, d:b.d, v:b.on ? (b.g != null ? b.g : b.d) : 0, w:b.why && !b.hand ? b.why : undefined}; }) : null}; }); } } if(omLater()){ sc.ai = null; $$('#omrp3').value = ''; } else if(TL.mk && Object.keys(TL.mk).length && $$('#omrkeepimg').checked) sc.mk = JSON.parse(JSON.stringify(TL.mk)); sc.note = $$('#omrnote').value.trim(); if(OM.rd.ed) sc.ed = Object.keys(OM.rd.ed); if($$('#omrfb').value.trim() && !omLater()) sc.fb = $$('#omrfb').value.trim(); var p3 = omLater() ? null : omNum('#omrp3'); if(p3 != null){ sc.p3 = p3; sc.tot = C.bvRound(sc.p1 + sc.p2 + p3, OM.test.round); }
       var keep = C.OMR_TPL[OM.test.tpl].p3 && p3 == null && $$('#omrtlcv').getAttribute('src') ? {main:$$('#omrtlcv').src, back:TL.back.slice()} : null, oimg = (C.bvAll().filter(function(x){ return x.test === OM.test.id && x.stt === sc.stt; })[0] || {}).img;
       var r = C.bvRecord(OM.test, sc); if(r.dup){ if(!confirm(sc.hs + ' đã có điểm ' + r.old.tot + ' cho bài này. Thay bằng điểm mới ' + sc.tot + '?')) return; r = C.bvRecord(OM.test, sc, {replace:true}); }
+      if(!r.ok){ alert(r.err); return; }
       if(r.ok){ if(oimg) imDel([oimg]); keepShot(r.rec, keep && keep.main, C.OMR_TPL[OM.test.tpl].p3 ? TL.back.slice() : []); if(TL.items && !omLater() && C.OMR_TPL[OM.test.tpl].p3) aiStat(TL.items); omMsg('✓ Đã ghi ' + vnN(sc.tot) + ' điểm cho ' + sc.hs + ' (Phần I: ' + vnN(sc.p1) + '; Phần II: ' + vnN(sc.p2) + (C.OMR_TPL[OM.test.tpl].p3 ? '; Tự luận: ' + (sc.p3 == null ? 'chấm sau' : vnN(sc.p3)) : '') + ').'); $$('#omrp3').value = ''; $$('#omrnote').value = ''; tlReset(); OM.sc = null; $$('#omrrec').disabled = true; omList(); omView('cap'); try { $$('#omrout').scrollIntoView({block:'start'}); } catch(e){} if($$('#omrcont').checked && OM.cam) setTimeout(camStart, 500); } };
     $$('#omrsaveimg').onclick = function(){ var g = $$('#omrcv'); try { g.toBlob(function(b){ if(!b) return; var fr = new FileReader(); fr.onload = function(){ saveBin('Phieu-' + (OM.sc && OM.sc.sbd || 'x') + '.jpg', new Uint8Array(fr.result)); }; fr.readAsArrayBuffer(b); }, 'image/jpeg', 0.85); } catch(e){ alert('Không lưu được ảnh.'); } };
     function omList(){ var t = OM.test, box = $$('#omrlist'); box.innerHTML = ''; if(!t) return; var al = ((C.classes() || {})[t.cls] || []).length; $$('#omrcount').textContent = 'Đã chấm ' + omDone(t) + (al ? '/' + al : '') + ' phiếu'; var recs = C.bvAll().filter(function(x){ return x.test === t.id; }).sort(function(a, b){ return (a.stt || 999) - (b.stt || 999); }); omLeft(t, recs); if(!recs.length){ box.textContent = 'Chưa chấm phiếu nào.'; return; }
@@ -18039,9 +18085,9 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     }
     $$('#omrgrd').addEventListener('toggle', function(){ GM = 'hs'; if(this.open && OM.sc && OM.rd) omGrid($$('#omrgrid'), OM.test, OM.rd.made, OM.rd, omCalc); });
     function recRd(r){ return {ok:true, sbd:r.sbd, stt:r.stt, made:r.made, made0:((r.ed || []).join().match(/mã đề \(phiếu tô ([^)]*)\)/) || [])[1] || r.made, flags:[], ed:r.ed ? r.ed.reduce(function(o, k){ o[k] = 1; return o; }, {}) : null, p1:(r.d1 || []).map(function(d){ return {a:d.a, st:'ok'}; }), p2:(r.d2 || []).map(function(d){ return (d.a || [null, null, null, null]).map(function(v){ return {v:v, st:'ok'}; }); })}; }
-    function recFix(t, r, rd){ var s1 = C.omrScore(t, rd); s1.hs = r.hs; s1.stt = r.stt; s1.sbd = r.sbd; s1.p3 = r.p3; s1.note = r.note; if(r.ai) s1.ai = r.ai; if(rd.ed) s1.ed = Object.keys(rd.ed); s1.img = r.img; s1.dr = r.dr; s1.fb = r.fb; s1.mk = r.mk; s1.rv = r.rv; s1.tot = C.bvRound(s1.p1 + s1.p2 + (r.p3 || 0), t.round); C.bvRecord(t, s1, {replace:true}); }
+    function recFix(t, r, rd){ var s1 = C.omrScore(t, rd); s1.hs = r.hs; s1.stt = r.stt; s1.sbd = r.sbd; s1.p3 = r.p3; s1.note = r.note; if(r.ai) s1.ai = r.ai; if(rd.ed) s1.ed = Object.keys(rd.ed); s1.img = r.img; s1.dr = r.dr; s1.fb = r.fb; s1.mk = r.mk; s1.rv = r.rv; s1.tot = C.bvRound(s1.p1 + s1.p2 + (r.p3 || 0), t.round); var q1 = C.bvRecord(t, s1, {replace:true}); if(!q1.ok) fullMsg(); }
     function omDetail(t, r){ var b = el('div', 'omdt'), d1 = r.d1 || [], d2 = r.d2 || [], ok = d1.filter(function(d){ return d.ok; }).length, full = d1.length && !(d2.length && !d2[0].a), g = el('div', 'omids');
-      g.append(idSel('Học sinh', hsOps(t), r.stt, false, function(v, q){ var n = +v, o = C.bvAll().filter(function(x){ return x.test === t.id && x.stt === n; })[0], nm = ((C.classes() || {})[t.cls] || [])[n - 1]; if(!confirm(o ? nm + ' đã có điểm ' + vnN(o.tot) + '. Đổi chỗ hai bài: ' + nm + ' nhận ' + vnN(r.tot) + ' điểm, ' + r.hs + ' nhận ' + vnN(o.tot) + ' điểm?' : 'Chuyển bài ' + vnN(r.tot) + ' điểm này từ ' + r.hs + ' sang ' + nm + '?')){ q.value = r.stt; return; } C.bvMove(t, r.stt, n); OM.openRec = n; omList(); }));
+      g.append(idSel(r.stt > 1000 ? (((C.classes() || {})[t.cls] || []).indexOf(r.hs) >= 0 ? 'Phiếu trùng của em này' : 'Không còn trong lớp') : 'Học sinh', hsOps(t), r.stt > 1000 ? null : r.stt, r.stt > 1000, function(v, q){ var n = +v, o = C.bvAll().filter(function(x){ return x.test === t.id && x.stt === n; })[0], nm = ((C.classes() || {})[t.cls] || [])[n - 1]; if(!confirm(o ? nm + ' đã có điểm ' + vnN(o.tot) + '. Đổi chỗ hai bài: ' + nm + ' nhận ' + vnN(r.tot) + ' điểm, ' + r.hs + ' nhận ' + vnN(o.tot) + ' điểm?' : 'Chuyển bài ' + vnN(r.tot) + ' điểm này từ ' + r.hs + ' sang ' + nm + '?')){ q.value = r.stt > 1000 ? '' : r.stt; return; } if(!C.bvMove(t, r.stt, n).ok) return; OM.openRec = n; omList(); }));
       if(full) g.append(idSel('Mã đề', Object.keys(t.key).map(function(k){ return [k, k]; }), t.key[r.made] ? r.made : null, !t.key[r.made], function(v, q){ if(!confirm('Chấm lại phần trắc nghiệm của ' + r.hs + ' theo mã đề ' + v + '?' + (C.OMR_TPL[t.tpl].p3 && r.p3 != null ? ' Điểm tự luận giữ nguyên, thầy xem lại nếu hai mã có câu tự luận khác nhau.' : ''))){ q.value = r.made; return; } var rd = recRd(r); setMade(rd, v); recFix(t, r, rd); OM.openRec = r.stt; omList(); })); b.append(g);
       if(d1.length){ b.append(el('b', '', 'Phần I: ' + vnN(r.p1) + ' điểm (đúng ' + ok + '/' + d1.length + ' câu)')); var bad = d1.map(function(d, i){ return d.ok ? '' : 'câu ' + (i + 1) + ': ' + (d.a || 'trống') + (d.key ? ' → ' + d.key : ''); }).filter(Boolean); if(bad.length) b.append(el('p', 'p3a', 'Sai: ' + bad.join('; '))); }
       if(d2.length){ b.append(el('b', '', 'Phần II: ' + vnN(r.p2) + ' điểm')); b.append(el('p', 'p3a', d2.map(function(d, i){ return 'Câu ' + (i + 1) + ': đúng ' + d.n + '/4 ý'; }).join('; '))); }
@@ -18192,7 +18238,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
         function conv(st, r, so){ if(!Array.isArray(st) || !st.some(function(z){ return u25(z).length > 1; })) return st; ch = true; var o = [], at = []; st.forEach(function(z){ at.push(o.length); var P = u25(z), v = +z.v || 0; if(P.length < 2){ o.push(z); return; } P.forEach(function(t){ var g = Math.round(Math.min(0.25, Math.max(0, v)) * 1000) / 1000; v -= g; var w = {t:t, d:0.25, v:g, m:1}; if(z.w) w.w = z.w; o.push(w); }); });
           if(r.mk && !r._k[so]){ r._k[so] = 1; var K = {}; Object.keys(r.mk).forEach(function(k){ var m = k.match(/^(.*)#(\d+)$/); K[m && m[1] === String(so) && at[+m[2]] != null ? so + '#' + at[+m[2]] : k] = r.mk[k]; }); r.mk = K; } return o; }
         A.forEach(function(r){ if(!r) return; r._k = {}; (r.ai || []).forEach(function(q){ q.st = conv(q.st, r, q.so); }); Object.keys(r.dr || {}).forEach(function(k){ if(r.dr[k]) r.dr[k].st = conv(r.dr[k].st, r, k); }); delete r._k; }); if(ch) localStorage.setItem('mimi_bv', JSON.stringify(A)); } catch(e){} }
-    mig25();
+    mig25(); C.bvAlign();
     function tlItem0(x){ var st = p3StepList(x.a, x.d), h = ''; if(st && String(x.a).split('\n').length > 1){ var l0 = String(x.a).split('\n')[0]; if(!/\(\s*(?:\d+[.,]\d+\s*(?:đ|điểm)?|\d+\s*(?:đ|điểm))\s*\)\s*\.?\s*$/i.test(l0)){ h = l0; if(st[0].p.length > 1 && st[0].p[0] === l0.trim()) st[0].p = st[0].p.slice(1); if(st[0].t.indexOf(l0.trim()) === 0 && st[0].t.length > l0.trim().length) st[0].t = st[0].t.slice(l0.trim().length).trim(); } } return {so:x.so, diem:null, toida:x.d, hs:'', nx:'', da:x.a, de:h, st:st, ok:false, sug:null, ai:false, diff:false}; }
     function tlCalcItem(x){ x.diem = Math.round(x.st.reduce(function(a, b){ return a + (b.on ? (b.g != null ? b.g : b.d) : 0); }, 0) * 1000) / 1000; }
     function whySpan(t, w){ var q = el('span', '', t); if(w) q.append(el('small', 'why', w)); return q; }
@@ -18240,7 +18286,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       if(!C.loadJ('mimi_ai_ok_' + prov, false)){ if(!confirm('Ảnh phần tự luận sẽ gửi lên ' + (prov === 'gemini' ? 'Google Gemini' : 'Claude (Anthropic)') + ' bằng khóa của thầy để chấm. Mimi không gửi họ tên học sinh. Đồng ý gửi?')) return; C.saveJ('mimi_ai_ok_' + prov, true); }
       var n = TL.n, imgs = (v.img ? [v.img] : []).concat([TL.img]).concat(TL.back); $$('#omrtlgo').disabled = true; note('#omrtlinfo', 'AI đang chấm tự luận…');
       var items = rows.map(tlItem), stp = items.length > 0 && items.every(function(x){ return x.st && !x.gen; }), txt = stp ? items.map(function(x){ return 'Câu ' + x.so + ' (' + vnN(x.toida) + ' điểm): ' + x.de + '\n' + x.st.map(function(b, n){ return 'B' + (n + 1) + ' (' + vnN(b.d) + '): ' + b.t; }).join('\n'); }).join('\n') + (items.some(function(x){ return x.st.some(function(b){ return / – phần \d+\/\d+$/.test(b.t); }); }) ? '\nCác bước ghi "phần 1/2", "phần 2/2" là cùng một ý: đúng trọn vẹn thì cho điểm mọi phần, chỉ đúng một phần thì cho điểm các phần đầu, sai thì cho 0 mọi phần.' : '') : p3Text(rows);
-      var wt = function(w){ if(n === TL.n) note('#omrtlinfo', 'Máy chủ AI đang bận. ' + (w.wait ? 'Mimi chờ ' + w.wait + ' giây rồi tự thử lại' : 'Mimi đang thử lại') + (w.sw && w.model ? ' bằng ' + w.model : '') + ' (lần ' + w.n + ')…'); }, rq = function(k){ return C.aiGrade({onwait:wt, prov:prov, img:imgs, steps:stp, pos:true, pass:k, ans:(v.img ? 'Ảnh đầu tiên là đáp án và biểu điểm của giáo viên; các ảnh sau là bài làm. ' : '') + (rd.made ? 'Bài làm thuộc mã đề ' + rd.made + '.\n' : '') + txt, scale:t.p3max ? 'tổng phần tự luận tối đa ' + t.p3max + ' điểm' : ''}); };
+      var wt = function(w){ if(n === TL.n) note('#omrtlinfo', 'Máy chủ AI đang bận. ' + (w.wait ? 'Mimi chờ ' + w.wait + ' giây rồi tự thử lại' : 'Mimi đang thử lại') + (w.sw && w.model ? ' bằng ' + w.model : '') + ' (lần ' + w.n + ')…'); }, rq = function(k){ return C.aiGrade({onwait:wt, stop:function(){ return n !== TL.n; }, prov:prov, img:imgs, steps:stp, pos:true, pass:k, ans:(v.img ? 'Ảnh đầu tiên là đáp án và biểu điểm của giáo viên; các ảnh sau là bài làm. ' : '') + (rd.made ? 'Bài làm thuộc mã đề ' + rd.made + '.\n' : '') + txt, scale:t.p3max ? 'tổng phần tự luận tối đa ' + t.p3max + ' điểm' : ''}); };
       Promise.all($$('#omrtwice').checked ? [rq(1), rq(2)] : [rq(1)]).then(function(R){
         if(n !== TL.n) return; $$('#omrtlgo').disabled = false; var ok = R.filter(function(r){ return r.ok; }); if(!ok.length){ note('#omrtlinfo', '⚠ ' + R[0].err); $$('#omrtlinfo').scrollIntoView({block:'center'}); return; }
         var w = tlMerge(ok.map(function(r){ return r.items; })); tlAiPos(ok.map(function(r){ return r.items; })); tlTab(); tlSum(); $$('#omrfb').value = ok[ok.length - 1].fb || ''; $$('#omrfbl').hidden = !$$('#omrfb').value; var ms = ok.map(function(r){ return r.model; }).filter(function(m, i, L){ return m && L.indexOf(m) === i; }); if(R.length > ok.length) w = 'Chỉ chấm được 1 trong 2 lần vì AI bận, nên chưa đối chiếu được; thầy xem kĩ hơn. ' + w; note('#omrtlinfo', (ms.length && ms.some(function(m){ return m !== (a[prov + 'Model'] || m0u(prov)); }) ? 'Mô hình chính đang bận nên đã dùng ' + ms.join(', ') + '. ' : '') + w + 'Thầy so với bài làm rồi bấm Đồng ý hoặc sửa từng câu.'); });
@@ -18256,7 +18302,9 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     function laterUi(){ $$('#omrres').classList.toggle('later', omLater()); }
     $$('#omrlater').checked = !!C.loadJ('mimi_tllater', false);
     $$('#omrlater').onchange = function(){ C.saveJ('mimi_tllater', this.checked); laterUi(); };
-    function recMod(t, stt, fn){ var l = C.bvAll(); l.forEach(function(x){ if(x.test === t.id && x.stt === stt) fn(x); }); C.saveJ('mimi_bv', l); }
+    function recMod(t, stt, fn){ var l = C.bvAll(); l.forEach(function(x){ if(x.test === t.id && x.stt === stt) fn(x); }); if(!C.saveJ('mimi_bv', l)) fullMsg(); }
+    var FM = 0; function fullMsg(){ if(Date.now() - FM < 4000) return; FM = Date.now(); setTimeout(function(){ alert('Máy hết chỗ lưu nên thay đổi vừa rồi CHƯA được lưu. Thầy sao lưu dữ liệu, rồi xóa bớt bài kiểm tra cũ và làm lại.'); }, 50); }
+    window.MimiFull = fullMsg; window.MimiLost = function(l){ setTimeout(function(){ alert(l.length + ' phiếu đã chấm có tên không còn trong danh sách mới: ' + l.slice(0, 6).join(', ') + (l.length > 6 ? '…' : '') + '.\nĐiểm vẫn giữ. Nếu thầy chỉ sửa tên, mở Bảng điểm, chạm tên cũ và chọn lại học sinh.'); }, 60); };
     function qRecs(t){ return C.bvAll().filter(function(r){ return r.test === t.id && r.img && (r.p3 == null || r.dr); }).sort(function(a, b){ return (a.stt || 999) - (b.stt || 999); }); }
     function qRows(t, r){ return p3Rows(p3Get(t.id), r.made); }
     function qKs(t){ var v = p3Get(t.id), o = []; qRecs(t).forEach(function(r){ p3Rows(v, r.made).forEach(function(x){ if(o.indexOf(x.so) < 0) o.push(x.so); }); }); return o; }
@@ -18611,7 +18659,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
       box.append(tb); $$('#aisave').hidden = false; }
     $$('#aisave').onclick = function(){ var r = AIU.res; if(!r) return; var tot = r.items.reduce(function(s, x){ return s + x.diem; }, 0), cls = $$('#aicls').value, stt = +$$('#aihs').value, ten = $$('#aiten').value.trim() || (OM.test ? OM.test.ten : 'Bài viết');
       var tid = cls + '|' + ten, has = C.bvAll().some(function(x){ return x.test === tid && x.stt === stt; });
-      if(has) C.bvSetP3(tid, stt, tot); else { var l = C.bvAll(), hs = (C.loadJ('mimi_classes', {})[cls] || [])[stt - 1] || ''; l.push({test:tid, cls:cls, ten:ten, stt:stt, sbd:C.sbdOf(cls, stt - 1), hs:hs, made:'', p1:0, p2:0, p3:tot, tot:Math.round(tot * 100) / 100, d1:[], t:Date.now(), ai:r.items}); C.saveJ('mimi_bv', l); }
+      var sv = true; if(has) sv = C.bvSetP3(tid, stt, tot); else { var l = C.bvAll(), hs = (C.loadJ('mimi_classes', {})[cls] || [])[stt - 1] || ''; l.push({test:tid, cls:cls, ten:ten, stt:stt, sbd:C.sbdOf(cls, stt - 1), hs:hs, made:'', p1:0, p2:0, p3:tot, tot:Math.round(tot * 100) / 100, d1:[], t:Date.now(), ai:r.items}); sv = C.saveJ('mimi_bv', l); if(!sv) fullMsg(); } if(!sv) return;
       note('#aiinfo', 'Đã ghi ' + (Math.round(tot * 100) / 100) + ' điểm Phần III/bài viết.'); $$('#aisave').hidden = true; AIU.res = null; $$('#aires').innerHTML = ''; omList(); };
     setInterval(function(){ var student = C.gtMode() === 'student'; ['#omrout', '#omrbox', '#aibox'].forEach(function(id){ $$(id).hidden = student; }); if(student){ $$('#omrout').open = false; if(AIU.open){ AIU.open = false; $$('#aimain').hidden = true; $$('#aipin').hidden = $$('#aipint').hidden = $$('#aipinm').hidden = false; } } }, 2000);
     $$('#omrout').hidden = $$('#omrbox').hidden = $$('#aibox').hidden = C.gtMode() === 'student';
@@ -18688,7 +18736,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#bkout').onclick = function(){ var data = C.backup(), name = 'Mimi-sao-luu-' + new Date().toISOString().slice(0, 10) + '.json';
       if(window.MimiAndroid && window.MimiAndroid.saveText){ var p = window.MimiAndroid.saveText(name, data); note('#bkinfo', p ? 'Đã lưu: ' + p : 'Chưa lưu được file.'); return; }
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type:'application/json'})); a.download = name; document.body.append(a); a.click(); a.remove(); note('#bkinfo', 'Đã tải file ' + name); };
-    onFile('#bkin', function(t){ try { C.restore(t); drawKb(); drawBank(); drawCls(); $$('#tkbtxt').value = tkbText(); $$('#belltxt').value = bellText(); note('#bkinfo', 'Đã khôi phục dữ liệu.'); } catch(e){ alert('File sao lưu không hợp lệ.'); } });
+    onFile('#bkin', function(t){ try { C.restore(t); mig25(); omList(); drawKb(); drawBank(); drawCls(); $$('#tkbtxt').value = tkbText(); $$('#belltxt').value = bellText(); note('#bkinfo', 'Đã khôi phục dữ liệu.'); } catch(e){ alert(e.full ? 'Chưa khôi phục được. ' + e.message : 'File sao lưu không hợp lệ.'); } });
     drawKb(); drawBank(); drawCls();
   })();
 
