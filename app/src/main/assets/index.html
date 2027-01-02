@@ -347,7 +347,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
               <div class="omsec">Khóa AI (nhập một lần)</div><div class="omrg"><label class="w1">Dịch vụ <select id="aiprov"><option value="claude">Claude (Anthropic) – khuyên dùng</option><option value="gemini">Gemini (Google)</option></select></label>
                 <label>Khóa Claude <input type="password" id="aikeyc" autocomplete="off" placeholder="sk-ant-…"></label><label>Khóa Gemini <input type="password" id="aikeyg" autocomplete="off" placeholder="AIza…"></label>
                 <label>Mô hình <input type="text" id="aimodel" placeholder="để trống = mặc định"></label></div>
-              <div class="rowb"><button class="btn ghost" id="aikeysave" type="button">Lưu khóa</button><button class="btn ghost" id="aitest" type="button">Thử khóa</button><button class="btn ghost" id="aikeydel" type="button" hidden>Xóa khóa</button></div>
+              <div class="rowb"><button class="btn ghost" id="aikeysave" type="button">Lưu khóa</button><button class="btn ghost" id="aitest" type="button">Thử khóa</button><button class="btn ghost" id="aikeychg" type="button" hidden>Đổi khóa</button><button class="btn ghost" id="aikeydel" type="button" hidden>Xóa khóa</button></div><div id="aikeybox" hidden><div class="omrg"><label class="w1"><span id="aikeynl">Khóa mới</span> <input type="password" id="aikeynew" autocomplete="off"></label></div><div class="rowb"><button class="btn" id="aikeyok" type="button">Thử và đổi</button><button class="btn ghost" id="aikeyno" type="button">Hủy</button></div></div>
               <p class="live" id="aikeyinfo"></p>
               <div class="omsec">Tiêu chí chấm của AI</div>
               <details class="omd"><summary>Xem nguyên tắc AI phải theo</summary><p class="p3a" id="aicrit"></p></details>
@@ -4865,9 +4865,9 @@ body.big #txt{font-size:1.1rem;min-height:52px}
     return aiFetch(rq).then(function(res){ if(!res.ok) return aiWhy(res).then(function(w){ return {ok:false, err:aiErr(res.status) + w, status:res.status}; }); return res.json().then(function(j){ var p = aiParse(prov, j); p.prov = prov; return p; }); })
       .catch(function(){ return {ok:false, err:'Không kết nối được mạng hoặc dịch vụ AI. Ảnh vẫn còn, thầy kiểm tra mạng rồi chấm lại.'}; });
   }
-  function aiTest(prov){
-    var c = aiGet(); prov = prov || c.prov || 'claude'; if(!c[prov]) return Promise.resolve({ok:false, err:'Chưa nhập khóa.'});
-    var rq = aiReq(prov, {img:[], ans:'Thử kết nối', scale:''});
+  function aiTest(prov, key){
+    var c = aiGet(); prov = prov || c.prov || 'claude'; if(!key && !c[prov]) return Promise.resolve({ok:false, err:'Chưa nhập khóa.'});
+    var rq = aiReq(prov, {img:[], ans:'Thử kết nối', scale:'', key:key});
     return aiFetch(rq).then(function(res){ return res.ok ? {ok:true} : aiWhy(res).then(function(w){ return {ok:false, err:aiErr(res.status) + w}; }); }).catch(function(){ return {ok:false, err:'Không kết nối được mạng.'}; });
   }
 
@@ -18180,12 +18180,18 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     document.addEventListener('visibilitychange', function(){ if(document.hidden && CAM.on) omCamStop(); if(!document.hidden && OM.sc && OM.rd && OM.rd.ok) setTimeout(function(){ if(OM.sc) omDraw(OM.img, OM.rd, OM.sc); }, 150); });
     /* ---------- Đợt 5: chấm bài viết tay bằng AI ---------- */
     var AIU = {open:false, imgs:[], ansImg:null, res:null};
-    function aiKeyInfo(){ var c = C.aiGet(); $$('#aiprov').value = c.prov || 'claude'; $$('#aikeyc').placeholder = C.aiMask('claude') ? 'Đã lưu ' + C.aiMask('claude') : 'sk-ant-…'; $$('#aikeyg').placeholder = C.aiMask('gemini') ? 'Đã lưu ' + C.aiMask('gemini') : 'AIza…'; $$('#aimodel').value = c[(c.prov || 'claude') + 'Model'] || ''; $$('#aikeydel').hidden = !c[c.prov || 'claude']; $$('#aikeydel').textContent = 'Xóa khóa ' + (c.prov === 'gemini' ? 'Gemini' : 'Claude'); }
+    function aiKeyInfo(){ var c = C.aiGet(); $$('#aiprov').value = c.prov || 'claude'; $$('#aikeyc').placeholder = C.aiMask('claude') ? 'Đã lưu ' + C.aiMask('claude') : 'sk-ant-…'; $$('#aikeyg').placeholder = C.aiMask('gemini') ? 'Đã lưu ' + C.aiMask('gemini') : 'AIza…'; $$('#aimodel').value = c[(c.prov || 'claude') + 'Model'] || ''; $$('#aikeybox').hidden = true; $$('#aikeynew').value = ''; $$('#aikeydel').hidden = $$('#aikeychg').hidden = !c[c.prov || 'claude']; $$('#aikeychg').textContent = 'Đổi khóa ' + (c.prov === 'gemini' ? 'Gemini' : 'Claude'); $$('#aikeydel').textContent = 'Xóa khóa ' + (c.prov === 'gemini' ? 'Gemini' : 'Claude'); }
     $$('#aiopen').onclick = function(){ var p = $$('#aip').value; if(!C.pinHas()){ if(!/^\d{4}$/.test(p)){ alert('Thầy gõ 4 chữ số để tạo PIN. PIN dùng để học sinh không mở được phần của thầy.'); return; } if(!confirm('Tạo PIN là ' + p + '? Thầy nhớ số này.')) return; C.pinSet(p); } if(!C.pinCheck(p)){ alert('PIN chưa đúng.'); return; } $$('#aip').value = ''; AIU.open = true; $$('#aipin').hidden = true; $$('#aimain').hidden = false; $$('#aibox').scrollIntoView({block:'start'}); aiKeyInfo(); omClasses($$('#aicls')); aiHs(); };
     function aiHs(){ var s = $$('#aihs'), list = C.loadJ('mimi_classes', {})[$$('#aicls').value] || []; s.innerHTML = ''; list.forEach(function(n, i){ s.append(new Option((i + 1) + '. ' + n, i + 1)); }); }
     $$('#aicls').onchange = aiHs;
     $$('#aiprov').onchange = function(){ C.aiSet({prov:$$('#aiprov').value}); aiKeyInfo(); };
     $$('#aikeysave').onclick = function(){ var o = {prov:$$('#aiprov').value}; if($$('#aikeyc').value.trim()) o.claude = $$('#aikeyc').value.trim(); if($$('#aikeyg').value.trim()) o.gemini = $$('#aikeyg').value.trim(); o[o.prov + 'Model'] = $$('#aimodel').value.trim(); C.aiSet(o); $$('#aikeyc').value = ''; $$('#aikeyg').value = ''; aiKeyInfo(); note('#aikeyinfo', 'Đã lưu khóa trên máy này (không vào bản sao lưu).'); };
+    $$('#aikeychg').onclick = function(){ var c = C.aiGet(), p = c.prov || 'claude', n = p === 'gemini' ? 'Gemini' : 'Claude'; $$('#aikeybox').hidden = false; $$('#aikeynl').textContent = 'Khóa ' + n + ' mới, thay khóa ' + C.aiMask(p); $$('#aikeynew').placeholder = p === 'gemini' ? 'AIza…' : 'sk-ant-…'; $$('#aikeynew').focus(); note('#aikeyinfo', 'Dán khóa mới rồi bấm Thử và đổi. Khóa cũ giữ nguyên đến khi đổi xong.'); };
+    $$('#aikeyno').onclick = function(){ aiKeyInfo(); note('#aikeyinfo', 'Giữ khóa cũ.'); };
+    $$('#aikeyok').onclick = function(){ var B = this, c = C.aiGet(), p = c.prov || 'claude', k = $$('#aikeynew').value.replace(/\s+/g, ''); if(!k){ note('#aikeyinfo', 'Thầy dán khóa mới vào ô trước.'); return; } if(k === c[p]){ note('#aikeyinfo', 'Khóa này trùng khóa đang dùng.'); return; }
+      function put(t){ var o = {}; o[p] = k; C.aiSet(o); aiKeyInfo(); note('#aikeyinfo', t); } B.disabled = true; note('#aikeyinfo', 'Đang thử khóa mới…');
+      C.aiTest(p, k).catch(function(){ return {ok:false, err:'Không thử được khóa.'}; }).then(function(r){ B.disabled = false; if($$('#aikeybox').hidden || (C.aiGet().prov || 'claude') !== p) return; if(r.ok){ put('Khóa mới dùng được. Đã đổi sang khóa ' + '…' + k.slice(-4) + '.'); return; }
+        if(confirm('Khóa mới chưa dùng được: ' + r.err + ' Vẫn đổi sang khóa này?')) put('Đã đổi sang khóa …' + k.slice(-4) + ', nhưng lúc thử chưa dùng được.'); else note('#aikeyinfo', 'Chưa đổi, vẫn dùng khóa cũ. ' + r.err); }); };
     $$('#aikeydel').onclick = function(){ var c = C.aiGet(), p = c.prov || 'claude', n = p === 'gemini' ? 'Gemini' : 'Claude'; if(!c[p]) return;
       if(!confirm('Xóa khóa ' + n + ' ' + C.aiMask(p) + ' khỏi máy này? Điểm đã chấm vẫn giữ nguyên.')) return; delete c[p]; delete c[p + 'Model']; C.saveJ('mimi_ai', c); C.saveJ('mimi_ai_ok_' + p, false); $$(p === 'gemini' ? '#aikeyg' : '#aikeyc').value = ''; aiKeyInfo(); note('#aikeyinfo', 'Đã xóa khóa ' + n + ' khỏi máy này.'); };
     $$('#aitest').onclick = function(){ note('#aikeyinfo', 'Đang thử khóa…'); C.aiTest($$('#aiprov').value).then(function(r){ note('#aikeyinfo', r.ok ? 'Khóa dùng được.' : r.err); }); };
