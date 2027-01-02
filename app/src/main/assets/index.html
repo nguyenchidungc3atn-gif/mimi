@@ -284,7 +284,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.47</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.48</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -336,6 +336,8 @@ body.big #txt{font-size:1.1rem;min-height:52px}
                   <label class="omone">Danh sách học sinh <textarea id="omrcnames" rows="8" placeholder="Mỗi dòng một học sinh. Có số báo danh riêng thì gõ:&#10;000101 | Nguyễn Văn An"></textarea></label>
                   <details class="omd"><summary>Tự đánh số báo danh</summary><div class="rowb"><label>Số báo danh đầu tiên <input type="text" inputmode="numeric" maxlength="6" id="omrcfrom" placeholder="VD: 101" autocomplete="off"></label><button class="btn ghost" id="omrcauto" type="button">Đánh số cả lớp</button></div></details>
                   <div class="ombar"><button class="btn ghost" id="omrcx" type="button">Hủy</button><button class="btn" id="omrcsave" type="button">Lưu lớp</button></div>
+                  <button class="btn ghost omwide" id="omrcdel" type="button" hidden>Xóa lớp này</button>
+                  <div id="omrcdelb" hidden><div class="omsec" id="omrcdelt"></div><p class="live" id="omrcdelm"></p><button class="btn ghost omwide" id="omrcdel1" type="button"></button><button class="btn ghost omwide" id="omrcdel2" type="button"></button><button class="btn omwide" id="omrcdelx" type="button">Không xóa</button></div>
                 </div>
                 <div class="omcl"><button class="btn ombig" id="omrcnew" type="button">＋ Thêm lớp</button><div id="omrclist"></div></div></div>
 
@@ -17659,7 +17661,18 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#omrkdel').onclick = function(){ var k = $$('#omrkmade').value.trim(); if(!OM.key[k] || !confirm('Xóa đáp án mã đề ' + k + '?')) return; delete OM.key[k]; if(OM.p3by) delete OM.p3by[k]; if(OM.p3m === k) OM.p3m = '*'; omkPersist(); omKeyInfo(); OMK = {p1:[], p2:[]}; $$('#omrkmade').value = ''; $$('#omrkq').value = ''; omkDraw(); note('#omrkmsg', 'Đã xóa mã đề ' + k + '.'); };
     /* ---------- 2.20.2: nhập lớp ngay trong mục chấm phiếu ---------- */
     function omcInfo(){ var k = $$('#omrcls').value, l = (C.classes() || {})[k]; note('#omrcinfo', k && l ? 'Lớp ' + k + ': ' + l.length + ' học sinh, số báo danh từ ' + (function(){ var a = l.map(function(n, i){ return C.sbdOf(k, i); }).sort(); return a[0] + ' đến ' + a[a.length - 1]; })() + '.' : 'Chưa có lớp nào. Thầy bấm "Thêm lớp" để nhập.'); $$('#omrcedit').hidden = !(k && l); }
-    function omcOpen(k){ if(OM.page !== 'cls'){ OM.back = OM.page; omPage('cls'); } $$('#omrcbox').hidden = false; $$('#omrcname').value = k || ''; $$('#omrcnum').value = ''; $$('#omrcnames').value = k ? (C.classes()[k] || []).map(function(n, i){ return C.sbdOf(k, i) + ' | ' + n; }).join('\n') : ''; $$('#omrcbox').scrollIntoView({block:'nearest'});  omNav(); }
+    function omcTests(k){ return omTests().filter(function(t){ return t.cls === k; }); }
+    $$('#omrcdel').onclick = function(){ var k = OM.ck, l = omcTests(k), n = l.reduce(function(a, t){ return a + omDone(t); }, 0); $$('#omrcdelb').hidden = false; $$('#omrcdel').hidden = true; $$('#omrcdelt').textContent = 'Xóa lớp ' + k + '?';
+      $$('#omrcdelm').textContent = l.length ? 'Lớp này có ' + l.length + ' bài kiểm tra' + (n ? ', đã chấm ' + n + ' phiếu' : '') + ': ' + l.map(function(t){ return t.ten; }).join(', ') + '.' : 'Lớp có ' + (C.classes()[k] || []).length + ' học sinh, chưa có bài kiểm tra nào.';
+      $$('#omrcdel1').textContent = l.length ? 'Chỉ xóa danh sách lớp, giữ bài và điểm' : 'Xóa lớp ' + k; $$('#omrcdel2').hidden = !l.length; $$('#omrcdel2').textContent = 'Xóa lớp cùng bài kiểm tra' + (n ? ' và điểm' : ''); $$('#omrcdelb').scrollIntoView({block:'center'}); };
+    $$('#omrcdelx').onclick = function(){ $$('#omrcdelb').hidden = true; $$('#omrcdel').hidden = false; };
+    function omcDel(all){ var k = OM.ck, l = omcTests(k), n = l.reduce(function(a, t){ return a + omDone(t); }, 0), o = C.classes() || {}; if(!o[k]) return;
+      if(!confirm(all ? 'Xóa hẳn lớp ' + k + ', ' + l.length + ' bài kiểm tra' + (n ? ' và điểm của ' + n + ' phiếu, kèm ảnh bài đã lưu' : '') + '? Không lấy lại được.' : 'Xóa danh sách lớp ' + k + '?' + (l.length ? ' Bài kiểm tra và điểm vẫn còn.' : ' Không lấy lại được.'))) return;
+      if(all) l.forEach(function(t){ imDel(C.bvAll().filter(function(x){ return x.test === t.id; }).map(function(x){ return x.img; })); C.bvDelete(t.id); ['mimi_lv', 'mimi_stn'].forEach(function(q){ var z = C.loadJ(q, {}) || {}; delete z[t.id]; C.saveJ(q, z); }); p3Save(t.id, null); if(OM.test && OM.test.id === t.id) OM.test = null; });
+      o = C.classes() || {}; delete o[k]; C.saveClasses(o); var sb = C.loadJ('mimi_sbd', {}) || {}; if(all || !l.length){ delete sb[k]; C.saveJ('mimi_sbd', sb); } if(C.curClass() !== k) C.setCur(C.curClass() || '');
+      try { drawCls(); } catch(e){} OM.ck = ''; $$('#omrcbox').hidden = true; if(!OM.test && (OM.back === 'scan' || OM.back === 'setup')) OM.back = 'home'; omcList(); omNav(); alert('Đã xóa lớp ' + k + (all && l.length ? ' cùng ' + l.length + ' bài kiểm tra.' : l.length ? '. Bài kiểm tra và điểm vẫn còn ở mục Bài kiểm tra.' : '.')); }
+    $$('#omrcdel1').onclick = function(){ omcDel(false); }; $$('#omrcdel2').onclick = function(){ omcDel(true); };
+    function omcOpen(k){ OM.ck = k && (C.classes() || {})[k] ? k : ''; $$('#omrcdelb').hidden = true; $$('#omrcdel').hidden = !OM.ck; if(OM.page !== 'cls'){ OM.back = OM.page; omPage('cls'); } $$('#omrcbox').hidden = false; $$('#omrcname').value = k || ''; $$('#omrcnum').value = ''; $$('#omrcnames').value = k ? (C.classes()[k] || []).map(function(n, i){ return C.sbdOf(k, i) + ' | ' + n; }).join('\n') : ''; $$('#omrcbox').scrollIntoView({block:'nearest'});  omNav(); }
     $$('#omrcadd').onclick = function(){ omcOpen(''); };
     $$('#omrcedit').onclick = function(){ omcOpen($$('#omrcls').value); };
     $$('#omrcauto').onclick = function(){ var f = $$('#omrcfrom').value.trim() || '1', l = C.clsParse($$('#omrcnames').value); if(!/^\d{1,6}$/.test(f)){ alert('Số báo danh chỉ gồm chữ số, tối đa 6 chữ số.'); return; } if(!l.length){ alert('Thầy nhập danh sách học sinh trước.'); return; } if(+f + l.length - 1 > 999999){ alert('Số báo danh vượt quá 6 chữ số.'); return; } $$('#omrcnames').value = l.map(function(x, i){ return C.sbdPad(+f + i) + ' | ' + x.n; }).join('\n'); };
@@ -18186,7 +18199,7 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     $$('#omrbk2').onclick = function(){ $$('#omrcbox').hidden = true; if(OM.back === 'new'){ OM.back = 'home'; omPage('home'); return; } omcDone(); omNav(); };
     function omcDone(){ if(OM.page !== 'cls') return; if(OM.back === 'new' && Object.keys(C.classes() || {}).length){ OM.back = 'home'; omForm(null); return; } if(OM.back === 'setup'){ omPage('setup'); omcInfo(); } else if($$('#omrcbox').hidden) omcList(); omNav(); }
     function omcList(){ var u = $$('#omrclist'), cs = C.classes() || {}; u.innerHTML = ''; var ks = Object.keys(cs); if(!ks.length) u.append(el('p', 'live', 'Chưa có lớp nào. Bấm "Thêm lớp" để nhập, hoặc lấy từ file Excel.'));
-      ks.forEach(function(k){ var b = el('button', 'omtest'); b.type = 'button'; b.append(el('b', '', 'Lớp ' + k)); b.append(el('span', '', cs[k].length + ' học sinh' + (cs[k].length ? ' · SBD ' + C.sbdOf(k, 0) + ' …' : ''))); b.append(el('em', '', 'Sửa')); b.onclick = function(){ omcOpen(k); }; u.append(b); }); }
+      ks.forEach(function(k){ var b = el('button', 'omtest'); b.type = 'button'; b.append(el('b', '', 'Lớp ' + k)); b.append(el('span', '', cs[k].length + ' học sinh' + (cs[k].length ? ' · SBD ' + C.sbdOf(k, 0) + ' …' : ''))); b.append(el('em', '', 'Sửa, xóa')); b.onclick = function(){ omcOpen(k); }; u.append(b); }); }
     $$('#omrcnew').onclick = function(){ omcOpen(''); };
     /* ---------- camera có 4 ô góc ---------- */
     var CAM = {on:false, tries:[], last:null, hit:0, busy:false, light:false};
