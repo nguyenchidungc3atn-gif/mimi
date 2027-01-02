@@ -284,7 +284,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
 <body>
 <main class="app">
   <header>
-    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.41</small></h1>
+    <h1>Mimi trợ lý 3D <small style="font-size:12px;font-weight:500;opacity:.6">bản 2.42</small></h1>
     <p class="sub">Nghe, nói, thời tiết, giá vàng, tỷ giá, tin tức, kiến thức, âm lịch, giải toán, hẹn giờ, đố vui.</p>
   </header>
 
@@ -347,7 +347,7 @@ body.big #txt{font-size:1.1rem;min-height:52px}
               <div class="omsec">Khóa AI (nhập một lần)</div><div class="omrg"><label class="w1">Dịch vụ <select id="aiprov"><option value="claude">Claude (Anthropic) – khuyên dùng</option><option value="gemini">Gemini (Google)</option></select></label>
                 <label>Khóa Claude <input type="password" id="aikeyc" autocomplete="off" placeholder="sk-ant-…"></label><label>Khóa Gemini <input type="password" id="aikeyg" autocomplete="off" placeholder="AIza…"></label>
                 <label>Mô hình <input type="text" id="aimodel" placeholder="để trống = mặc định"></label></div>
-              <div class="rowb"><button class="btn ghost" id="aikeysave" type="button">Lưu khóa</button><button class="btn ghost" id="aitest" type="button">Thử khóa</button></div>
+              <div class="rowb"><button class="btn ghost" id="aikeysave" type="button">Lưu khóa</button><button class="btn ghost" id="aitest" type="button">Thử khóa</button><button class="btn ghost" id="aikeydel" type="button" hidden>Xóa khóa</button></div>
               <p class="live" id="aikeyinfo"></p>
               <div class="omsec">Tiêu chí chấm của AI</div>
               <details class="omd"><summary>Xem nguyên tắc AI phải theo</summary><p class="p3a" id="aicrit"></p></details>
@@ -18180,12 +18180,14 @@ return {make:function(text,ecl){var QRCode=R("index"),L=R("QRErrorCorrectLevel")
     document.addEventListener('visibilitychange', function(){ if(document.hidden && CAM.on) omCamStop(); if(!document.hidden && OM.sc && OM.rd && OM.rd.ok) setTimeout(function(){ if(OM.sc) omDraw(OM.img, OM.rd, OM.sc); }, 150); });
     /* ---------- Đợt 5: chấm bài viết tay bằng AI ---------- */
     var AIU = {open:false, imgs:[], ansImg:null, res:null};
-    function aiKeyInfo(){ var c = C.aiGet(); $$('#aiprov').value = c.prov || 'claude'; $$('#aikeyc').placeholder = C.aiMask('claude') ? 'Đã lưu ' + C.aiMask('claude') : 'sk-ant-…'; $$('#aikeyg').placeholder = C.aiMask('gemini') ? 'Đã lưu ' + C.aiMask('gemini') : 'AIza…'; $$('#aimodel').value = c[(c.prov || 'claude') + 'Model'] || ''; }
+    function aiKeyInfo(){ var c = C.aiGet(); $$('#aiprov').value = c.prov || 'claude'; $$('#aikeyc').placeholder = C.aiMask('claude') ? 'Đã lưu ' + C.aiMask('claude') : 'sk-ant-…'; $$('#aikeyg').placeholder = C.aiMask('gemini') ? 'Đã lưu ' + C.aiMask('gemini') : 'AIza…'; $$('#aimodel').value = c[(c.prov || 'claude') + 'Model'] || ''; $$('#aikeydel').hidden = !c[c.prov || 'claude']; $$('#aikeydel').textContent = 'Xóa khóa ' + (c.prov === 'gemini' ? 'Gemini' : 'Claude'); }
     $$('#aiopen').onclick = function(){ var p = $$('#aip').value; if(!C.pinHas()){ if(!/^\d{4}$/.test(p)){ alert('Thầy gõ 4 chữ số để tạo PIN. PIN dùng để học sinh không mở được phần của thầy.'); return; } if(!confirm('Tạo PIN là ' + p + '? Thầy nhớ số này.')) return; C.pinSet(p); } if(!C.pinCheck(p)){ alert('PIN chưa đúng.'); return; } $$('#aip').value = ''; AIU.open = true; $$('#aipin').hidden = true; $$('#aimain').hidden = false; $$('#aibox').scrollIntoView({block:'start'}); aiKeyInfo(); omClasses($$('#aicls')); aiHs(); };
     function aiHs(){ var s = $$('#aihs'), list = C.loadJ('mimi_classes', {})[$$('#aicls').value] || []; s.innerHTML = ''; list.forEach(function(n, i){ s.append(new Option((i + 1) + '. ' + n, i + 1)); }); }
     $$('#aicls').onchange = aiHs;
     $$('#aiprov').onchange = function(){ C.aiSet({prov:$$('#aiprov').value}); aiKeyInfo(); };
     $$('#aikeysave').onclick = function(){ var o = {prov:$$('#aiprov').value}; if($$('#aikeyc').value.trim()) o.claude = $$('#aikeyc').value.trim(); if($$('#aikeyg').value.trim()) o.gemini = $$('#aikeyg').value.trim(); o[o.prov + 'Model'] = $$('#aimodel').value.trim(); C.aiSet(o); $$('#aikeyc').value = ''; $$('#aikeyg').value = ''; aiKeyInfo(); note('#aikeyinfo', 'Đã lưu khóa trên máy này (không vào bản sao lưu).'); };
+    $$('#aikeydel').onclick = function(){ var c = C.aiGet(), p = c.prov || 'claude', n = p === 'gemini' ? 'Gemini' : 'Claude'; if(!c[p]) return;
+      if(!confirm('Xóa khóa ' + n + ' ' + C.aiMask(p) + ' khỏi máy này? Điểm đã chấm vẫn giữ nguyên.')) return; delete c[p]; delete c[p + 'Model']; C.saveJ('mimi_ai', c); C.saveJ('mimi_ai_ok_' + p, false); $$(p === 'gemini' ? '#aikeyg' : '#aikeyc').value = ''; aiKeyInfo(); note('#aikeyinfo', 'Đã xóa khóa ' + n + ' khỏi máy này.'); };
     $$('#aitest').onclick = function(){ note('#aikeyinfo', 'Đang thử khóa…'); C.aiTest($$('#aiprov').value).then(function(r){ note('#aikeyinfo', r.ok ? 'Khóa dùng được.' : r.err); }); };
     $$('#aiansbank').onclick = function(){ var t = OM.test, b = C.bankAll().filter(function(q){ return q.type === 'tl' && q.ans; }); if(!b.length){ alert('Ngân hàng chưa có câu tự luận có đáp án.'); return; } $$('#aians').value = b.slice(0, 10).map(function(q, i){ return 'Câu ' + (i + 1) + ': ' + q.stem + '\nĐáp án: ' + q.ans; }).join('\n'); };
     function aiB64(cv, box){ var c2 = cv; if(box){ c2 = document.createElement('canvas'); c2.width = Math.max(1, Math.round(box[2] - box[0])); c2.height = Math.max(1, Math.round(box[3] - box[1])); c2.getContext('2d').drawImage(cv, box[0], box[1], c2.width, c2.height, 0, 0, c2.width, c2.height); }
